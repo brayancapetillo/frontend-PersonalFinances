@@ -9,10 +9,12 @@
     "test": "ng test",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
-    "lint:style": "stylelint `**/*.{css,scss}`",
-    "lint:style:fix": "stylelint `**/*.{css,scss}` --fix",
-    "prepare": "husky install",
-    "format": "prettier --write \"src/**/*.{ts,html,scss}\""
+    "lint:style": "stylelint \"src/**/*.{css,scss}\"",
+    "lint:style:fix": "stylelint \"src/**/*.{css,scss}\" --fix",
+    "prepare": "husky",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\"",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit"
   },
   "private": true,
   "dependencies": {
