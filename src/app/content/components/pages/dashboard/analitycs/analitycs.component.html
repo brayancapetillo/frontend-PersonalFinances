@@ -1,1 +1,273 @@
-<p>analitycs works!</p>
+<p-toast />
+
+<section class="flex flex-col gap-6 pb-12">
+	<!-- +============= HEADER: PERIOD =============+ -->
+	<header class="flex flex-wrap items-center justify-between gap-4">
+		<div class="flex items-center gap-3">
+			<button type="button" (click)="previousPeriod()" pTooltip="Mes anterior" tooltipPosition="bottom" class="mp-icon-button">
+				<fa-icon [icon]="icons.previous" />
+			</button>
+
+			<div class="min-w-44 text-center">
+				<div class="text-lg font-semibold text-base-color first-letter:uppercase">{{ period.label }}</div>
+				<div class="text-xs text-base-color-secundary">{{ period.from | date: 'd MMM' }} – {{ period.to | date: 'd MMM y' }}</div>
+			</div>
+
+			<button
+				type="button"
+				(click)="nextPeriod()"
+				[disabled]="isCurrentPeriod"
+				pTooltip="Mes siguiente"
+				tooltipPosition="bottom"
+				class="mp-icon-button"
+			>
+				<fa-icon [icon]="icons.next" />
+			</button>
+		</div>
+
+		<a
+			routerLink="/dashboard/transactions"
+			class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
+		>
+			Ver todos los movimientos <fa-icon [icon]="icons.goTo" />
+		</a>
+	</header>
+
+	<!-- +============= HEADLINE FIGURES =============+ -->
+	<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+		@if (isLoading) {
+			@for (item of skeletonSlots; track $index) {
+				<app-card [customClasses]="'px-6 py-4'">
+					<p-skeleton width="60%" height="1rem" />
+					<p-skeleton width="80%" height="2rem" styleClass="mt-4" />
+					<p-skeleton width="50%" height="0.75rem" styleClass="mt-3" />
+				</app-card>
+			}
+		} @else {
+			@for (tile of tiles; track tile.key) {
+				<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
+					<div class="flex h-full flex-col">
+						<div class="flex items-center gap-2">
+							<div
+								class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
+							>
+								<fa-icon [icon]="tile.icon" />
+							</div>
+							<h5 class="!text-base-color-secundary">{{ tile.label }}</h5>
+						</div>
+
+						<h3 class="mt-4 !text-base-color">{{ tile.value }}</h3>
+
+						<!-- the caption carries the figure behind the headline, so the number
+						     above never has to be taken on trust -->
+						<div class="mt-2 truncate text-sm text-base-color-secundary" [pTooltip]="tile.caption" tooltipPosition="bottom">
+							{{ tile.caption }}
+						</div>
+					</div>
+				</app-card>
+			}
+		}
+	</div>
+
+	<!-- +============= EMPTY STATE: NOTHING IN THIS PERIOD =============+ -->
+	@if (!isLoading && isEmpty) {
+		<app-card [customClasses]="'px-6 py-12'">
+			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
+				<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
+					<fa-icon [icon]="icons.chart" />
+				</div>
+				<h3 class="!text-base-color">Sin movimientos en {{ period.label }}</h3>
+				<p class="text-base-color-secundary">
+					Este análisis se arma con tus movimientos del periodo. Registra algunos, o muévete a otro mes con las flechas de arriba.
+				</p>
+				<a routerLink="/dashboard/transactions" class="mp-button mt-2 flex items-center gap-2 font-semibold">
+					Ir a movimientos <fa-icon [icon]="icons.goTo" />
+				</a>
+			</div>
+		</app-card>
+	}
+
+	@if (!isEmpty) {
+		<!-- +============= TREND + HOW THE MONTH IS GOING =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<!-- ---------- INCOME VS EXPENSE OVER TIME ---------- -->
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.income" />
+					<h4 class="!text-base-color-secundary">Ingresos vs gastos</h4>
+					<span class="text-sm text-base-color-secundary">· últimos 6 meses</span>
+				</div>
+
+				<div class="mt-4 h-80">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else {
+						<app-dotted-bar-chart [optionChartDotted]="optionChartDotted" />
+					}
+				</div>
+			</app-card>
+
+			<!-- ---------- SHARE OF THE INCOME ALREADY SPENT ---------- -->
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
+					<h4 class="!text-base-color-secundary">Del ingreso del mes</h4>
+				</div>
+
+				<div class="mt-4 h-52">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else {
+						<app-half-doughnut-chart [optionHalfDoughnut]="dataHalfDoughnut" />
+					}
+				</div>
+
+				<!-- the dial prints only a percentage, so the amounts go underneath -->
+				<div class="mt-2 flex justify-between gap-2 text-sm">
+					<div class="flex flex-col">
+						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Gastado</span>
+						<span class="font-semibold text-base-color">{{
+							dataHalfDoughnut.data[0].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+						}}</span>
+					</div>
+					<div class="flex flex-col text-right">
+						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Disponible</span>
+						<span class="font-semibold text-base-color">{{
+							dataHalfDoughnut.data[1].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+						}}</span>
+					</div>
+				</div>
+			</app-card>
+		</div>
+
+		<!-- +============= CATEGORY COMPARISON + SAVINGS RATE =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<!-- ---------- THIS MONTH AGAINST THE LAST ---------- -->
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.category" />
+					<h4 class="!text-base-color-secundary">Gasto por categoría</h4>
+					<span class="text-sm text-base-color-secundary">· contra el mes anterior</span>
+				</div>
+
+				<div class="mt-4 h-80">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else {
+						<app-double-bar-chart [optionChartBar]="dataCategoryBars" />
+					}
+				</div>
+			</app-card>
+
+			<!-- ---------- SAVINGS RATE ---------- -->
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.savings" />
+					<h4 class="!text-base-color-secundary">Tasa de ahorro</h4>
+				</div>
+
+				<div class="mt-4 h-52">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else {
+						<app-simple-gauge-chart [dataSimpleGauge]="dataSavingsGauge" />
+					}
+				</div>
+
+				<div class="mt-2 text-center text-sm text-base-color-secundary">
+					{{ dataSavingsGauge.value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} de
+					{{ dataSavingsGauge.maxvalue | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
+				</div>
+			</app-card>
+		</div>
+
+		<!-- +============= SPEND BY DAY =============+ -->
+		<app-card [customClasses]="'px-6 py-4'">
+			<div class="flex items-center gap-2">
+				<fa-icon class="text-base-color-secundary" [icon]="icons.daily" />
+				<h4 class="!text-base-color-secundary">Actividad de gasto por día</h4>
+			</div>
+
+			<div class="mt-4 h-56">
+				@if (isLoading) {
+					<p-skeleton width="100%" height="100%" />
+				} @else {
+					<app-heat-map [optionChartHeatMap]="dataHeatMap" />
+				}
+			</div>
+		</app-card>
+
+		<!-- +============= WHERE THE MONEY WENT =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<!-- ---------- LARGEST MOVEMENTS ---------- -->
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
+						<h4 class="!text-base-color-secundary">Gastos más grandes del periodo</h4>
+					</div>
+
+					<a
+						routerLink="/dashboard/transactions"
+						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
+					>
+						Ver todos <fa-icon [icon]="icons.goTo" />
+					</a>
+				</div>
+
+				<div class="mt-6">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="12rem" />
+					} @else if (dataTable.length > 0) {
+						<app-table-simple [dataTable]="dataTable" [columns]="columnTable" class="w-full" />
+					} @else {
+						<p class="py-10 text-center text-base-color-secundary">No hay gastos que listar en {{ period.label }}.</p>
+					}
+				</div>
+			</app-card>
+
+			<!-- ---------- BY ACCOUNT ---------- -->
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.account" />
+					<h4 class="!text-base-color-secundary">Gasto por cuenta</h4>
+				</div>
+
+				<div class="mt-6 flex flex-col gap-5">
+					@if (isLoading) {
+						@for (item of skeletonSlots; track $index) {
+							<p-skeleton width="100%" height="2.5rem" />
+						}
+					} @else {
+						@for (row of byAccount; track row.key) {
+							<div class="flex flex-col gap-2">
+								<div class="flex items-baseline justify-between gap-3">
+									<span class="min-w-0 truncate font-semibold text-base-color-secundary">{{ row.label }}</span>
+									<div class="flex shrink-0 items-baseline gap-2">
+										<span class="font-semibold text-base-color">{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+										@if (changeLabel(row)) {
+											<span
+												pTooltip="Contra el mes anterior"
+												tooltipPosition="left"
+												class="mp-chip {{ isGoodChange(row) ? 'text-success' : 'text-danger' }}"
+												>{{ changeLabel(row) }}</span
+											>
+										}
+									</div>
+								</div>
+
+								<div class="mp-meter">
+									<div class="mp-meter-value bg-primary-400" [style.width.%]="row.share"></div>
+								</div>
+
+								<span class="text-xs text-base-color-secundary">{{ row.share }}% del gasto del periodo</span>
+							</div>
+						} @empty {
+							<p class="py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+						}
+					}
+				</div>
+			</app-card>
+		</div>
+	}
+</section>
