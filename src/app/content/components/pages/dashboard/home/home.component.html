@@ -1,1 +1,400 @@
-<p>home works!</p>
+<p-toast />
+
+<section class="flex flex-col gap-6 pb-12">
+	<!-- +============= HEADER: PERIOD + PRIMARY ACTIONS =============+ -->
+	<header class="flex flex-wrap items-center justify-between gap-4">
+		<div class="flex items-center gap-3">
+			<button type="button" (click)="previousPeriod()" pTooltip="Mes anterior" tooltipPosition="bottom" class="mp-icon-button">
+				<fa-icon [icon]="icons.previous" />
+			</button>
+
+			<div class="min-w-44 text-center">
+				<div class="text-lg font-semibold text-base-color first-letter:uppercase">{{ period.label }}</div>
+				<div class="text-xs text-base-color-secundary">{{ period.from | date: 'd MMM' }} – {{ period.to | date: 'd MMM y' }}</div>
+			</div>
+
+			<button
+				type="button"
+				(click)="nextPeriod()"
+				[disabled]="isCurrentPeriod"
+				pTooltip="Mes siguiente"
+				tooltipPosition="bottom"
+				class="mp-icon-button"
+			>
+				<fa-icon [icon]="icons.next" />
+			</button>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-3">
+			<button type="button" (click)="addAccount()" class="mp-button mp-button-secondary flex items-center gap-2 font-semibold">
+				<fa-icon [icon]="icons.card" />
+				Agregar cuenta
+			</button>
+			<button type="button" (click)="addTransaction()" class="mp-button flex items-center gap-2 font-semibold">
+				<fa-icon [icon]="icons.add" />
+				Nueva transacción
+			</button>
+		</div>
+	</header>
+
+	<!-- +============= EMPTY STATE: NO ACCOUNTS YET =============+ -->
+	@if (!isLoadingAccounts && !hasAccounts) {
+		<app-card [customClasses]="'px-6 py-12'">
+			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
+				<div class="flex h-20 w-20 items-center justify-center rounded-full text-3xl text-primary-400 shadow-np-input-sm">
+					<fa-icon [icon]="icons.card" />
+				</div>
+				<h3 class="!text-base-color">Aún no tienes cuentas registradas</h3>
+				<p class="text-base-color-secundary">
+					Agrega tu primera cuenta de débito, crédito o efectivo para empezar a ver tu saldo, tus movimientos y las fechas de pago de tus tarjetas.
+				</p>
+				<button type="button" (click)="addAccount()" class="mp-button mt-2 flex items-center gap-2 font-semibold">
+					<fa-icon [icon]="icons.add" />
+					Agregar mi primera cuenta
+				</button>
+			</div>
+		</app-card>
+	}
+
+	@if (isLoadingAccounts || hasAccounts) {
+		<!-- +============= KPI TILES =============+ -->
+		<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+			@if (isLoadingAccounts) {
+				@for (item of skeletonSlots; track $index) {
+					<app-card [customClasses]="'px-6 py-4'">
+						<p-skeleton width="60%" height="1rem" />
+						<p-skeleton width="80%" height="2rem" styleClass="mt-4" />
+						<p-skeleton width="50%" height="0.75rem" styleClass="mt-3" />
+					</app-card>
+				}
+			} @else {
+				@for (tile of kpis; track tile.key) {
+					<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
+						<div class="flex h-full flex-col">
+							<div class="flex items-center gap-2">
+								<div
+									class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
+								>
+									<fa-icon [icon]="tile.icon" />
+								</div>
+								<h5 class="!text-base-color-secundary">{{ tile.label }}</h5>
+							</div>
+
+							<div class="mt-4 flex flex-wrap items-baseline gap-2">
+								<h3 class="!text-base-color">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</h3>
+
+								@if (changeLabel(tile)) {
+									<span class="mp-chip {{ isGoodChange(tile) ? 'text-success' : 'text-danger' }}">{{ changeLabel(tile) }}</span>
+								}
+							</div>
+
+							@if (tile.caption) {
+								<div class="mt-2 text-sm text-base-color-secundary">{{ tile.caption }}</div>
+							}
+						</div>
+					</app-card>
+				}
+			}
+		</div>
+
+		<!-- +============= ACCOUNTS + CREDIT CARD CYCLE =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<!-- ---------- MY ACCOUNTS ---------- -->
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex flex-col">
+					<div class="flex items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<fa-icon class="text-base-color-secundary" [icon]="icons.wallet" />
+							<h4 class="!text-base-color-secundary">Mis cuentas</h4>
+						</div>
+
+						<div class="flex items-center gap-2">
+							@if (accountCards.length > 1) {
+								<span class="text-sm text-base-color-secundary"
+									>{{ accountCards.length }} {{ accountCards.length === 1 ? 'cuenta' : 'cuentas' }}</span
+								>
+								<button
+									type="button"
+									(click)="previousAccount($event)"
+									pTooltip="Anterior"
+									tooltipPosition="bottom"
+									class="mp-icon-button mp-icon-button-sm"
+								>
+									<fa-icon [icon]="icons.previous" />
+								</button>
+								<button
+									type="button"
+									(click)="nextAccount($event)"
+									pTooltip="Siguiente"
+									tooltipPosition="bottom"
+									class="mp-icon-button mp-icon-button-sm"
+								>
+									<fa-icon [icon]="icons.next" />
+								</button>
+							}
+							<button type="button" (click)="addAccount()" pTooltip="Agregar cuenta" tooltipPosition="left" class="mp-icon-button mp-icon-button-sm">
+								<fa-icon [icon]="icons.add" />
+							</button>
+						</div>
+					</div>
+
+					<div class="mt-4 flex flex-col">
+						@if (isLoadingAccounts) {
+							<p-skeleton width="100%" height="12rem" />
+						} @else {
+							<p-carousel
+								#accountsCarousel
+								[value]="accountCards"
+								[numVisible]="2"
+								[numScroll]="1"
+								[responsiveOptions]="accountsResponsive"
+								[circular]="true"
+								[showIndicators]="false"
+							>
+								<ng-template let-account pTemplate="item">
+									<!-- each slide is its own raised surface, so two side by side never
+									     read as a single two column block -->
+									<div class="h-full px-3 py-2">
+										<div class="flex h-full flex-col gap-3 rounded-xl bg-surface-section p-3 shadow-np-input-sm">
+											<app-credit-card [dataAccountCard]="account" />
+
+											<div class="flex items-end justify-between gap-3 px-1">
+												@if (isCreditAccount(account)) {
+													<div class="flex min-w-0 flex-col">
+														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Usado</span>
+														<span class="truncate text-lg font-semibold text-base-color">
+															{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+														</span>
+													</div>
+													<div class="flex shrink-0 flex-col text-right">
+														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Línea</span>
+														<span class="font-semibold text-base-color-secundary">
+															{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
+														</span>
+													</div>
+												} @else {
+													<div class="flex min-w-0 flex-col">
+														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo</span>
+														<span class="truncate text-lg font-semibold text-base-color">
+															{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+														</span>
+													</div>
+													<div class="flex shrink-0 flex-col text-right">
+														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Banco</span>
+														<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
+													</div>
+												}
+											</div>
+										</div>
+									</div>
+								</ng-template>
+							</p-carousel>
+						}
+
+						<a
+							routerLink="/dashboard/cards"
+							class="mt-4 flex items-center justify-end gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
+						>
+							Administrar cuentas <fa-icon [icon]="icons.goTo" />
+						</a>
+					</div>
+				</div>
+			</app-card>
+
+			<!-- ---------- UPCOMING CARD PAYMENTS ---------- -->
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex flex-col">
+					<div class="flex items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<fa-icon class="text-base-color-secundary" [icon]="icons.calendar" />
+							<h4 class="!text-base-color-secundary">Próximos pagos</h4>
+						</div>
+
+						@if (creditCards.length > 1) {
+							<div class="flex items-center gap-2">
+								<span class="text-sm tabular-nums text-base-color-secundary">{{ paymentsPage + 1 }} / {{ creditCards.length }}</span>
+								<button
+									type="button"
+									(click)="previousPayment($event)"
+									pTooltip="Anterior"
+									tooltipPosition="bottom"
+									class="mp-icon-button mp-icon-button-sm"
+								>
+									<fa-icon [icon]="icons.previous" />
+								</button>
+								<button
+									type="button"
+									(click)="nextPayment($event)"
+									pTooltip="Siguiente"
+									tooltipPosition="bottom"
+									class="mp-icon-button mp-icon-button-sm"
+								>
+									<fa-icon [icon]="icons.next" />
+								</button>
+							</div>
+						}
+					</div>
+
+					<div class="mt-4 flex flex-col">
+						@if (isLoadingAccounts) {
+							<p-skeleton width="100%" height="12rem" />
+						} @else if (creditCards.length === 0) {
+							<div class="flex flex-col items-center gap-4 py-8 text-center">
+								<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
+									<fa-icon [icon]="icons.card" />
+								</div>
+								<p class="max-w-xs text-base-color-secundary">
+									No tienes tarjetas de crédito registradas. Al agregar una verás aquí su fecha de corte, el pago y la línea disponible.
+								</p>
+								<button type="button" (click)="addAccount()" class="mp-button flex items-center gap-2 font-semibold">
+									<fa-icon [icon]="icons.add" />
+									Agregar tarjeta
+								</button>
+							</div>
+						} @else {
+							<p-carousel
+								#paymentsCarousel
+								[value]="creditCards"
+								[numVisible]="1"
+								[numScroll]="1"
+								[circular]="true"
+								[showIndicators]="false"
+								(onPage)="onPaymentsPage($event)"
+							>
+								<ng-template let-card pTemplate="item">
+									<!-- same treatment as an account slide: one raised card per payment -->
+									<div class="h-full px-3 py-2">
+										<div class="flex h-full flex-col gap-4 rounded-xl bg-surface-section p-4 shadow-np-input-sm">
+											<div class="flex items-start justify-between gap-3">
+												<div class="flex min-w-0 flex-col">
+													<span class="truncate font-semibold text-base-color">{{ card.name }}</span>
+													<span class="truncate text-sm text-base-color-secundary">{{ card.bankName }}</span>
+												</div>
+												<img class="h-7 w-12 shrink-0 object-contain" [src]="bankImage(card)" [alt]="card.bankName" />
+											</div>
+
+											<div class="flex flex-col rounded-lg px-3 py-3 shadow-np-input-sm-focus-invert">
+												<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo actual</span>
+												<span class="text-2xl font-semibold leading-tight text-base-color">
+													{{ card.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+												</span>
+												<span class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold {{ urgencyClass(card) }}">
+													@if (card.urgency === 'overdue') {
+														<fa-icon [icon]="icons.warning" />
+													}
+													{{ dueLabel(card) }}
+													@if (card.paymentDueDate) {
+														<span class="font-normal text-base-color-secundary">· {{ card.paymentDueDate | date: 'd MMM y' }}</span>
+													}
+												</span>
+											</div>
+
+											<div class="mt-auto flex flex-col gap-2">
+												<div class="mp-meter">
+													<div class="mp-meter-value {{ usageClass(card) }}" [style.width.%]="card.usagePercent"></div>
+												</div>
+												<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-color-secundary">
+													<span
+														><span class="font-semibold text-base-color">{{ card.usagePercent }}%</span> de la línea</span
+													>
+													<span>{{ card.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} disponible</span>
+												</div>
+												@if (card.cutOffDate) {
+													<span class="text-xs text-base-color-secundary">Corte {{ card.cutOffDate | date: 'd MMM y' }}</span>
+												}
+											</div>
+										</div>
+									</div>
+								</ng-template>
+							</p-carousel>
+						}
+					</div>
+				</div>
+			</app-card>
+		</div>
+
+		<!-- +============= INCOME VS EXPENSE =============+ -->
+		<app-card [customClasses]="'px-6 py-4'">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
+					<h4 class="!text-base-color-secundary">Ingresos vs gastos</h4>
+				</div>
+			</div>
+
+			<div class="mt-4 h-80">
+				@if (isLoadingSummary) {
+					<p-skeleton width="100%" height="100%" />
+				} @else {
+					<app-dotted-bar-chart [optionChartDotted]="optionChartDotted" />
+				}
+			</div>
+		</app-card>
+
+		<!-- +============= LAST MOVEMENTS + CATEGORIES =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<fa-icon class="text-base-color-secundary" [icon]="icons.receipt" />
+						<h4 class="!text-base-color-secundary">Últimos movimientos</h4>
+					</div>
+
+					<a
+						routerLink="/dashboard/transactions"
+						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
+					>
+						Ver todos <fa-icon [icon]="icons.goTo" />
+					</a>
+				</div>
+
+				<div class="mt-6">
+					@if (isLoadingTransactions) {
+						<p-skeleton width="100%" height="12rem" />
+					} @else if (dataTable.length > 0) {
+						<app-table-simple [dataTable]="dataTable" [columns]="columnTable" class="w-full" />
+					} @else {
+						<div class="flex flex-col items-center gap-4 py-12 text-center">
+							<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
+								<fa-icon [icon]="icons.receipt" />
+							</div>
+							<p class="text-base-color-secundary">No hay movimientos en {{ period.label }}.</p>
+							<button type="button" (click)="addTransaction()" class="mp-button flex items-center gap-2 font-semibold">
+								<fa-icon [icon]="icons.add" />
+								Registrar el primero
+							</button>
+						</div>
+					}
+				</div>
+			</app-card>
+
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center justify-between gap-2">
+					<h4 class="!text-base-color-secundary">Gastos por categoría</h4>
+				</div>
+
+				<div class="mt-6 flex flex-col gap-5">
+					@if (isLoadingSummary) {
+						@for (item of skeletonSlots; track $index) {
+							<p-skeleton width="100%" height="2.5rem" />
+						}
+					} @else if (categories.length > 0) {
+						@for (category of categories; track category.idCategory) {
+							<div class="flex flex-col gap-2">
+								<div class="flex items-baseline justify-between gap-2">
+									<span class="font-semibold text-base-color-secundary">{{ category.name }}</span>
+									<span class="font-semibold text-base-color">{{ category.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+								</div>
+								<div class="mp-meter">
+									<div class="mp-meter-value bg-primary-400" [style.width.%]="categoryShare(category)"></div>
+								</div>
+							</div>
+						}
+					} @else {
+						<p class="py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+					}
+				</div>
+			</app-card>
+		</div>
+	}
+</section>
