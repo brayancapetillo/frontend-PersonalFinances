@@ -3,15 +3,15 @@
 }
 
 .p-dialog {
-	@apply rounded-md bg-surface-section transition duration-300 shadow-np-input-sm;
+	@apply rounded-md bg-surface-section shadow-np-input-sm transition duration-300;
 }
 
 .p-dialog .p-dialog-header {
 	@apply rounded-tl-md rounded-tr-md p-6 text-base-color-secundary;
 }
 
-.p-dialog .p-dialog-header .p-dialog-title{
-    @apply text-2xl text-base-color font-semibold
+.p-dialog .p-dialog-header .p-dialog-title {
+	@apply text-2xl font-semibold text-base-color;
 }
 
 .p-dialog .p-dialog-header-icons {
