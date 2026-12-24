@@ -4,5 +4,6 @@ export const cookies = {
 	token: 'token',
 	refreshToken: 'refreshToken',
 	themeDark: 'themeDark',
-	toggleBarCookie: 'toggleBarCookie'
+	toggleBarCookie: 'toggleBarCookie',
+	appearance: 'appearance'
 } as const
