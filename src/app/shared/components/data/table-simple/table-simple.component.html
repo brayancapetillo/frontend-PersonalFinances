@@ -27,9 +27,14 @@
 							{{ rowData[col.field].value }}
 						</td>
 					}
+					<!--
+						BALANCE always carries a signed amount of money, so it is the one
+						row type that formats as currency and takes its colour from the
+						direction: a wall of raw numbers never says which way it went.
+					-->
 					@if (rowData[col.field].typeRow === typeRow.BALANCE) {
-						<td>
-							{{ rowData[col.field].value }}
+						<td class="font-semibold {{ rowData[col.field].value < 0 ? 'text-danger' : 'text-success' }}">
+							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.STATUS) {
