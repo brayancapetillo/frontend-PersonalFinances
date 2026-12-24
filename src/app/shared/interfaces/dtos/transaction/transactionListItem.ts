@@ -1,0 +1,24 @@
+/**
+ * One row of `GET /_api/v/transaction`, already flattened by the API: the
+ * category, its type and the account's bank come resolved, so the table needs
+ * no further lookups.
+ */
+export interface transactionListItem {
+	id: number
+	amount: number
+	/** Serialised as an ISO string over the wire */
+	transactionDate: string
+	description: string
+	idTransactionType: number
+	thirdParties: boolean
+	createdAt: string
+	idCategory: number
+	categoryName: string
+	idCategoryType: number
+	categoryTypeName: string
+	/** True when the movement adds money, derived from the category type */
+	isIncome: boolean
+	idAccount: number
+	accountName: string
+	bankName: string
+}
