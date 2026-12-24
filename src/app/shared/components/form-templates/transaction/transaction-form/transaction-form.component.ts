@@ -1,0 +1,236 @@
+import { Component, inject, OnInit, OnDestroy } from '@angular/core'
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { Account } from '@shared/models/account/account'
+import { category } from '@shared/models/category/category'
+import { transactionType } from '@shared/models/transactionType/transactionType'
+import { InputNumberComponent } from '../../../form/input-number/input-number.component'
+import {
+	faBusinessTime,
+	faCircleExclamation,
+	faComment,
+	faCreditCard,
+	faIcons,
+	faLayerGroup,
+	faMoneyBill,
+	faUsers
+} from '@fortawesome/free-solid-svg-icons'
+import { InputSelectComponent } from '../../../form/input-select/input-select.component'
+import { categoryType } from '@shared/models/categoryType/categoryType'
+import { InputDateComponent } from '../../../form/input-date/input-date.component'
+import { InputComponent } from '../../../form/input/input.component'
+import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+import { firstValueFrom, Subscription } from 'rxjs'
+import { CategoryService } from '@core/services/api/category/category.service'
+import { CategoryTypeService } from '@core/services/api/categoryType/category-type.service'
+import { ToastModule } from 'primeng/toast'
+import { UserAPIService } from '@core/services/api/user/user-api.service'
+import { UserService } from '@core/services/auth/user/user.service'
+import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
+import { TransactionTypeService } from '@core/services/api/transactionType/transaction-type.service'
+import { ValidateFormService } from '@shared/services/forms/validate-form.service'
+import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/createTransactionDTO'
+import { successResponse } from '@shared/interfaces/api/successResponse'
+import { transaction } from '@shared/models/transaction/transaction'
+import { TransactionService } from '@core/services/api/transaction/transaction.service'
+import { DynamicDialogRef } from 'primeng/dynamicdialog'
+
+@Component({
+	selector: 'app-transaction-form',
+	standalone: true,
+	imports: [ReactiveFormsModule, InputNumberComponent, InputSelectComponent, InputDateComponent, InputComponent, ToastModule],
+	templateUrl: './transaction-form.component.html',
+	styleUrl: './transaction-form.component.scss'
+})
+export class TransactionFormComponent implements OnInit, OnDestroy {
+	//+============= SERVICES =============+\\
+	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
+	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
+	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
+	private readonly formBuilder: FormBuilder = inject(FormBuilder)
+
+	private readonly transactionTypeService: TransactionTypeService = inject(TransactionTypeService)
+	private readonly categoryTypeService: CategoryTypeService = inject(CategoryTypeService)
+	private readonly transactionService: TransactionService = inject(TransactionService)
+	private readonly categoryService: CategoryService = inject(CategoryService)
+	private readonly userAPIService: UserAPIService = inject(UserAPIService)
+	private readonly userService: UserService = inject(UserService)
+
+	//+============== FORMS ===============+\\
+	public formTransaction = this.formBuilder.nonNullable.group({
+		amount: this.formBuilder.control<number | null>(null, [Validators.required, Validators.min(0)]),
+		categoryType: this.formBuilder.control<categoryType | null>(null, Validators.required),
+		category: this.formBuilder.control<category | null>(null, Validators.required),
+		account: this.formBuilder.control<Account | null>(null, Validators.required),
+		transactionDate: this.formBuilder.control<Date | null>(null, Validators.required),
+		TransactionType: this.formBuilder.control<transactionType | null>(null, Validators.required),
+		thirdParties: this.formBuilder.control<{ value: boolean; name: string } | null>(null, Validators.required),
+		description: this.formBuilder.control<string | null>(null)
+	})
+
+	private CategorySubscription!: Subscription
+	private CategoryTypeSubscription!: Subscription
+	private userSubscription!: Subscription
+
+	//+============== ICONS FOR FORM ===============+\\
+	public icons = {
+		amount: faMoneyBill,
+		categoryType: faLayerGroup,
+		category: faIcons,
+		account: faCreditCard,
+		transactionDate: faBusinessTime,
+		TransactionType: faCircleExclamation,
+		thirdParties: faUsers,
+		description: faComment
+	}
+
+	//+================ CATEGORY ===================+\\
+	public category: category[] = []
+	public categoryCopy: category[] = []
+
+	//+============== CATTEGORY TYPE ================+\\
+	public categoryType: categoryType[] = []
+
+	//+=============== ACOUNTS USER =================+\\
+	public accountsUser: Account[] = []
+
+	//+============== THIRD PARTIES ================+\\
+	public thirdParties: { value: boolean; name: string }[] = [
+		{ value: true, name: 'true' },
+		{ value: false, name: 'false' }
+	]
+	//+============ TRANSACTION TYPES ==============+\\
+	public transactionType: transactionType[] = []
+
+	//+============= DATA USER ACTIVE ===============+\\
+	private userData!: signInSummary
+
+	public async ngOnInit(): Promise<void> {
+		this.loadComponent()
+	}
+
+	private async loadComponent(): Promise<void> {
+		try {
+			this.getUserData()
+			this.initFormSubscriptions()
+			await Promise.all([this.loadCategories(), this.loadCategoriesType(), this.loadTransactionsType(), this.loadAccountsUser()])
+		} catch (error: unknown) {
+			this.messagePNG.add('warn', 'Ocurrió un error al cargar el componente.', 'Intente nuevamente más tarde.')
+		}
+	}
+
+	private getUserData(): void {
+		this.userSubscription = this.userService.getUser.subscribe({
+			next: (userData: signInSummary) => {
+				this.userData = userData
+			},
+			error: () => {
+				this.messagePNG.add('error', 'No se pudo obtener los datos del usuario.', 'Intente nuevamente más tarde.')
+			}
+		})
+	}
+
+	private async loadCategories(): Promise<void> {
+		this.category = await firstValueFrom(this.categoryService.getCategories())
+		this.categoryCopy = this.category
+	}
+
+	private async loadCategoriesType(): Promise<void> {
+		this.categoryType = await firstValueFrom(this.categoryTypeService.getCategoriesType())
+	}
+
+	private async loadTransactionsType(): Promise<void> {
+		this.transactionType = await firstValueFrom(this.transactionTypeService.getTransactionsType())
+	}
+
+	private async loadAccountsUser(): Promise<void> {
+		this.accountsUser = await firstValueFrom(this.userAPIService.getAccountsUser(this.userData.id))
+	}
+
+	private initFormSubscriptions(): void {
+		this.CategorySubscription = this.formTransaction.controls.category.valueChanges.subscribe(() => {
+			this.updateSelectCategory()
+		})
+
+		this.CategoryTypeSubscription = this.formTransaction.controls.categoryType.valueChanges.subscribe(() => {
+			//this.updateSelectCategoryType()
+		})
+	}
+
+	private updateSelectCategory(): void {
+		const valueCategory: category | null = this.formTransaction.controls.category.value
+		if (!valueCategory) return
+
+		const categoryTypeToPatch = this.categoryType.find((item: categoryType) => item.id === valueCategory.idCategoryType) ?? null
+		this.formTransaction.controls.categoryType.patchValue(categoryTypeToPatch, { emitEvent: false })
+	}
+
+	private updateSelectCategoryType(): void {
+		const valueCategoryType: categoryType | null = this.formTransaction.controls.categoryType.value
+		const valueCategory: category | null = this.formTransaction.controls.category.value
+
+		if (!valueCategoryType) return
+		this.category = this.categoryCopy.filter((item: category) => item.idCategoryType === valueCategoryType.id)
+
+		if (!valueCategory) return
+		const categoryToPatch = valueCategory.idCategoryType === valueCategoryType.id ? valueCategory : null
+
+		this.formTransaction.controls.category.patchValue(categoryToPatch)
+	}
+
+	public async registerTransaction(): Promise<void> {
+		if (this.formTransaction.invalid) {
+			this.validateRegisterTransactionForm()
+			return
+		}
+
+		const { amount, category, account, transactionDate, TransactionType, thirdParties, description } = this.formTransaction.controls
+
+		try {
+			const registerTransaction: createTransactionPFDTO = {
+				amount: amount.value ?? 0,
+				transactionDate: transactionDate.value ?? new Date(),
+				thirdParties: thirdParties.value?.value ?? false,
+				description: description.value ?? '',
+				idCategory: category.value?.id ?? 0,
+				idAccount: account.value?.id ?? 0,
+				idTransactionType: TransactionType.value?.id ?? 0
+			}
+
+			const resRegisterTransaction: successResponse<transaction> = await firstValueFrom(
+				this.transactionService.registerTransaction(registerTransaction)
+			)
+
+			if (resRegisterTransaction.success) {
+				this.messagePNG.add('success', 'transaccion registrada', 'La transaccion se ha registrado con exito.')
+				this.refDinamicDialog.close({ register: true })
+			}
+		} catch (error) {
+			this.messagePNG.add('warn', 'Ocurrió un error al crear la transaccion.', 'Intente nuevamente más tarde.')
+		}
+	}
+
+	private validateRegisterTransactionForm(): void {
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.amount, 'amount')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.categoryType, 'categoryType')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.category, 'category')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.account, 'account')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.transactionDate, 'transactionDate')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.TransactionType, 'TransactionType')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.thirdParties, 'thirdParties')
+		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.description, 'description')
+	}
+
+	ngOnDestroy(): void {
+		if (this.CategorySubscription) {
+			this.CategorySubscription.unsubscribe()
+		}
+
+		if (this.CategoryTypeSubscription) {
+			this.CategoryTypeSubscription.unsubscribe()
+		}
+
+		if (this.userSubscription) {
+			this.userSubscription.unsubscribe()
+		}
+	}
+}
