@@ -1,0 +1,100 @@
+<section class="flex w-full flex-col pb-12">
+	<form [formGroup]="formTransaction" (ngSubmit)="registerTransaction()" class="flex min-h-64 flex-col justify-between">
+		<div class="grid grid-cols-12 gap-4 gap-y-6">
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Amount</h5>
+				<div><app-input-number [control]="formTransaction.controls.amount" [icon]="icons.amount" [placeHolder]="'00.00'" /></div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Category type</h5>
+				<div>
+					<app-input-select
+						[control]="formTransaction.controls.categoryType"
+						[icon]="icons.categoryType"
+						[options]="categoryType"
+						[placeHolder]="'select a category type'"
+						[optionLabel]="'name'"
+					/>
+				</div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Category</h5>
+				<div>
+					<app-input-select
+						[control]="formTransaction.controls.category"
+						[icon]="icons.category"
+						[options]="category"
+						[placeHolder]="'select a category'"
+						[optionLabel]="'name'"
+					/>
+				</div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Account</h5>
+				<div>
+					<app-input-select
+						[control]="formTransaction.controls.account"
+						[icon]="icons.account"
+						[options]="accountsUser"
+						[placeHolder]="'select a account'"
+						[optionLabel]="'name'"
+					/>
+				</div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Transaction Date</h5>
+				<div>
+					<app-input-date
+						[control]="formTransaction.controls.transactionDate"
+						[placeHolder]="''"
+						[icon]="icons.transactionDate"
+						[dateFormat]="''"
+						[showTime]="true"
+						[appendTo]="'body'"
+						[hourFormat]="'24'"
+						[readOnly]="true"
+					/>
+				</div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Transaction Type</h5>
+				<div>
+					<app-input-select
+						[control]="formTransaction.controls.TransactionType"
+						[icon]="icons.TransactionType"
+						[options]="transactionType"
+						[placeHolder]="'select a transaction type'"
+						[optionLabel]="'name'"
+					/>
+				</div>
+			</div>
+			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Third Parties</h5>
+				<div>
+					<app-input-select
+						[control]="formTransaction.controls.thirdParties"
+						[icon]="icons.thirdParties"
+						[options]="thirdParties"
+						[placeHolder]="'third parties'"
+						[optionLabel]="'name'"
+					/>
+				</div>
+			</div>
+
+			<div class="col-span-8 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
+				<h5>Description</h5>
+				<div>
+					<app-input
+						[control]="formTransaction.controls.description"
+						placeHolder="description optional"
+						type="text"
+						[icon]="icons.description"
+					></app-input>
+				</div>
+			</div>
+		</div>
+		<div class="mt-12 flex justify-end">
+			<button type="submit" class="mp-button">Add new transaction</button>
+		</div>
+	</form>
+</section>
