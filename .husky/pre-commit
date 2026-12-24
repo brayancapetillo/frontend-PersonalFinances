@@ -1,3 +1,1 @@
-yarn lint:fix
-yarn lint:style:fix
-yarn lint-staged
+npx lint-staged
