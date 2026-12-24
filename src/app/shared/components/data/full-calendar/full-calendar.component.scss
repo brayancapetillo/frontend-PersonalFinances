@@ -97,7 +97,7 @@
 }
 
 ::ng-deep .fc-h-event {
-	@apply rounded-md border-none bg-surface-section shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-focus mb-2;
+	@apply mb-2 rounded-md border-none bg-surface-section shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-focus;
 }
 
 ::ng-deep .fc-h-event .fc-event-main {
