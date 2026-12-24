@@ -1,11 +1,4 @@
 {
-  "**/*.ts": [
-    "eslint"
-  ],
-  "**/*.html":[
-    "eslint"
-  ],
-  "**/*.scss":[
-    "stylelint `**/*.{css,scss}`"
-  ]
+  "**/*.{ts,html}": ["prettier --write", "eslint --fix"],
+  "**/*.scss": ["prettier --write", "stylelint --fix"]
 }
