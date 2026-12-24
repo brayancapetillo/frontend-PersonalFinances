@@ -1,0 +1,23 @@
+.p-component-overlay {
+	@apply bg-black/20 backdrop-blur-[2px];
+}
+
+.p-dialog {
+	@apply rounded-md bg-surface-section transition duration-300 shadow-np-input-sm;
+}
+
+.p-dialog .p-dialog-header {
+	@apply rounded-tl-md rounded-tr-md p-6 text-base-color-secundary;
+}
+
+.p-dialog .p-dialog-header .p-dialog-title{
+    @apply text-2xl text-base-color font-semibold
+}
+
+.p-dialog .p-dialog-header-icons {
+	@apply rounded-full bg-surface-section p-1.5 shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover;
+}
+
+.p-dialog .p-dialog-content {
+	@apply px-6 pb-6 pt-0;
+}
