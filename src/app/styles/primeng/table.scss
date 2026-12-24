@@ -16,7 +16,7 @@
 }
 
 .p-datatable .p-datatable-thead > tr > th {
-	@apply py-1 px-3 text-left text-slate-700 transition duration-300 hover:text-base-color dark:text-slate-200 text-nowrap;
+	@apply text-nowrap px-3 py-1 text-left text-slate-700 transition duration-300 hover:text-base-color dark:text-slate-200;
 }
 
 .p-datatable .p-column-header-content {
@@ -68,7 +68,7 @@
 }
 
 .p-datatable .p-datatable-tbody > tr > td {
-	@apply border-0 py-2 px-3 text-left;
+	@apply border-0 px-3 py-2 text-left;
 }
 
 :is(.dark .p-datatable .p-datatable-thead > tr > th.p-highlight) {
