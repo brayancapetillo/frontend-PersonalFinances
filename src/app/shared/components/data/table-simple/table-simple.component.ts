@@ -17,6 +17,9 @@ export class TableSimpleComponent<T, R> {
 	@Input({ required: true }) dataTable: Partial<T>[] = []
 	@Input({ required: true }) columns: dataColumn<R>[] = []
 
+	/** Currency used by the BALANCE rows. */
+	@Input() currencyCode: string = 'MXN'
+
 	public typeRow = typeRow
 
 	constructor() {}
