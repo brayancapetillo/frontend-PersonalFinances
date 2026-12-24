@@ -1,1 +1,560 @@
-<p>settings works!</p>
+<!--
+	Settings.
+
+	One panel with three fixed parts: the sections on the left, the open section
+	in the middle as a board of cards, one per subject, and a bar at the
+	bottom with what applies to the whole section. Only the middle scrolls, so
+	saving is always in sight however long the section is.
+-->
+<p-toast />
+
+<section class="flex overflow-hidden rounded-2xl bg-surface-section shadow-np-3xl max-lg:flex-col lg:h-[calc(100dvh-9rem)] lg:min-h-[30rem]">
+	<!-- MENU -->
+	<div
+		class="flex w-64 shrink-0 flex-col gap-6 border-r border-[color:var(--shadow-color-inset)] p-6 max-lg:w-full max-lg:border-b max-lg:border-r-0"
+	>
+		<h4 class="dark:!text-base-color">Configuración</h4>
+
+		<div class="flex items-center gap-3 rounded-xl p-3 shadow-np-input-sm">
+			<app-user-avatar class="h-10 w-10 shrink-0" />
+			<div class="flex min-w-0 flex-col">
+				@if (profile !== null) {
+					<span class="truncate text-sm font-semibold text-base-color">{{ profile.name }} {{ profile.lastName }}</span>
+					<span class="truncate text-xs text-base-color-secundary" [title]="profile.email">{{ profile.email }}</span>
+				} @else {
+					<p-skeleton width="8rem" height="2rem" />
+				}
+			</div>
+		</div>
+
+		<nav class="flex flex-col gap-2 max-lg:flex-row max-lg:overflow-x-auto max-lg:p-1" aria-label="Secciones de configuración">
+			@for (item of sections; track item.id) {
+				<button
+					type="button"
+					class="mp-menu-item"
+					[ngClass]="{ 'mp-menu-item-active': section === item.id }"
+					[attr.aria-current]="section === item.id ? 'page' : null"
+					(click)="openSection(item.id)"
+				>
+					<span class="flex h-8 w-8 items-center justify-center rounded-lg shadow-np-input-sm"><fa-icon [icon]="item.icon" /></span
+					><span>{{ item.name }}</span>
+					<!-- Edits left behind in the profile stay visible from the other sections -->
+					@if (item.id === 'profile' && profileForm.dirty) {
+						<span class="ml-auto h-2 w-2 rounded-full bg-primary-400" title="Cambios sin guardar"></span>
+					}
+				</button>
+			}
+		</nav>
+	</div>
+
+	<div class="flex min-w-0 flex-1 flex-col">
+		<!-- SECTION -->
+		<div class="min-h-0 flex-1 overflow-y-auto p-8 max-lg:px-6">
+			@switch (section) {
+				@case ('profile') {
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col gap-1">
+							<h3 class="dark:!text-base-color">Perfil</h3>
+							<span class="text-sm text-base-color-secundary">Quién eres y cómo encontrarte.</span>
+						</div>
+						@if (profile === null && hasProfileFailed) {
+							<div class="mp-panel items-center py-12 text-center" role="alert">
+								<h5 class="dark:!text-base-color">No pudimos cargar tu perfil</h5>
+								<p class="max-w-md text-sm text-base-color-secundary">
+									El servidor no respondió como esperábamos. Revisa que el backend esté encendido y vuelve a intentarlo.
+								</p>
+								<button type="button" class="mp-button px-5 py-2 text-sm" (click)="retryProfile()">Reintentar</button>
+							</div>
+						} @else if (profile === null) {
+							<p-skeleton height="24rem" borderRadius="1rem" />
+						} @else {
+							<form id="profile-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+								<div class="mp-board">
+									<div class="mp-panel">
+										<div class="flex flex-col">
+											<h5 class="dark:!text-base-color">Foto de perfil</h5>
+											<span class="text-xs text-base-color-secundary">Se ve en el menú y arriba a la derecha.</span>
+										</div>
+										<div class="flex items-center gap-5 max-sm:flex-col max-sm:items-start">
+											<app-user-avatar class="h-20 w-20 shrink-0 shadow-np-input-sm" alt="Tu foto de perfil" />
+											<div class="flex min-w-0 flex-wrap gap-3">
+												<!-- The label is the button: the file input itself cannot be styled -->
+												<label
+													class="mp-button flex items-center gap-2 px-4 py-2 text-sm focus-within:shadow-np-input-sm-focus"
+													[ngClass]="{ 'pointer-events-none opacity-40': isSavingPhoto }"
+													for="profile-photo"
+													><fa-icon [icon]="icons.camera" /><span>{{ profile.photo === null ? 'Subir foto' : 'Cambiar foto' }}</span>
+													<input
+														id="profile-photo"
+														type="file"
+														class="sr-only"
+														accept="image/jpeg,image/png,image/webp"
+														[disabled]="isSavingPhoto"
+														(change)="changePhoto($event)"
+												/></label>
+												@if (profile.photo !== null) {
+													<button
+														type="button"
+														class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm"
+														[disabled]="isSavingPhoto"
+														(click)="removePhoto()"
+													>
+														<fa-icon [icon]="icons.remove" /><span>Quitar</span>
+													</button>
+												}
+											</div>
+										</div>
+									</div>
+									<div class="mp-panel">
+										<div class="flex flex-col">
+											<h5 class="dark:!text-base-color">Contacto</h5>
+											<span class="text-xs text-base-color-secundary">El correo es tu acceso, por ahora no se puede cambiar.</span>
+										</div>
+										<div class="flex min-w-0 flex-col gap-2">
+											<label class="text-xs font-semibold text-base-color-secundary" for="profile-phone">Teléfono</label>
+											<input
+												id="profile-phone"
+												type="tel"
+												class="mp-field"
+												inputmode="numeric"
+												autocomplete="tel-national"
+												maxlength="10"
+												placeholder="10 dígitos"
+												formControlName="phone"
+											/>
+											@if (hasError(profileForm.controls.phone)) {
+												<span class="text-xs text-danger">Deben ser 10 dígitos, sin espacios.</span>
+											}
+										</div>
+										<div class="flex min-w-0 flex-col gap-2">
+											<span class="text-xs font-semibold text-base-color-secundary">Correo</span
+											><span class="break-all py-2 text-sm text-base-color">{{ profile.email }}</span>
+										</div>
+									</div>
+
+									<div class="mp-panel">
+										<div class="flex flex-col">
+											<h5 class="dark:!text-base-color">Datos personales</h5>
+											<span class="text-xs text-base-color-secundary">Solo el nombre es obligatorio.</span>
+										</div>
+										<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-name">Nombre</label>
+												<input id="profile-name" type="text" class="mp-field" autocomplete="given-name" formControlName="name" />
+												@if (hasError(profileForm.controls.name)) {
+													<span class="text-xs text-danger">Escribe al menos 3 letras.</span>
+												}
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-last-name">Apellidos</label>
+												<input id="profile-last-name" type="text" class="mp-field" autocomplete="family-name" formControlName="lastName" />
+												@if (hasError(profileForm.controls.lastName)) {
+													<span class="text-xs text-danger">Escribe al menos 3 letras o déjalo vacío.</span>
+												}
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-birthday">Fecha de nacimiento</label>
+												<input id="profile-birthday" type="date" class="mp-field" autocomplete="bday" [max]="today" formControlName="birthday" />
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-sex">Sexo</label
+												><select id="profile-sex" class="mp-field mp-field-select" formControlName="idSex">
+													@for (sex of sexes; track sex.id) {
+														<option [ngValue]="sex.id">{{ sex.name }}</option>
+													}
+												</select>
+											</div>
+										</div>
+									</div>
+									<div class="mp-panel">
+										<div class="flex flex-col">
+											<h5 class="dark:!text-base-color">Dirección</h5>
+											<span class="text-xs text-base-color-secundary">Opcional.</span>
+										</div>
+										<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+											<div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-street">Calle y número</label>
+												<input
+													id="profile-street"
+													type="text"
+													class="mp-field"
+													autocomplete="address-line1"
+													maxlength="150"
+													formControlName="street"
+												/>
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-neighborhood">Colonia</label>
+												<input
+													id="profile-neighborhood"
+													type="text"
+													class="mp-field"
+													autocomplete="address-line2"
+													maxlength="100"
+													formControlName="neighborhood"
+												/>
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-zip">Código postal</label>
+												<input
+													id="profile-zip"
+													type="text"
+													class="mp-field"
+													inputmode="numeric"
+													autocomplete="postal-code"
+													maxlength="5"
+													formControlName="zipCode"
+												/>
+												@if (hasError(profileForm.controls.zipCode)) {
+													<span class="text-xs text-danger">Deben ser 5 dígitos.</span>
+												}
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-city">Ciudad o municipio</label>
+												<input id="profile-city" type="text" class="mp-field" autocomplete="address-level2" maxlength="100" formControlName="city" />
+											</div>
+											<div class="flex min-w-0 flex-col gap-2">
+												<label class="text-xs font-semibold text-base-color-secundary" for="profile-state">Estado</label>
+												<input
+													id="profile-state"
+													type="text"
+													class="mp-field"
+													autocomplete="address-level1"
+													maxlength="100"
+													formControlName="state"
+												/>
+											</div>
+										</div>
+									</div>
+								</div>
+							</form>
+						}
+					</div>
+				}
+				@case ('security') {
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col gap-1">
+							<h3 class="dark:!text-base-color">Seguridad</h3>
+							<span class="text-sm text-base-color-secundary">Tu contraseña y tu sesión.</span>
+						</div>
+						<form id="password-form" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+							<div class="mp-board">
+								<div class="mp-panel">
+									<div class="flex flex-col">
+										<h5 class="dark:!text-base-color">Cambiar contraseña</h5>
+										<span class="text-xs text-base-color-secundary">Pedimos la actual para confirmar que eres tú.</span>
+									</div>
+									<div class="flex flex-col gap-2">
+										<label class="text-xs font-semibold text-base-color-secundary" for="password-current">Contraseña actual</label>
+										<input
+											id="password-current"
+											[type]="arePasswordsVisible ? 'text' : 'password'"
+											class="mp-field"
+											autocomplete="current-password"
+											maxlength="72"
+											formControlName="currentPassword"
+										/>
+									</div>
+									<div class="flex flex-col gap-2">
+										<label class="text-xs font-semibold text-base-color-secundary" for="password-new">Contraseña nueva</label>
+										<input
+											id="password-new"
+											[type]="arePasswordsVisible ? 'text' : 'password'"
+											class="mp-field"
+											autocomplete="new-password"
+											maxlength="72"
+											formControlName="password"
+										/>
+									</div>
+									<div class="flex flex-col gap-2">
+										<label class="text-xs font-semibold text-base-color-secundary" for="password-confirm">Repite la nueva</label>
+										<input
+											id="password-confirm"
+											[type]="arePasswordsVisible ? 'text' : 'password'"
+											class="mp-field"
+											autocomplete="new-password"
+											maxlength="72"
+											formControlName="confirmPassword"
+										/>
+										@if (passwordForm.controls.confirmPassword.dirty && passwordForm.hasError('passwordMatchValidator')) {
+											<span class="text-xs text-danger">No coincide con la nueva.</span>
+										}
+									</div>
+								</div>
+
+								<div class="mp-panel">
+									<div class="flex flex-col">
+										<h5 class="dark:!text-base-color">La nueva debe tener</h5>
+										<span class="text-xs text-base-color-secundary">Se van marcando mientras escribes.</span>
+									</div>
+									<ul class="flex flex-col gap-3">
+										@for (rule of passwordRules; track rule.label) {
+											<li class="flex items-center gap-3 text-sm" [ngClass]="rule.isMet ? 'text-base-color' : 'text-base-color-secundary'">
+												<fa-icon
+													class="w-4 text-center"
+													[ngClass]="rule.isMet ? 'text-success' : 'text-[0.4rem]'"
+													[icon]="rule.isMet ? icons.check : icons.pending"
+												/><span>{{ rule.label }}</span
+												><span class="sr-only">{{ rule.isMet ? 'cumplido' : 'pendiente' }}</span>
+											</li>
+										}
+									</ul>
+								</div>
+								<div class="mp-panel">
+									<div class="flex flex-col">
+										<h5 class="dark:!text-base-color">Sesión</h5>
+										<span class="text-xs text-base-color-secundary">Cierra tu sesión en este navegador.</span>
+									</div>
+									<div class="flex flex-wrap items-center justify-between gap-3">
+										@if (profile !== null) {
+											<span class="text-xs text-base-color-secundary">Cuenta creada el {{ profile.createdAt | date: 'longDate' }}</span>
+										}
+										<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm !text-danger" (click)="signOut()">
+											<fa-icon [icon]="icons.signOut" /><span>Cerrar sesión</span>
+										</button>
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+				}
+				@case ('appearance') {
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col gap-1">
+							<h3 class="dark:!text-base-color">Apariencia</h3>
+							<span class="text-sm text-base-color-secundary">Que la aplicación se vea como a ti te gusta.</span>
+						</div>
+						<div class="mp-board">
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Tema</h5>
+									<span class="text-xs text-base-color-secundary">Sistema usa el de tu computadora.</span>
+								</div>
+								<div class="flex gap-3" role="radiogroup" aria-label="Tema">
+									<button
+										type="button"
+										role="radio"
+										class="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-xl p-2 transition-all duration-300"
+										[ngClass]="mode === 'light' ? 'text-primary-400 shadow-np-input-sm-focus-invert' : 'text-base-color-secundary shadow-np-input-sm'"
+										[attr.aria-checked]="mode === 'light'"
+										(click)="setMode('light')"
+									>
+										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
+											><span class="flex flex-1 flex-col gap-1.5 bg-[#e3e9f7] p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#c3ccdf]"></span
+												><span class="h-1.5 w-3/4 rounded bg-[#c3ccdf]"></span></span></span
+										><span class="text-center text-xs font-semibold">Claro</span></button
+									><button
+										type="button"
+										role="radio"
+										class="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-xl p-2 transition-all duration-300"
+										[ngClass]="mode === 'dark' ? 'text-primary-400 shadow-np-input-sm-focus-invert' : 'text-base-color-secundary shadow-np-input-sm'"
+										[attr.aria-checked]="mode === 'dark'"
+										(click)="setMode('dark')"
+									>
+										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
+											><span class="flex flex-1 flex-col gap-1.5 bg-[#1a1a1a] p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#3a3a3a]"></span
+												><span class="h-1.5 w-3/4 rounded bg-[#3a3a3a]"></span></span></span
+										><span class="text-center text-xs font-semibold">Oscuro</span></button
+									><button
+										type="button"
+										role="radio"
+										class="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-xl p-2 transition-all duration-300"
+										[ngClass]="
+											mode === 'system' ? 'text-primary-400 shadow-np-input-sm-focus-invert' : 'text-base-color-secundary shadow-np-input-sm'
+										"
+										[attr.aria-checked]="mode === 'system'"
+										(click)="setMode('system')"
+									>
+										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
+											><span class="flex flex-1 flex-col gap-1.5 bg-[#e3e9f7] p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#c3ccdf]"></span
+												><span class="h-1.5 w-3/4 rounded bg-[#c3ccdf]"></span></span
+											><span class="flex flex-1 flex-col gap-1.5 bg-[#1a1a1a] p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#3a3a3a]"></span
+												><span class="h-1.5 w-3/4 rounded bg-[#3a3a3a]"></span></span></span
+										><span class="text-center text-xs font-semibold">Sistema</span>
+									</button>
+								</div>
+							</div>
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Color de acento</h5>
+									<span class="text-xs text-base-color-secundary">Botones, iconos y detalles. Las gráficas conservan los suyos.</span>
+								</div>
+								<div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Color de acento">
+									@for (accent of accents; track accent.name) {
+										<button
+											type="button"
+											role="radio"
+											class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all duration-300"
+											[ngClass]="appearance.accent === accent.name ? 'shadow-np-input-sm-focus-invert' : 'shadow-np-input-sm'"
+											[attr.aria-checked]="appearance.accent === accent.name"
+											[attr.aria-label]="accent.label"
+											[title]="accent.label"
+											(click)="setAccent(accent.name)"
+										>
+											<span class="flex h-7 w-7 items-center justify-center rounded-full text-xs text-white" [style.background-color]="accent.color">
+												@if (appearance.accent === accent.name) {
+													<fa-icon [icon]="icons.check" />
+												}
+											</span>
+										</button>
+									}
+								</div>
+							</div>
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Tamaño de texto</h5>
+									<span class="text-xs text-base-color-secundary">Cambia también el tamaño de los controles.</span>
+								</div>
+								<div class="flex items-center gap-4">
+									<span class="text-xs text-base-color-secundary" aria-hidden="true">Aa</span>
+									<input
+										type="range"
+										class="mp-range"
+										step="1"
+										aria-label="Tamaño de texto"
+										[min]="fontSizeMin"
+										[max]="fontSizeMax"
+										[ngModel]="appearance.fontSize"
+										(ngModelChange)="setFontSize($event)"
+									/>
+									<span class="text-xl font-semibold text-base-color-secundary" aria-hidden="true">Aa</span
+									><span class="w-10 shrink-0 text-right text-sm font-semibold text-primary-400">{{ appearance.fontSize }}px</span>
+								</div>
+							</div>
+
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Vista previa</h5>
+									<span class="text-xs text-base-color-secundary">Así se ve con lo que elegiste. Los datos son de ejemplo.</span>
+								</div>
+								<div class="flex flex-col gap-4 rounded-xl bg-surface-ground p-4 shadow-np-input-sm-focus-invert" aria-hidden="true">
+									<div class="flex items-start justify-between gap-3">
+										<div class="flex flex-col">
+											<span class="text-xs text-base-color-secundary">Saldo disponible</span
+											><span class="text-2xl font-semibold text-base-color">$25,000</span>
+										</div>
+										<span class="mp-chip text-primary-400">Al día</span>
+									</div>
+									<div class="flex flex-col gap-2">
+										<div class="flex justify-between text-xs">
+											<span class="text-base-color">Supermercado</span><span class="font-semibold text-primary-400">60%</span>
+										</div>
+										<div class="mp-meter"><div class="mp-meter-value w-3/5 bg-primary-400"></div></div>
+									</div>
+									<div class="flex justify-between text-sm">
+										<span class="text-base-color">Nómina</span><span class="font-semibold text-success">+$12,500</span>
+									</div>
+									<div class="flex justify-between text-sm">
+										<span class="text-base-color">Renta</span><span class="font-semibold text-danger">-$7,000</span>
+									</div>
+								</div>
+							</div>
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Preferencias</h5>
+									<span class="text-xs text-base-color-secundary">Cómo se comporta la aplicación.</span>
+								</div>
+								<div class="flex items-center justify-between gap-4">
+									<div class="flex flex-col">
+										<span id="sidebar-label" class="text-sm font-semibold text-base-color">Barra lateral compacta</span
+										><span class="text-xs text-base-color-secundary">Muestra solo los iconos.</span>
+									</div>
+									<button
+										type="button"
+										role="switch"
+										class="mp-switch"
+										aria-labelledby="sidebar-label"
+										[attr.aria-checked]="isSidebarCompact"
+										(click)="setSidebar(!isSidebarCompact)"
+									>
+										<span class="mp-switch-thumb"></span>
+									</button>
+								</div>
+								<div class="flex items-center justify-between gap-4">
+									<div class="flex flex-col">
+										<span id="motion-label" class="text-sm font-semibold text-base-color">Reducir animaciones</span
+										><span class="text-xs text-base-color-secundary">Los cambios se ven al instante, sin transiciones.</span>
+									</div>
+									<button
+										type="button"
+										role="switch"
+										class="mp-switch"
+										aria-labelledby="motion-label"
+										[attr.aria-checked]="appearance.reduceMotion"
+										(click)="setReduceMotion(!appearance.reduceMotion)"
+									>
+										<span class="mp-switch-thumb"></span>
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				}
+			}
+		</div>
+
+		<!-- BAR — what undoes the section on the left, what confirms it on the right -->
+		<footer class="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--shadow-color-inset)] px-8 py-4 max-lg:px-6">
+			@switch (section) {
+				@case ('profile') {
+					<button
+						type="button"
+						class="mp-button mp-button-secondary px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+						[disabled]="!profileForm.dirty || isSavingProfile"
+						(click)="resetProfile()"
+					>
+						Descartar cambios
+					</button>
+					<div class="flex flex-wrap items-center gap-4">
+						@if (profileForm.dirty) {
+							<span class="flex items-center gap-2 text-xs font-semibold text-primary-400"
+								><span class="h-2 w-2 rounded-full bg-primary-400"></span>Tienes cambios sin guardar</span
+							>
+						}
+						<button
+							type="submit"
+							form="profile-form"
+							class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+							[disabled]="!profileForm.dirty || profileForm.invalid || isSavingProfile"
+						>
+							Guardar cambios
+						</button>
+					</div>
+				}
+				@case ('security') {
+					<button
+						type="button"
+						class="mp-button mp-button-secondary flex items-center gap-2 px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+						(click)="togglePasswords()"
+					>
+						<fa-icon [icon]="arePasswordsVisible ? icons.hide : icons.show" /><span>{{
+							arePasswordsVisible ? 'Ocultar contraseñas' : 'Mostrar contraseñas'
+						}}</span>
+					</button>
+					<button
+						type="submit"
+						form="password-form"
+						class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+						[disabled]="passwordForm.invalid || isSavingPassword"
+					>
+						Cambiar contraseña
+					</button>
+				}
+				@case ('appearance') {
+					<button
+						type="button"
+						class="mp-button mp-button-secondary px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+						(click)="resetAppearance()"
+					>
+						Restablecer
+					</button>
+					<span class="text-xs text-base-color-secundary">Se aplica al momento y se guarda en este navegador.</span>
+				}
+			}
+		</footer>
+	</div>
+</section>
