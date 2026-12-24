@@ -1,0 +1,83 @@
+/* stylelint-disable scss/at-rule-no-unknown */
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * TOOLTIP
+ *
+ * The project loads `primeng.min.css` only, which carries the base layer and
+ * nothing per component. The tooltip's own stylesheet lives in
+ * `primeng/resources/components/tooltip/tooltip.css` and never reaches the
+ * bundle, so the element rendered with no positioning and no skin at all — the
+ * label just landed in the document flow as plain text.
+ *
+ * This file supplies both halves: the structural rules PrimeNG expects, and a
+ * neumorphic skin. The directive toggles `display: inline-block` when it shows
+ * the tooltip, so the `display: none` below is what keeps it hidden at rest.
+ */
+
+/* ---------- structure ---------- */
+.p-tooltip {
+	position: absolute;
+	display: none;
+	max-width: 15rem;
+
+	/* never swallow the hover that opened it */
+	pointer-events: none;
+
+	/*
+	 * A short fade and lift on appear. Kept under 150ms so it never delays the
+	 * answer the user is hovering for, and dropped for anyone who asked the
+	 * system to reduce motion.
+	 */
+	animation: mp-tooltip-in 140ms ease-out;
+}
+
+/* breathing room between the pill and the element it describes */
+.p-tooltip.p-tooltip-right,
+.p-tooltip.p-tooltip-left {
+	padding: 0 0.5rem;
+}
+
+.p-tooltip.p-tooltip-top,
+.p-tooltip.p-tooltip-bottom {
+	padding: 0.5rem 0;
+}
+
+/*
+ * No pointer. A border triangle is a hard flat edge, and against a soft
+ * neumorphic shadow it reads as a glitch rather than as part of the pill.
+ */
+.p-tooltip-arrow {
+	display: none;
+}
+
+/* ---------- skin ---------- */
+
+/*
+ * A raised pill in the same surface as the cards: the tooltip reads as another
+ * object lifted off the background rather than a flat black box pasted on top.
+ */
+.p-tooltip .p-tooltip-text {
+	@apply rounded-lg bg-surface-section px-3 py-1.5 text-sm font-medium leading-snug text-base-color shadow-np-xl;
+
+	white-space: pre-line;
+	word-break: break-word;
+}
+
+@keyframes mp-tooltip-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.p-tooltip {
+		animation: none;
+	}
+}
