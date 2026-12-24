@@ -1,5 +1,9 @@
-import { Component } from '@angular/core'
+// - Angular Imports
+import { Component, inject } from '@angular/core'
 import { RouterOutlet } from '@angular/router'
+
+// - Service's Imports
+import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 
 @Component({
 	selector: 'app-root',
@@ -10,4 +14,7 @@ import { RouterOutlet } from '@angular/router'
 })
 export class AppComponent {
 	title = 'frontend-PersonalFinances'
+
+	/** Created with the application, so the saved colours and text size are there from the first screen. */
+	private readonly appearanceService: AppearanceService = inject(AppearanceService)
 }
