@@ -48,8 +48,8 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
 						const newToken = res.data.accessToken
 						const newRefreshToken = res.data.refreshToken
 
-						cookieService.set('token', newToken)
-						cookieService.set('refreshToken', newRefreshToken)
+						cookieService.set('token', newToken, { path: '/' })
+						cookieService.set('refreshToken', newRefreshToken, { path: '/' })
 
 						const retriedReq = req.clone({
 							setHeaders: {
