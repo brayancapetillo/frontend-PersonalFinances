@@ -1,0 +1,175 @@
+/* stylelint-disable scss/at-rule-no-unknown */
+/* stylelint-disable selector-class-pattern */
+/* stylelint-disable declaration-no-important */
+
+/*
+ * Shared neumorphic pieces.
+ *
+ * The language is the same one `.mp-button` already uses: nothing is filled
+ * with a solid colour. Depth carries the meaning instead — raised means
+ * actionable, inset means a surface that holds a value, and colour only ever
+ * touches text, icons and meter fills.
+ *
+ * Shadow vocabulary:
+ *   shadow-np-input-sm              resting, raised
+ *   shadow-np-input-sm-hover        lifted, on hover
+ *   shadow-np-input-sm-focus        emphasised
+ *   shadow-np-input-sm-focus-invert pressed in, a well
+ */
+
+/* ICON BUTTON — square tap target for a single glyph */
+.mp-icon-button {
+	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300;
+	@apply enabled:hover:text-primary-400 enabled:hover:shadow-np-input-sm-hover enabled:active:shadow-np-input-sm-focus-invert;
+	@apply disabled:cursor-not-allowed disabled:text-base-color-secundary disabled:opacity-40 disabled:shadow-np-input-sm;
+}
+
+/* Smaller variant for controls that sit inside a card header */
+.mp-icon-button-sm {
+	@apply h-8 w-8 text-sm;
+}
+
+/*
+ * Quieter button. Declared after `.mp-button` in the import order on purpose:
+ * both are plain classes, so source order is what lets this one win on colour.
+ */
+.mp-button-secondary {
+	@apply text-base-color-secundary hover:text-primary-400;
+}
+
+/* CHIP — a small read only label: a percentage, a state, a note */
+.mp-chip {
+	@apply inline-flex items-center rounded-md bg-surface-section px-2 py-0.5 text-xs font-semibold uppercase tracking-wide shadow-np-input-sm;
+}
+
+/*
+ * METER — a bar that reads as a carved channel with a raised fill.
+ * Pair `.mp-meter-value` with a background utility for the colour.
+ */
+.mp-meter {
+	@apply relative h-3 w-full overflow-hidden rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
+}
+
+.mp-meter-value {
+	@apply h-full rounded-full transition-all duration-500;
+}
+
+/*
+ * FIELD — an inset surface that holds a typed or chosen value.
+ *
+ * Built here rather than with PrimeNG: `angular.json` only loads the base
+ * layer of the theme, so a `p-dropdown` would arrive unstyled the same way
+ * the tooltip did.
+ */
+.mp-field {
+	@apply w-full rounded-xl bg-surface-ground px-3 py-2 text-sm text-base-color shadow-np-input-sm-focus-invert outline-none transition-all duration-300;
+	@apply placeholder:text-base-color-secundary focus:shadow-np-input-sm-focus;
+}
+
+/* The browser draws the date icon: this is what turns it light on the dark theme */
+.dark .mp-field {
+	color-scheme: dark;
+}
+
+/* Native select: its own arrow is replaced by one drawn in the background */
+.mp-field-select {
+	@apply cursor-pointer appearance-none bg-[length:0.65rem] bg-[right_0.75rem_center] bg-no-repeat pr-8;
+
+	background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%2394a3b8' d='M0 0h10L5 6z'/%3E%3C/svg%3E");
+}
+
+/*
+ * SEGMENTED TOGGLE — a carved track with the chosen option raised out of it,
+ * so the active state reads as depth instead of as a filled pill.
+ */
+.mp-segment {
+	@apply flex shrink-0 items-center gap-1 rounded-xl bg-surface-ground p-1 shadow-np-input-sm-focus-invert;
+}
+
+.mp-segment-option {
+	@apply cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-base-color-secundary transition-all duration-300 hover:text-primary-400;
+}
+
+.mp-segment-option-active {
+	@apply bg-surface-section text-primary-400 shadow-np-input-sm;
+}
+
+/*
+ * METER MARKER — a reference line inside a meter.
+ *
+ * The budgets screen puts it at the share of the month elapsed, so the fill
+ * beside it reads as ahead of the month or behind it. A bar on its own only
+ * says how much is gone, never whether that is a problem yet.
+ */
+.mp-meter-marker {
+	@apply absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full opacity-60;
+
+	/* The variable directly: this colour is registered under textColor only, so there is no bg- utility for it */
+	background-color: var(--my-text-color-secondary);
+}
+
+/* PANEL — a card inside a card: raised, but quieter than `app-card` so the outer one still leads */
+.mp-panel {
+	@apply flex flex-col gap-4 rounded-2xl bg-surface-section p-5 shadow-np-input-sm;
+}
+
+/*
+ * BOARD — cards stacked in as many columns as fit, by the width of the board and
+ * not of the window: collapsing the sidebar is enough to make room for a third.
+ */
+.mp-board {
+	columns: 18rem;
+	column-gap: 1.5rem;
+}
+
+.mp-board > .mp-panel {
+	@apply mb-6 break-inside-avoid;
+}
+
+/* MENU ITEM — flat at rest, pressed in when its section is the open one */
+.mp-menu-item {
+	@apply flex shrink-0 cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400;
+}
+
+.mp-menu-item-active {
+	@apply text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+/* SWITCH — for options that are simply on or off */
+.mp-switch {
+	@apply relative h-7 w-14 shrink-0 cursor-pointer rounded-full bg-surface-ground shadow-np-input-sm-focus-invert transition-all duration-300;
+}
+
+.mp-switch-thumb {
+	@apply absolute left-1 top-1 h-5 w-5 rounded-full shadow-np-input-sm transition-all duration-300;
+
+	/* Grey rather than the surface colour, which left the switch invisible when off */
+	background-color: var(--my-text-color-secondary);
+}
+
+.mp-switch[aria-checked='true'] .mp-switch-thumb {
+	@apply left-8 bg-primary-400;
+}
+
+/* RANGE — a carved track with a raised thumb */
+.mp-range {
+	@apply h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
+
+	accent-color: var(--color-primary-400);
+}
+
+.mp-range::-webkit-slider-thumb {
+	@apply h-5 w-5 appearance-none rounded-full border-4 border-solid border-surface-section bg-primary-400 shadow-np-input-sm;
+}
+
+.mp-range::-moz-range-thumb {
+	@apply h-3 w-3 rounded-full border-4 border-solid border-surface-section bg-primary-400 shadow-np-input-sm;
+}
+
+/* Chosen in the settings screen, for whoever is bothered by movement */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+	transition-duration: 0s !important;
+	animation-duration: 0ms !important;
+}
