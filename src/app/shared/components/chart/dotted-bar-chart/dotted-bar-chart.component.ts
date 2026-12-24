@@ -168,9 +168,11 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 				splitLine: { show: false }
 			},
 			grid: {
-				bottom: '10%',
-				left: '5%',
-				right: '5%'
+				bottom: '5%',
+				left: '1%',
+				right: '2%',
+				// Room for the axis labels: with a fixed margin a narrow card cut 18,000 down to 8,000
+				containLabel: true
 			},
 			series: [this.createSeriesLine(), this.createSeriesBar(), this.createOverlayBar(), this.createPictorialBar()]
 		}
