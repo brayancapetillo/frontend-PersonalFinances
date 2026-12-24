@@ -99,5 +99,5 @@ p-calendar {
 }
 
 .p-datepicker .p-timepicker button:enabled:hover {
-	@apply shadow-np-input-sm-hover text-primary-400;
+	@apply text-primary-400 shadow-np-input-sm-hover;
 }
