@@ -1,0 +1,12 @@
+@if (profile$ | async; as profile) {
+	@if (profile.photo) {
+		<img class="h-full w-full object-cover" [src]="profile.photo" [alt]="alt" />
+	} @else {
+		<!-- An SVG so the initials keep their proportion at any size, from the navbar to the sidebar -->
+		<svg class="h-full w-full bg-surface-ground" viewBox="0 0 100 100" role="img" [attr.aria-label]="alt || null" [attr.aria-hidden]="alt === ''">
+			<text class="fill-primary-400 font-semibold" x="50" y="50" font-size="40" text-anchor="middle" dominant-baseline="central">
+				{{ initials(profile) }}
+			</text>
+		</svg>
+	}
+}
