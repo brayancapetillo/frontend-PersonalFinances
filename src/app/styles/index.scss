@@ -6,8 +6,13 @@
 @import './primeng/table';
 @import './primeng/tag';
 @import './primeng/toast';
+@import './primeng/tooltip';
 @import './primeng/dropdown';
 @import './primeng/calendar';
+@import './primeng/dynamicDialog';
+
+/* COMPONENTS */
+@import './components/neumorphism'; /* after ./primeng/button so .mp-button-secondary wins */
 
 /* ANGULAR */
 @import './angular/validation';

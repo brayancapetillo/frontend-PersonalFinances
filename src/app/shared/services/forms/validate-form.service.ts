@@ -47,6 +47,113 @@ export class ValidateFormService {
 				required: 'El nombre es obligatorio',
 				minlength: 'El nombre debe tener al menos 8 caracteres'
 			}
+		},
+		nameAccount: {
+			title: 'Nombre de cuenta invalido',
+			errors: {
+				required: 'El nombre de cuenta es obligatorio',
+				minlength: 'El nombre debe tener al menos 3 caracteres'
+			}
+		},
+		bank: {
+			title: 'Banco invalido',
+			errors: {
+				required: 'Seleccione un banco para la cuenta'
+			}
+		},
+		accountType: {
+			title: 'Tipo de cuenta invalido',
+			errors: {
+				required: 'Seleccione un tipo de cuenta'
+			}
+		},
+		numberCard: {
+			title: 'Numero de cuenta invalido',
+			errors: {
+				required: 'Ingrese un numero de cuenta valido',
+				minlength: 'El numero de cuenta debe tener minimo 16 caracteres',
+				maxlength: 'El numero de cuenta debe tener maximo 20 caracteres'
+			}
+		},
+		balance: {
+			title: 'monto invalido',
+			errors: {
+				required: 'Ingrese un monto valido',
+				min: 'El monto debe ser mayor o igual a 0'
+			}
+		},
+		creditUsed: {
+			title: 'Credito usado invalido',
+			errors: {
+				required: 'Ingrese un monto',
+				min: 'El monto debe ser mayor o igual a 0'
+			}
+		},
+		creditLimit: {
+			title: 'Credito limite invalido',
+			errors: {
+				required: 'Ingrese un monto',
+				min: 'El monto debe ser mayor o igual a 0'
+			}
+		},
+		cutOffDate: {
+			title: 'Fecha de corte invalida',
+			errors: {
+				required: 'Ingrese una fecha de corte'
+			}
+		},
+		paymentDueDate: {
+			title: 'Fecha de pago invalida',
+			errors: {
+				required: 'Ingrese una fecha de pago'
+			}
+		},
+		amount: {
+			title: 'Cantidad invalida',
+			errors: {
+				required: 'Ingrese una cantidad',
+				min: 'La cantidad debe ser mayor o igual a 0'
+			}
+		},
+		categoryType: {
+			title: 'Tipo de categoría inválido',
+			errors: {
+				required: 'Seleccione un tipo de categoría'
+			}
+		},
+		category: {
+			title: 'Categoría inválida',
+			errors: {
+				required: 'Seleccione una categoría'
+			}
+		},
+		account: {
+			title: 'Cuenta inválida',
+			errors: {
+				required: 'Seleccione una cuenta'
+			}
+		},
+		transactionDate: {
+			title: 'Fecha de transacción inválida',
+			errors: {
+				required: 'Seleccione una fecha de transacción'
+			}
+		},
+		TransactionType: {
+			title: 'Tipo de transacción inválido',
+			errors: {
+				required: 'Seleccione un tipo de transacción'
+			}
+		},
+		thirdParties: {
+			title: 'Tercero inválido',
+			errors: {
+				required: 'Seleccione si es para tercero'
+			}
+		},
+		description: {
+			title: 'Descripción inválida',
+			errors: {}
 		}
 	}
 

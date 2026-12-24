@@ -1,0 +1,22 @@
+# Checks that the message follows Conventional Commits + Gitmoji:
+#   ✨ feat(page): add the settings template
+
+subject=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$1" | head -n 1)
+
+# Messages that Git writes by itself
+case "$subject" in
+  'Merge '* | 'Revert '* | 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;;
+esac
+
+types='feat|fix|refactor|perf|build|docs|style|test|chore|revert|ci'
+
+if printf '%s\n' "$subject" | LC_ALL=C grep -qE "^[^ -~]+ ($types)(\([^()]+\))?!?: .*[^. ]$"; then
+  exit 0
+fi
+
+echo "Invalid commit message: $subject"
+echo ''
+echo 'Expected: <gitmoji> <type>(<scope>): <message without final period>'
+echo 'Example:  ✨ feat(page): add the settings template'
+echo "Types:    $types"
+exit 1

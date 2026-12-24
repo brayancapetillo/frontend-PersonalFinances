@@ -1,0 +1,90 @@
+<section class="flex w-full flex-col pb-12">
+	<form [formGroup]="formCard" (ngSubmit)="registerAccount()" class="flex min-h-64 flex-col justify-between">
+		<div class="flex flex-col gap-4">
+			<div class="flex gap-4 max-md:flex-col">
+				<div class="flex w-2/3 flex-col gap-2 max-md:w-full">
+					<h5>Name</h5>
+					<div><app-input [control]="formCard.controls.name" placeHolder="card name" type="text" [icon]="icons.name"></app-input></div>
+				</div>
+				<div class="flex w-1/3 flex-col gap-2 max-md:w-full">
+					<h5>Bank</h5>
+					<div>
+						<app-input-select
+							[control]="formCard.controls.bank"
+							[icon]="icons.bank"
+							[options]="banks"
+							[placeHolder]="'select a bank'"
+							[optionLabel]="'name'"
+						/>
+					</div>
+				</div>
+			</div>
+			<div class="flex gap-4 max-md:flex-col">
+				<div class="flex w-5/12 flex-col gap-2 max-md:w-full">
+					<h5>Number Card</h5>
+					<div><app-input-mask [control]="formCard.controls.numberCard" [icon]="icons.numberCard" mask="9999-9999-9999-9999" /></div>
+				</div>
+				<div class="flex w-3/12 flex-col gap-2 max-md:w-full">
+					<h5>Balance</h5>
+					<div><app-input-number [control]="formCard.controls.balance" [icon]="icons.balance" [placeHolder]="'00.00'" /></div>
+				</div>
+				<div class="flex w-4/12 flex-col gap-2 max-md:w-full">
+					<h5>Type Account</h5>
+					<div>
+						<app-input-select
+							[control]="formCard.controls.accountType"
+							[icon]="icons.accountType"
+							[options]="accountsType"
+							[placeHolder]="'select a account type'"
+							[optionLabel]="'name'"
+						/>
+					</div>
+				</div>
+			</div>
+			@if (accountTypeIsCredit()) {
+				<div class="flex gap-4 max-md:flex-col">
+					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
+						<h5>credit Used</h5>
+						<div><app-input-number [control]="formCard.controls.creditUsed" [icon]="icons.creditUsed" [placeHolder]="'00.00'" /></div>
+					</div>
+					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
+						<h5>credit Limit</h5>
+						<div><app-input-number [control]="formCard.controls.creditLimit" [icon]="icons.creditLimit" [placeHolder]="'00.00'" /></div>
+					</div>
+				</div>
+				<div class="flex gap-4 max-md:flex-col">
+					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
+						<h5>cut Off Date</h5>
+						<div>
+							<app-input-date
+								[control]="formCard.controls.cutOffDate"
+								[placeHolder]="'dd/mm'"
+								[icon]="icons.cutOffDate"
+								[dateFormat]="'dd/mm'"
+								[readOnly]="true"
+								[appendTo]="'body'"
+							/>
+						</div>
+					</div>
+					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
+						<h5>payment Due Date</h5>
+						<div>
+							<app-input-date
+								[control]="formCard.controls.paymentDueDate"
+								[placeHolder]="'dd/mm'"
+								[icon]="icons.paymentDueDate"
+								[dateFormat]="'dd/mm'"
+								[readOnly]="true"
+								[appendTo]="'body'"
+							/>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		<div class="mt-12 flex justify-end">
+			<button type="submit" class="mp-button">Add new card</button>
+		</div>
+	</form>
+</section>

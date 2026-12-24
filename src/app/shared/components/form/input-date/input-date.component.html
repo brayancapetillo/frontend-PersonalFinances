@@ -7,7 +7,15 @@
 			<fa-icon [icon]="icon"></fa-icon>
 		</div>
 		<div class="flex w-full">
-			<p-calendar [formControl]="control" [placeholder]="placeHolder" [dateFormat]="dateFormat" [readonlyInput]="readOnly" />
+			<p-calendar
+				[formControl]="control"
+				[placeholder]="placeHolder"
+				[dateFormat]="dateFormat"
+				[readonlyInput]="readOnly"
+				[showTime]="showTime"
+				[appendTo]="appendTo"
+				[hourFormat]="hourFormat"
+			/>
 		</div>
 	</div>
 </div>

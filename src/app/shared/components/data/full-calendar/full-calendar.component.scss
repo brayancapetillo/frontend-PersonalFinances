@@ -1,0 +1,115 @@
+/* stylelint-disable selector-pseudo-element-no-unknown */
+/* stylelint-disable declaration-no-important */
+::ng-deep .fc-toolbar-title {
+	@apply rounded-md bg-surface-ground px-4 py-1 transition-all duration-300;
+
+	font-size: 1.25rem !important;
+}
+
+::ng-deep .fc .fc-button-group {
+	@apply gap-3;
+}
+
+::ng-deep .fc .fc-button {
+	@apply rounded-md border-none bg-surface-section px-2 py-1 text-base-color-secundary shadow-np-input-sm transition-all duration-300 hover:text-base-color hover:shadow-np-input-sm-hover focus:shadow-np-input-sm-focus;
+}
+
+::ng-deep .fc .fc-button-primary:hover {
+	@apply bg-surface-section transition-all duration-300;
+}
+
+::ng-deep .fc .fc-button-group > .fc-button {
+	@apply rounded-md border-none bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover focus:text-primary-400 focus:shadow-np-input-sm-focus;
+}
+
+::ng-deep .fc-direction-ltr .fc-button-group > .fc-button:not(:last-child) {
+	@apply rounded-md;
+}
+
+::ng-deep .fc-direction-ltr .fc-button-group > .fc-button:not(:first-child) {
+	@apply rounded-md;
+}
+
+::ng-deep .fc .fc-button-primary:disabled {
+	@apply bg-surface-section text-white shadow-np-input-sm transition-all duration-300;
+}
+
+/* CALENDAR */
+::ng-deep .fc .fc-view-harness {
+	@apply mb-1 bg-surface-section transition-all duration-300;
+}
+
+::ng-deep .fc .fc-daygrid-body-natural .fc-daygrid-day-events {
+	@apply mb-0;
+}
+
+::ng-deep .fc .fc-daygrid-day-top {
+	@apply mb-2 justify-center;
+}
+
+::ng-deep .fc .fc-scrollgrid-liquid {
+	@apply p-4;
+}
+
+::ng-deep .fc-theme-standard .fc-scrollgrid {
+	@apply border-none;
+}
+
+::ng-deep .fc-theme-standard td,
+::ng-deep .fc-theme-standard th {
+	@apply border-none transition-all duration-0;
+}
+
+::ng-deep .fc .fc-daygrid-day-frame {
+	@apply px-0 py-2;
+}
+
+::ng-deep .fc .fc-daygrid-day-number {
+	@apply flex h-7 w-7 items-center justify-center rounded-full bg-surface-ground p-0 text-base-color-secundary shadow-np-input-sm-focus transition-all duration-300;
+}
+
+::ng-deep .fc .fc-daygrid-day.fc-day-today {
+	@apply bg-surface-section transition-all duration-300;
+}
+
+::ng-deep .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+	/* @apply relative h-9 w-9 items-start pt-0.5 before:absolute before:bottom-1.5 before:h-1 before:w-4 before:rounded-md before:bg-primary-400 before:content-['']; */
+	@apply text-primary-400;
+}
+
+::ng-deep .fc .fc-highlight {
+	@apply rounded-md;
+
+	background: color-mix(in srgb, var(--color-primary-400), transparent 95%);
+}
+
+::ng-deep .fc-daygrid-event-dot {
+	@apply min-h-2 min-w-2 rounded-full border-none bg-primary-400 shadow-np-input-sm;
+}
+
+::ng-deep .other .fc-daygrid-event-dot {
+	@apply bg-success;
+}
+
+::ng-deep .fc-daygrid-dot-event.fc-event-mirror,
+::ng-deep .fc-daygrid-dot-event:hover {
+	@apply rounded-md bg-surface-section shadow-np-input-sm-focus transition-all duration-300;
+}
+
+::ng-deep .fc-h-event {
+	@apply mb-2 rounded-md border-none bg-surface-section shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-focus;
+}
+
+::ng-deep .fc-h-event .fc-event-main {
+	@apply px-0 text-center text-xs text-base-color-secundary;
+}
+
+::ng-deep .fc-direction-ltr .fc-daygrid-block-event:not(.fc-event-end),
+::ng-deep .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-start) {
+	@apply rounded-md;
+}
+
+::ng-deep .fc-direction-ltr .fc-daygrid-block-event:not(.fc-event-start),
+::ng-deep .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-end) {
+	@apply rounded-md;
+}

@@ -51,21 +51,25 @@
 			[ngClass]="{ '-mb-16 !h-14 !w-14': isToggleBar }"
 			class="flex h-28 w-28 origin-left overflow-hidden rounded-full border-4 border-surface-border shadow-np-3xl transition-all duration-300"
 		>
-			<img class="w-full rounded-full" src="/assets/images/avatar.png" alt="" />
+			<app-user-avatar class="h-full w-full" />
 		</div>
 		<div
 			[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0 !delay-0': isToggleBar }"
 			class="mx-auto mt-2 w-fit origin-left text-nowrap bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text text-xl font-bold capitalize text-transparent transition-all duration-300"
 		>
-			brayan capetillo
+			{{ (profile$ | async)?.name }}
 		</div>
 		<p
 			[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0 !delay-0': isToggleBar }"
-			class="origin-left text-base-color-secundary transition-all duration-300"
+			class="max-w-full origin-left truncate text-base-color-secundary transition-all duration-300"
 		>
-			brayancapetocccgmail.com
+			{{ (profile$ | async)?.email }}
 		</p>
-		<button class="group relative mt-6 flex w-full origin-left cursor-pointer text-nowrap bg-surface-ground py-2 transition-all duration-300">
+		<button
+			type="button"
+			(click)="signOut()"
+			class="group relative mt-6 flex w-full origin-left cursor-pointer text-nowrap bg-surface-ground py-2 transition-all duration-300"
+		>
 			<div class="flex items-center gap-4">
 				<div
 					class="flex h-8 w-8 items-center justify-center rounded shadow-np-input-sm transition-all duration-300 group-hover:shadow-np-input-sm-focus"

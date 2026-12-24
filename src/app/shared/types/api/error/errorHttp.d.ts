@@ -21,6 +21,33 @@ export interface errorHttpDetail {
 	errors: customHttpErrorResponse[]
 }
 
-type errorHttp = Record<'signUp' | 'signIn', errorHttpDetail>
+type errorHttp = Record<
+	| 'signUp'
+	| 'signIn'
+	| 'getBank'
+	| 'getAccountsType'
+	| 'registerAccount'
+	| 'getCategories'
+	| 'getCategoriesType'
+	| 'getAccountsUser'
+	| 'getTransactions'
+	| 'getSummary'
+	| 'deleteAccount'
+	| 'getBudgets'
+	| 'createBudget'
+	| 'updateBudget'
+	| 'deleteBudget'
+	| 'getGoals'
+	| 'createGoal'
+	| 'updateGoal'
+	| 'contributeGoal'
+	| 'deleteGoal'
+	| 'getProfile'
+	| 'updateProfile'
+	| 'changePassword'
+	| 'updatePhoto'
+	| 'getSexes',
+	errorHttpDetail
+>
 
 type errorSelector = keyof errorHttp

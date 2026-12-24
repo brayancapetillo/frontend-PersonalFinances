@@ -1,6 +1,7 @@
 // - Angular Imports
 import { RouterOutlet } from '@angular/router'
-import { Component } from '@angular/core'
+import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Subscription } from 'rxjs'
 
 // - Component's Imports
 import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.component'
@@ -8,6 +9,9 @@ import { NavbarComponent } from '@shared/components/layout/navbar/navbar.compone
 
 // - Interface's Imports
 import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
+
+// - Service's Imports
+import { ProfileService } from '@core/services/api/user/profile.service'
 
 // -FontAwesome imports
 import { faHouse, faChartSimple, faGears, faCreditCard, faCoins, faBullseye, faHandHoldingDollar } from '@fortawesome/free-solid-svg-icons'
@@ -30,7 +34,12 @@ import { faHouse, faChartSimple, faGears, faCreditCard, faCoins, faBullseye, faH
 	templateUrl: './dashboard.component.html',
 	styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit, OnDestroy {
+	//+===================== SERVICES =====================+\\
+	private readonly profileService: ProfileService = inject(ProfileService)
+
+	private readonly subscriptions: Subscription = new Subscription()
+
 	/**
 	 * List of routes displayed in the sidebar.
 	 * Each route includes an icon, a name, and a navigation link.
@@ -46,4 +55,25 @@ export class DashboardComponent {
 		{ icon: faBullseye, name: 'goals', routeLink: 'goals' },
 		{ icon: faGears, name: 'settings', routeLink: 'settings' }
 	]
+
+	/**
+	 * Loads the profile once for the whole section: the navbar, the sidebar and
+	 * the settings screen all read the same copy.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public ngOnInit(): void {
+		this.subscriptions.add(this.profileService.load().subscribe())
+	}
+
+	/**
+	 * Releases the subscriptions.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public ngOnDestroy(): void {
+		this.subscriptions.unsubscribe()
+	}
 }

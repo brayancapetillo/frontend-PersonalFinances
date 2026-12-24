@@ -145,6 +145,7 @@ export class ThemeService {
 	 * @returns {void}
 	 */
 	private updateCookie(cookie: typeCookie, value: boolean): void {
-		this.cookieService.set(cookie, String(value), { path: '/' })
+		// Without an expiry the browser forgets the choice as soon as it closes
+		this.cookieService.set(cookie, String(value), { path: '/', expires: 365 })
 	}
 }

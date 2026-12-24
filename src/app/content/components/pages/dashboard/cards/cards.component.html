@@ -1,1 +1,324 @@
-<p>cards works!</p>
+<p-toast />
+
+<section class="flex flex-col gap-6 pb-12">
+	<!-- +============= HEADER: NET WORTH =============+ -->
+	<!--
+		The headline is net worth, not the balance: an account screen that shows
+		what you hold without subtracting what you owe reads better than reality.
+	-->
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div class="flex flex-col gap-1">
+			<div class="flex items-center gap-2">
+				<fa-icon class="text-base-color-secundary" [icon]="icons.wealth" />
+				<h5 class="!text-base-color-secundary">Patrimonio neto</h5>
+			</div>
+
+			@if (isLoading) {
+				<p-skeleton width="14rem" height="2.5rem" />
+			} @else {
+				<h1 class="!text-base-color">{{ netWorth | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</h1>
+				<span class="text-sm text-base-color-secundary">
+					{{ grossAssets | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} en cuentas menos
+					{{ totalDebt | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} de deuda
+				</span>
+			}
+		</div>
+
+		<div class="flex items-center gap-3">
+			@if (!isLoading && hasAccounts) {
+				<span class="mp-chip text-base-color-secundary"> {{ accounts.length }} {{ accounts.length === 1 ? 'cuenta' : 'cuentas' }} </span>
+			}
+			<button type="button" (click)="addAccount()" class="mp-button flex items-center gap-2 font-semibold">
+				<fa-icon [icon]="icons.add" />
+				Agregar cuenta
+			</button>
+		</div>
+	</header>
+
+	<!-- +============= EMPTY STATE: NO ACCOUNTS YET =============+ -->
+	@if (!isLoading && !hasAccounts) {
+		<app-card [customClasses]="'px-6 py-12'">
+			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
+				<div class="flex h-20 w-20 items-center justify-center rounded-full text-3xl text-primary-400 shadow-np-input-sm">
+					<fa-icon [icon]="icons.card" />
+				</div>
+				<h3 class="!text-base-color">Aún no tienes cuentas registradas</h3>
+				<p class="text-base-color-secundary">
+					Agrega tu primera cuenta de débito, crédito o efectivo. A partir de ahí el resto del dashboard empieza a tener datos que mostrar.
+				</p>
+				<button type="button" (click)="addAccount()" class="mp-button mt-2 flex items-center gap-2 font-semibold">
+					<fa-icon [icon]="icons.add" />
+					Agregar mi primera cuenta
+				</button>
+			</div>
+		</app-card>
+	}
+
+	@if (isLoading || hasAccounts) {
+		<!-- +============= HEADLINE FIGURES =============+ -->
+		<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+			@if (isLoading) {
+				@for (item of skeletonSlots; track $index) {
+					<app-card [customClasses]="'px-6 py-4'">
+						<p-skeleton width="60%" height="1rem" />
+						<p-skeleton width="80%" height="2rem" styleClass="mt-4" />
+						<p-skeleton width="50%" height="0.75rem" styleClass="mt-3" />
+					</app-card>
+				}
+			} @else {
+				@for (tile of kpis; track tile.key) {
+					<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
+						<div class="flex h-full flex-col">
+							<div class="flex items-center gap-2">
+								<div
+									class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
+								>
+									<fa-icon [icon]="tile.icon" />
+								</div>
+								<h5 class="!text-base-color-secundary">{{ tile.label }}</h5>
+							</div>
+
+							<h3 class="mt-4 !text-base-color">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</h3>
+
+							@if (tile.caption) {
+								<div class="mt-2 text-sm text-base-color-secundary">{{ tile.caption }}</div>
+							}
+						</div>
+					</app-card>
+				}
+			}
+		</div>
+
+		<!-- +============= DISTRIBUTION + NET WORTH OVER TIME =============+ -->
+		<div class="flex flex-col gap-6 xl:flex-row">
+			<!-- ---------- WHERE THE MONEY IS STANDING ---------- -->
+			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.distribution" />
+					<h4 class="!text-base-color-secundary">Dónde está tu dinero</h4>
+				</div>
+
+				<div class="mt-4 h-48">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else {
+						<app-half-doughnut-chart [optionHalfDoughnut]="dataDebtRatio" />
+					}
+				</div>
+
+				<!-- the dial only prints the debt ratio, so the split goes underneath -->
+				<div class="mt-2 flex flex-col gap-3">
+					@if (isLoading) {
+						@for (item of skeletonSlots; track $index) {
+							<p-skeleton width="100%" height="2rem" />
+						}
+					} @else {
+						@for (slice of slices; track slice.key) {
+							<div class="flex flex-col gap-1">
+								<div class="flex items-baseline justify-between gap-2 text-sm">
+									<span class="text-base-color-secundary">{{ slice.label }}</span>
+									<span class="font-semibold text-base-color">{{ slice.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+								</div>
+								<div class="mp-meter">
+									<div class="mp-meter-value {{ slice.colorClass }}" [style.width.%]="slice.share"></div>
+								</div>
+							</div>
+						}
+					}
+				</div>
+			</app-card>
+
+			<!-- ---------- NET WORTH OVER TIME ---------- -->
+			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<fa-icon class="text-base-color-secundary" [icon]="icons.trend" />
+						<h4 class="!text-base-color-secundary">Patrimonio en el tiempo</h4>
+						<span class="text-sm text-base-color-secundary">· 6 meses</span>
+					</div>
+					<span
+						pTooltip="Solo se guarda el saldo de hoy, así que la línea se reconstruye restando los movimientos hacia atrás. Un movimiento sin capturar la desvía."
+						tooltipPosition="left"
+						class="mp-chip text-warning"
+						>estimado</span
+					>
+				</div>
+
+				<div class="mt-4 h-80">
+					@if (isLoading) {
+						<p-skeleton width="100%" height="100%" />
+					} @else if (historyIsEmpty) {
+						<div class="flex h-full flex-col items-center justify-center gap-3 text-center">
+							<fa-icon class="text-2xl text-base-color-secundary" [icon]="icons.trend" />
+							<p class="max-w-xs text-base-color-secundary">
+								Sin movimientos en los últimos 6 meses. Registra algunos y aquí verás cómo evoluciona tu patrimonio.
+							</p>
+						</div>
+					} @else {
+						<app-dotted-bar-chart [optionChartDotted]="dataNetWorth" />
+					}
+				</div>
+			</app-card>
+		</div>
+
+		<!-- +============= SPEND PER ACCOUNT OVER TIME =============+ -->
+		<app-card [customClasses]="'px-6 py-4'">
+			<div class="flex items-center gap-2">
+				<fa-icon class="text-base-color-secundary" [icon]="icons.accounts" />
+				<h4 class="!text-base-color-secundary">Gasto por cuenta</h4>
+				<span class="text-sm text-base-color-secundary">· de dónde sale el dinero, mes a mes</span>
+			</div>
+
+			<div class="mt-4 h-80">
+				@if (isLoading) {
+					<p-skeleton width="100%" height="100%" />
+				} @else if (historyIsEmpty) {
+					<div class="flex h-full items-center justify-center">
+						<p class="text-base-color-secundary">Sin movimientos que repartir todavía.</p>
+					</div>
+				} @else {
+					<app-area-bump-chart [optionAreaBumChart]="dataSpendByAccount" />
+				}
+			</div>
+		</app-card>
+
+		<!-- +============= ACCOUNT GRID =============+ -->
+		<!--
+			One card per account, holding everything about it: the plastic, what
+			is in it, and the controls. Credit cards get their billing cycle
+			underneath, which is why debit and credit share a card instead of
+			living in two separate sections.
+		-->
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+			@if (isLoading) {
+				@for (item of skeletonSlots; track $index) {
+					<app-card [customClasses]="'px-6 py-4'">
+						<p-skeleton width="100%" height="12rem" />
+						<p-skeleton width="70%" height="1.5rem" styleClass="mt-4" />
+					</app-card>
+				}
+			} @else {
+				@for (account of accountCards; track account.id) {
+					<app-card class="transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-5'">
+						<div class="flex h-full flex-col gap-4">
+							<app-credit-card [dataAccountCard]="account" />
+
+							<!-- ---------- WHAT IS IN IT ---------- -->
+							@if (isCreditAccount(account)) {
+								@if (cycleOf(account); as cycle) {
+									<div class="flex items-end justify-between gap-3">
+										<div class="flex min-w-0 flex-col">
+											<span class="text-xs uppercase tracking-wide text-base-color-secundary">Usado</span>
+											<span class="truncate text-xl font-semibold text-base-color">
+												{{ cycle.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+											</span>
+										</div>
+										<div class="flex shrink-0 flex-col text-right">
+											<span class="text-xs uppercase tracking-wide text-base-color-secundary">Línea</span>
+											<span class="font-semibold text-base-color-secundary">
+												{{ cycle.limit | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
+											</span>
+										</div>
+									</div>
+
+									<div class="flex flex-col gap-2">
+										<div class="mp-meter">
+											<div class="mp-meter-value {{ usageClass(cycle) }}" [style.width.%]="cycle.usagePercent"></div>
+										</div>
+										<div class="flex flex-wrap justify-between gap-2 text-xs text-base-color-secundary">
+											<span>{{ cycle.usagePercent }}% de la línea usada</span>
+											<span>{{ cycle.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} disponible</span>
+										</div>
+									</div>
+
+									<!-- ---------- BILLING CYCLE ---------- -->
+									<div class="flex flex-col gap-1 rounded-lg px-3 py-2.5 shadow-np-input-sm-focus-invert">
+										<span class="flex items-center gap-2 text-sm font-semibold {{ urgencyClass(cycle) }}">
+											@if (cycle.urgency === 'overdue') {
+												<fa-icon [icon]="icons.warning" />
+											}
+											{{ dueLabel(cycle) }}
+										</span>
+										<div class="flex flex-wrap justify-between gap-2 text-xs text-base-color-secundary">
+											<span>Corte {{ cycle.cutOffDate ? (cycle.cutOffDate | date: 'd MMM') : 'sin registrar' }}</span>
+											<span>Pago {{ cycle.paymentDueDate ? (cycle.paymentDueDate | date: 'd MMM y') : 'sin registrar' }}</span>
+										</div>
+									</div>
+								}
+							} @else {
+								<div class="flex items-end justify-between gap-3">
+									<div class="flex min-w-0 flex-col">
+										<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo</span>
+										<span class="truncate text-xl font-semibold text-base-color">
+											{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+										</span>
+									</div>
+									<div class="flex shrink-0 flex-col text-right">
+										<span class="text-xs uppercase tracking-wide text-base-color-secundary">Banco</span>
+										<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
+									</div>
+								</div>
+							}
+
+							<!-- ---------- CONTROLS ---------- -->
+							<!--
+								Delete confirms in place rather than in a modal: the question
+								stays next to the card it is about, so there is no chance of
+								confirming the wrong account.
+							-->
+							<div class="mt-auto flex items-center justify-end gap-2 pt-2">
+								@if (pendingRemoval === account.id) {
+									<span class="mr-auto text-sm text-base-color-secundary">¿Eliminar esta cuenta?</span>
+									<button
+										type="button"
+										(click)="cancelRemove()"
+										[disabled]="removingAccount === account.id"
+										pTooltip="Cancelar"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm"
+									>
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										(click)="confirmRemove(account)"
+										[disabled]="removingAccount === account.id"
+										pTooltip="Sí, eliminar"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								} @else {
+									<!--
+										Opens the ledger already filtered to this account. The
+										transactions screen reads `idAccount` from the query
+										string, so the link filters for real.
+									-->
+									<a
+										[routerLink]="['/dashboard/transactions']"
+										[queryParams]="{ idAccount: account.id }"
+										pTooltip="Ver movimientos"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm"
+									>
+										<fa-icon [icon]="icons.movements" />
+									</a>
+									<button
+										type="button"
+										(click)="askRemove(account.id)"
+										pTooltip="Eliminar cuenta"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm"
+									>
+										<fa-icon [icon]="icons.remove" />
+									</button>
+								}
+							</div>
+						</div>
+					</app-card>
+				}
+			}
+		</div>
+	}
+</section>

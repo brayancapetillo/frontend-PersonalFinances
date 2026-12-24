@@ -81,3 +81,23 @@ p-calendar {
 .p-disabled * {
 	@apply text-slate-300 dark:text-slate-700;
 }
+
+.p-datepicker .p-timepicker {
+	@apply border-t border-surface-border p-0;
+}
+
+.p-datepicker .p-datepicker-group-container + .p-timepicker {
+	@apply mt-2 pt-2;
+}
+
+.p-datepicker .p-timepicker > div {
+	@apply px-2 py-0;
+}
+
+.p-datepicker .p-timepicker button {
+	@apply h-7 w-7 rounded-md border-0 text-base-color-secundary shadow-np-input-sm transition-all duration-300;
+}
+
+.p-datepicker .p-timepicker button:enabled:hover {
+	@apply text-primary-400 shadow-np-input-sm-hover;
+}

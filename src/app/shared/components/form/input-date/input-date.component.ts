@@ -16,4 +16,7 @@ export class InputDateComponent {
 	@Input({ required: true }) icon!: IconDefinition
 	@Input({ required: true }) dateFormat!: string
 	@Input({ required: true }) readOnly!: boolean
+	@Input({ required: false }) appendTo: string | 'body' | 'ng-container' | 'target' = 'target'
+	@Input({ required: false }) showTime!: boolean
+	@Input({ required: false }) hourFormat!: string
 }

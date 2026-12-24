@@ -27,10 +27,10 @@
 			<button
 				class="flex h-10 w-10 overflow-hidden rounded-full bg-primary-400 p-0.5 shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-focus"
 			>
-				<img class="w-full rounded-full" src="/assets/images/avatar.png" alt="" />
+				<app-user-avatar class="h-full w-full" />
 			</button>
 			<div class="mx-auto ml-2 flex w-fit items-center bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text font-bold text-transparent">
-				Brayan Capetillo
+				{{ (profile$ | async)?.name }} {{ (profile$ | async)?.lastName }}
 			</div>
 			<button
 				class="group ml-2 flex h-5 w-5 items-center justify-center rounded shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-focus"

@@ -1,12 +1,47 @@
 /* stylelint-disable declaration-no-important */
 /* stylelint-disable selector-pseudo-element-no-unknown */
+/* stylelint-disable scss/at-rule-no-unknown */
+/* stylelint-disable selector-class-pattern */
 
 /* CAROUSEL */
+
+/*
+ * PrimeNG's own arrows stay hidden: each carousel supplies its own
+ * `.mp-icon-button` controls in its card header, so the navigation sits where
+ * the user is already looking instead of floating over the content.
+ */
 .p-carousel-next,
 .p-carousel-prev {
 	display: none !important;
 }
 
+/*
+ * No frame around the track. The slides are the objects that should read as
+ * raised; wrapping them in a well too made two of them look like a single
+ * two column block.
+ *
+ * PrimeNG keeps `overflow: auto` here, which clips anything sitting at the
+ * bottom edge of the track (the indicators did). That is left alone on
+ * purpose: the carousels on this screen turn indicators off and navigate from
+ * their card header instead, so nothing needs to escape the track.
+ */
 .p-carousel-content {
-	@apply rounded-lg shadow-np-input-sm-focus;
+	@apply rounded-lg;
+}
+
+/* INDICATORS — pill dots, the active one stretched rather than only recoloured */
+.p-carousel-indicators {
+	@apply mt-3 flex list-none items-center justify-center gap-2 p-0;
+}
+
+.p-carousel-indicators .p-carousel-indicator > button {
+	@apply h-2 w-2 cursor-pointer rounded-full border-0 bg-surface-ground p-0 shadow-np-input-sm-focus-invert transition-all duration-300;
+}
+
+.p-carousel-indicators .p-carousel-indicator > button:hover {
+	@apply bg-primary-200;
+}
+
+.p-carousel-indicators .p-carousel-indicator.p-highlight > button {
+	@apply w-6 bg-primary-400;
 }
