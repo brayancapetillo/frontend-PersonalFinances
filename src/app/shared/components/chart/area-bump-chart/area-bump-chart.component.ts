@@ -294,8 +294,18 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 * @private
 	 * @returns {void}
 	 */
+
+	private resizeTimeout: ReturnType<typeof setTimeout> | null = null
 	private resizeChart(): void {
-		!this.firstCallResize ? (this.firstCallResize = true) : this.myChart?.resize()
+		if (this.resizeTimeout) {
+			clearTimeout(this.resizeTimeout)
+		}
+
+		this.resizeTimeout = setTimeout(() => {
+			requestAnimationFrame(() => {
+				this.myChart?.resize()
+			})
+		}, 0)
 	}
 
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
