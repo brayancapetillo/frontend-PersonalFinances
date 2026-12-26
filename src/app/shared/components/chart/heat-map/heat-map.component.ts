@@ -11,13 +11,14 @@ import { HeatmapChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
 
 // - Constant's Imports
-import * as themeColors from '@shared/constants/colors/themeColors'
+import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataHeatMapChart } from '@shared/interfaces/components/charts/dataHeatMapChart'
 
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 import { DateFormatPipe } from '@shared/pipes/dates/date-format.pipe'
 
 /**
@@ -45,7 +46,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	@Input({ required: true }) optionChartHeatMap!: dataHeatMapChart[]
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== PIPES =======================+\\
 	private readonly pipeDateFormat: DateFormatPipe = inject(DateFormatPipe)
@@ -57,7 +58,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	private colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -137,9 +138,9 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	 * @returns {EChartsCoreOption} Configuration options for the chart.
 	 */
 	private optionChart(): EChartsCoreOption {
-		const textColor: string = this.darkTheme ? themeColors.myTextColorSecondaryDark : themeColors.myTextColorSecondary
-		const backgroundColor: string = this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround
-		const textColorSecundary: string = themeColors.myTextColorSecondary
+		const textColor: string = this.colors.textSecondary
+		const backgroundColor: string = this.colors.surface
+		const textColorSecundary: string = this.colors.axis
 
 		return {
 			tooltip: this.getTooltipConfig(textColorSecundary, backgroundColor),
@@ -185,7 +186,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 			textStyle: {
 				color: textColorSecundary
 			},
-			extraCssText: `box-shadow: ${this.darkTheme ? themeColors.shadownpDark : themeColors.shadownp}`
+			extraCssText: TOOLTIP_SHADOW
 		}
 	}
 
@@ -237,7 +238,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 				show: false
 			},
 			monthLabel: {
-				color: this.darkTheme ? themeColors.myTextColorDark : themeColors.myTextColor
+				color: this.colors.text
 			},
 			dayLabel: {
 				color: textColor
@@ -262,16 +263,16 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 			data: this.optionChartHeatMap.map((item: dataHeatMapChart) => [item.date, item.value]),
 			itemStyle: {
 				borderRadius: 4,
-				borderColor: this.darkTheme ? themeColors.shadowColorInsetDark : themeColors.shadowColorInset,
+				borderColor: this.colors.shadowInset,
 				borderWidth: 0.5,
 				shadowBlur: 4,
 				shadowColor: 'rgba(0, 0, 0, 0)'
 			},
 			emphasis: {
 				itemStyle: {
-					color: this.darkTheme ? themeColors.myHighlightTextColor : 'none',
+					color: this.colors.isDark ? this.colors.highlight : 'none',
 					shadowBlur: 4,
-					shadowColor: themeColors.myHighlightTextColor
+					shadowColor: this.colors.highlight
 				}
 			}
 		}
@@ -310,9 +311,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	 * @returns {string[]} Array of color values for the heatmap.
 	 */
 	private getColorRange(): string[] {
-		return this.darkTheme
-			? themeColors.themeColorsGrayScale.slice(themeColors.themeColorsGrayScale.length / 2, themeColors.themeColorsGrayScale.length).reverse()
-			: themeColors.themeColorsGrayScale.slice(0, themeColors.themeColorsGrayScale.length / 2)
+		return this.colors.isDark ? GRAY_SCALE.slice(GRAY_SCALE.length / 2, GRAY_SCALE.length).reverse() : GRAY_SCALE.slice(0, GRAY_SCALE.length / 2)
 	}
 
 	/**
@@ -329,14 +328,14 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}
