@@ -18,6 +18,8 @@ export interface transactionListItem {
 	categoryTypeName: string
 	/** True when the movement adds money, derived from the category type */
 	isIncome: boolean
+	/** False for the ones registered before balances followed the movements */
+	movesBalance: boolean
 	idAccount: number
 	accountName: string
 	bankName: string
