@@ -130,7 +130,7 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 	private optionChart(): EChartsCoreOption {
 		const textColor: string = this.colors.textSecondary
 		const backgroundColor: string = this.colors.surface
-		const textColorSecundary: string = this.colors.axis
+		const textColorSecundary: string = this.colors.textSecondary
 
 		return {
 			title: {
