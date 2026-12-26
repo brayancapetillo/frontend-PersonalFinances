@@ -14,14 +14,14 @@
 				<fa-icon class="flex" [icon]="icon" />
 			</span>
 			<div class="flex flex-col gap-1">
-				<h4 id="unsaved-title" class="dark:!text-base-color">Tienes cambios sin guardar</h4>
-				<p id="unsaved-detail" class="text-sm text-base-color-secundary">Si sales ahora, se perderá lo que escribiste.</p>
+				<h4 i18n aria-level="2" id="unsaved-title" class="dark:!text-base-color">Tienes cambios sin guardar</h4>
+				<p i18n id="unsaved-detail" class="text-sm text-base-color-secundary">Si sales ahora, se perderá lo que escribiste.</p>
 			</div>
 		</div>
 		<!-- The first one takes the focus when it opens, so staying goes first and is only drawn on the right -->
 		<div class="flex flex-row-reverse gap-3 max-sm:flex-col">
-			<button type="button" class="mp-button text-sm" (click)="answer(false)">Seguir editando</button>
-			<button type="button" class="mp-button text-sm !text-danger" (click)="answer(true)">Salir sin guardar</button>
+			<button i18n type="button" class="mp-button text-sm" (click)="answer(false)">Seguir editando</button>
+			<button i18n type="button" class="mp-button text-sm !text-danger" (click)="answer(true)">Salir sin guardar</button>
 		</div>
 	</div>
 </dialog>
