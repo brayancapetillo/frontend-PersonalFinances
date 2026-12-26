@@ -43,7 +43,7 @@
 		<app-card [customClasses]="'px-6 py-6'">
 			<div class="flex flex-wrap items-end justify-between gap-6">
 				<div class="flex min-w-0 flex-col gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Para cumplir todo a tiempo</span>
+					<span class="mp-overline">Para cumplir todo a tiempo</span>
 					<div class="flex flex-wrap items-baseline gap-2">
 						<span class="text-3xl font-semibold text-base-color">
 							{{ summary.requiredMonthly | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
@@ -61,7 +61,7 @@
 				</div>
 
 				<div class="flex flex-col items-end gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Ahorrado</span>
+					<span class="mp-overline">Ahorrado</span>
 					<span class="text-2xl font-semibold text-success">{{ summary.saved | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 					<span class="text-xs text-base-color-secundary">
 						de {{ summary.target | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} objetivo
@@ -84,7 +84,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">En curso</span>
+						<span class="mp-overline">En curso</span>
 						<span class="text-xl font-semibold text-base-color">{{ summary.active }}</span>
 					</div>
 					<fa-icon class="text-base-color-secundary" [icon]="icons.goal" />
@@ -94,7 +94,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Cumplidas</span>
+						<span class="mp-overline">Cumplidas</span>
 						<span class="text-xl font-semibold" [ngClass]="summary.achieved > 0 ? 'text-success' : 'text-base-color'">
 							{{ summary.achieved }}
 						</span>
@@ -106,7 +106,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Atrasadas</span>
+						<span class="mp-overline">Atrasadas</span>
 						<span class="text-xl font-semibold" [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color'">{{ summary.atRisk }}</span>
 					</div>
 					<fa-icon [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.atRisk" />
@@ -121,22 +121,29 @@
 
 				<div class="flex flex-wrap items-end gap-4">
 					<div class="flex min-w-0 flex-1 basis-56 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-name">Nombre</label>
-						<input id="goal-name" type="text" maxlength="100" class="mp-field" placeholder="Enganche del coche" [(ngModel)]="formName" />
+						<label class="mp-overline" for="goal-name">Nombre</label>
+						<input
+							id="goal-name"
+							type="text"
+							[attr.maxlength]="limits.name"
+							class="mp-field"
+							placeholder="Enganche del coche"
+							[(ngModel)]="formName"
+						/>
 					</div>
 
 					<div class="flex basis-40 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-target">Objetivo</label>
+						<label class="mp-overline" for="goal-target">Objetivo</label>
 						<input id="goal-target" type="number" min="1" step="1" class="mp-field" placeholder="0" [(ngModel)]="formTarget" />
 					</div>
 
 					<div class="flex basis-40 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-current">Ya ahorrado</label>
+						<label class="mp-overline" for="goal-current">Ya ahorrado</label>
 						<input id="goal-current" type="number" min="0" step="1" class="mp-field" placeholder="0" [(ngModel)]="formCurrent" />
 					</div>
 
 					<div class="flex basis-44 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-date">Fecha límite</label>
+						<label class="mp-overline" for="goal-date">Fecha límite</label>
 						<input id="goal-date" type="date" class="mp-field" [(ngModel)]="formDate" />
 					</div>
 
@@ -247,7 +254,7 @@
 									</button>
 								} @else if (editingId === card.id) {
 									<div class="mr-auto flex flex-wrap items-center gap-2">
-										<div class="w-40"><input type="text" maxlength="100" class="mp-field" [(ngModel)]="editName" /></div>
+										<div class="w-40"><input type="text" [attr.maxlength]="limits.name" class="mp-field" [(ngModel)]="editName" /></div>
 										<div class="w-28"><input type="number" min="1" step="1" class="mp-field" [(ngModel)]="editTarget" /></div>
 										<div class="w-40"><input type="date" class="mp-field" [(ngModel)]="editDate" /></div>
 									</div>
