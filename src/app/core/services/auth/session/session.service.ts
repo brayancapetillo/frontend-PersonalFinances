@@ -10,16 +10,16 @@ import { clientErrorStatusCodes } from '@shared/constants/http/clientErroStatusC
 
 // - Interface's Imports
 import { successResponse } from '@shared/interfaces/api/successResponse'
-import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 
 // - Service's Imports
 import { AuthService } from '@core/services/api/auth/auth.service'
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { TokenService } from '@core/services/auth/token/token.service'
-import { UserService } from '@core/services/auth/user/user.service'
+import { NOBODY, UserService } from '@core/services/auth/user/user.service'
 
-/** Answers that mean the refresh token is no longer good, and not that the server failed. */
+/** Answers that mean the session is no longer good, and not that the server failed. */
 const REJECTED: readonly number[] = [clientErrorStatusCodes.BAD_REQUEST, clientErrorStatusCodes.UNAUTHORIZED, clientErrorStatusCodes.FORBIDDEN]
 
 /**
@@ -52,9 +52,9 @@ export class SessionService {
 	 * @returns {Observable<string>} The new access token.
 	 */
 	public renew(): Observable<string> {
-		this.renewal ??= this.authService.refreshToken({ refreshToken: this.tokenService.refreshToken }).pipe(
-			tap((response: successResponse<tokenSummary>) => this.userService.setUserByToken(response.data)),
-			map((response: successResponse<tokenSummary>) => response.data.accessToken),
+		this.renewal ??= this.authService.refreshToken().pipe(
+			tap((response: successResponse<sessionDTO>) => this.userService.setUserByToken(response.data)),
+			map((response: successResponse<sessionDTO>) => response.data.accessToken),
 			finalize(() => (this.renewal = null)),
 			shareReplay(1)
 		)
@@ -97,8 +97,9 @@ export class SessionService {
 	 * screen. Theme and sidebar preferences belong to the browser, so they
 	 * stay.
 	 *
-	 * It asks first when there are unsaved changes: once the tokens are gone
-	 * there is no going back.
+	 * It asks first when there are unsaved changes: once the session is gone
+	 * there is no going back. Only the API can delete the cookie that renews it,
+	 * but a server that is down does not keep the user in.
 	 *
 	 * @public
 	 * @returns {Promise<void>}
@@ -106,6 +107,7 @@ export class SessionService {
 	public async signOut(): Promise<void> {
 		if (!(await this.unsavedChanges.canLeave())) return
 
+		this.authService.signOut().subscribe({ error: () => undefined })
 		this.clear()
 		this.router.navigate([APP_ROUTES.login])
 	}
@@ -145,7 +147,7 @@ export class SessionService {
 	}
 
 	/**
-	 * Drops the tokens and everything known about the user, without going
+	 * Forgets the session and everything known about the user, without going
 	 * anywhere.
 	 *
 	 * @public
@@ -153,7 +155,7 @@ export class SessionService {
 	 */
 	public clear(): void {
 		this.tokenService.clear()
-		this.userService.setUser = { id: 0, name: '' }
+		this.userService.setUser = NOBODY
 		this.profileService.clear()
 	}
 }
