@@ -44,21 +44,28 @@
 
 				<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-name">Nombre</label>
-						<input id="job-name" type="text" class="mp-field" maxlength="100" placeholder="Nómina, renta, Netflix…" formControlName="name" />
+						<label class="mp-label" for="job-name">Nombre</label>
+						<input
+							id="job-name"
+							type="text"
+							class="mp-field"
+							[attr.maxlength]="limits.name"
+							placeholder="Nómina, renta, Netflix…"
+							formControlName="name"
+						/>
 						@if (form.controls.name.touched && form.controls.name.invalid) {
 							<span class="text-xs text-danger">Ponle un nombre para reconocerlo.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-amount">Monto</label>
+						<label class="mp-label" for="job-amount">Monto</label>
 						<input id="job-amount" type="number" inputmode="decimal" step="0.01" min="0" class="mp-field" formControlName="amount" />
 						@if (form.controls.amount.touched && form.controls.amount.invalid) {
 							<span class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-account">Cuenta</label>
+						<label class="mp-label" for="job-account">Cuenta</label>
 						<select id="job-account" class="mp-field mp-field-select" formControlName="idAccount">
 							@for (account of accounts; track account.id) {
 								<option [value]="account.id">{{ account.name }}</option>
@@ -66,7 +73,7 @@
 						</select>
 					</div>
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-category">Categoría</label>
+						<label class="mp-label" for="job-category">Categoría</label>
 						<select id="job-category" class="mp-field mp-field-select" formControlName="idCategory">
 							<option [value]="0" disabled>Elige una categoría</option>
 							@for (item of visibleCategories; track item.id) {
@@ -78,7 +85,7 @@
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-frequency">Se repite</label>
+						<label class="mp-label" for="job-frequency">Se repite</label>
 						<select id="job-frequency" class="mp-field mp-field-select" formControlName="frequency">
 							@for (item of frequencies; track item.value) {
 								<option [value]="item.value">{{ item.label }}</option>
@@ -87,7 +94,7 @@
 					</div>
 					@if (form.controls.frequency.value === 'monthly') {
 						<div class="flex flex-col gap-2">
-							<label class="text-xs font-semibold text-base-color-secundary" for="job-day">Día del mes</label>
+							<label class="mp-label" for="job-day">Día del mes</label>
 							<select id="job-day" class="mp-field mp-field-select" formControlName="dayOfMonth">
 								@for (day of monthDays; track day) {
 									<option [value]="day">{{ day === 31 ? '31 (o el último día)' : day }}</option>
@@ -96,7 +103,7 @@
 						</div>
 					}
 					<div class="flex flex-col gap-2">
-						<label class="text-xs font-semibold text-base-color-secundary" for="job-start">Empieza el</label>
+						<label class="mp-label" for="job-start">Empieza el</label>
 						<input id="job-start" type="date" class="mp-field" [min]="editingId === null ? today : ''" formControlName="startDate" />
 						@if (!canAdvanceWeekend) {
 							<span class="text-xs text-base-color-secundary">Se repite contando desde este día.</span>
@@ -104,7 +111,7 @@
 					</div>
 					@if (!form.controls.isIncome.value) {
 						<div class="flex flex-col gap-2">
-							<label class="text-xs font-semibold text-base-color-secundary" for="job-type">Qué tan necesario es</label>
+							<label class="mp-label" for="job-type">Qué tan necesario es</label>
 							<select id="job-type" class="mp-field mp-field-select" formControlName="idTransactionType">
 								@for (type of types; track type.id) {
 									<option [value]="type.id">{{ typeLabel(type) }}</option>
@@ -126,7 +133,7 @@
 							class="mp-switch"
 							aria-labelledby="weekend-label"
 							[attr.aria-checked]="form.controls.advanceWeekend.value"
-							(click)="form.controls.advanceWeekend.setValue(!form.controls.advanceWeekend.value)"
+							(click)="toggleAdvanceWeekend()"
 						>
 							<span class="mp-switch-thumb"></span>
 						</button>
@@ -173,7 +180,7 @@
 								<span class="truncate text-xs text-base-color-secundary">{{ job.accountName }} · {{ job.categoryName }}</span>
 							</div>
 							<span class="shrink-0 text-lg font-semibold" [ngClass]="job.isIncome ? 'text-success' : 'text-danger'">
-								{{ (job.isIncome ? job.amount : -job.amount) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+								{{ (job.isIncome ? job.amount : -job.amount) | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 							</span>
 						</div>
 
