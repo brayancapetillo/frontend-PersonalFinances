@@ -4,5 +4,7 @@ export const cookies = {
 	sessionInfo: 'sessionInfo',
 	themeDark: 'themeDark',
 	toggleBarCookie: 'toggleBarCookie',
-	appearance: 'appearance'
+	appearance: 'appearance',
+	region: 'region',
+	firstStepsHidden: 'firstStepsHidden'
 } as const
