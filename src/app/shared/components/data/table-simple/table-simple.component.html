@@ -7,9 +7,13 @@
 						{{ col.header }}
 					</th>
 				}
+				@if (actions) {
+					<!-- It stays in sight when the table is wider than its card -->
+					<th class="sticky right-0"><span class="sr-only">Acciones</span></th>
+				}
 			</tr>
 		</ng-template>
-		<ng-template pTemplate="body" let-rowData let-columns="columns">
+		<ng-template pTemplate="body" let-rowData let-columns="columns" let-index="rowIndex">
 			<tr>
 				@for (col of columns; track $index) {
 					@if (rowData[col.field].typeRow === typeRow.STRING) {
@@ -37,6 +41,11 @@
 							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</td>
 					}
+					@if (rowData[col.field].typeRow === typeRow.MONEY) {
+						<td class="font-semibold">
+							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+						</td>
+					}
 					@if (rowData[col.field].typeRow === typeRow.STATUS) {
 						<td>
 							<p-tag
@@ -56,6 +65,11 @@
 							{{ rowData[col.field].value }}
 						</td>
 					}
+				}
+				@if (actions) {
+					<td class="sticky right-0 bg-surface-section">
+						<ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: index }" />
+					</td>
 				}
 			</tr>
 		</ng-template>
