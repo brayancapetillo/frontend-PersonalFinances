@@ -1,6 +1,6 @@
 // - Angular Imports
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core'
-import { Subscription } from 'rxjs'
+import { delay, Subscription } from 'rxjs'
 
 // - FontAwesome Imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
@@ -46,7 +46,8 @@ export class UnsavedChangesDialogComponent implements AfterViewInit, OnDestroy {
 	 */
 	public ngAfterViewInit(): void {
 		this.subscriptions.add(
-			this.unsavedChanges.isAsking.subscribe((isAsking: boolean) => {
+			// One turn later: the Escape that closes a form dialog would close this one too, before it is seen
+			this.unsavedChanges.isAsking.pipe(delay(0)).subscribe((isAsking: boolean) => {
 				if (isAsking) this.dialog.nativeElement.showModal()
 				else this.dialog.nativeElement.close()
 			})
