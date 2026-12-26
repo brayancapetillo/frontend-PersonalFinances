@@ -8,6 +8,9 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import esLocale from '@fullcalendar/core/locales/es'
 import interactionPlugin from '@fullcalendar/interaction'
 
+// - Constant's Imports
+import { APP_REGION } from '@shared/constants/global/locale/locale'
+
 /**
  * Month calendar.
  *
@@ -65,7 +68,8 @@ export class FullCalendarComponent implements OnChanges {
 			initialView: 'dayGridMonth',
 			initialDate: this.initialDate ?? new Date(),
 			selectable: true,
-			locale: esLocale,
+			locales: [esLocale],
+			locale: APP_REGION.language,
 			height: 'auto',
 			stickyHeaderDates: false,
 			fixedWeekCount: false,
