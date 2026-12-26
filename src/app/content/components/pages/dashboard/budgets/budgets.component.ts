@@ -2,6 +2,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
+import { ActivatedRoute } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switchMap } from 'rxjs'
 
 // - FontAwesome Imports
@@ -26,6 +27,7 @@ import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Constant's Imports
+import { QUICK_ACTION } from '@shared/constants/global/routes/quickAction'
 import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 import { MS_PER_DAY } from '@shared/constants/global/date/date'
 import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
@@ -99,6 +101,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private readonly userService: UserService = inject(UserService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly budgetService: BudgetService = inject(BudgetService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
@@ -178,7 +181,10 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 						return this.request()
 					})
 				)
-				.subscribe((result: budgetPayload) => this.apply(result))
+				.subscribe((result: budgetPayload) => {
+					this.apply(result)
+					if (this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create) this.openForm()
+				})
 		)
 		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
@@ -276,10 +282,10 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public stateLabel(state: budgetState): string {
-		if (state === 'exceeded') return 'Excedido'
-		if (state === 'warning') return 'Cerca del límite'
+		if (state === 'exceeded') return $localize`Excedido`
+		if (state === 'warning') return $localize`Cerca del límite`
 
-		return 'Al día'
+		return $localize`Al día`
 	}
 
 	/**
@@ -290,12 +296,12 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public verdictLabel(verdict: budgetVerdict): string {
-		if (verdict === 'noPlan') return 'Sin presupuesto definido'
-		if (verdict === 'exceeded') return 'Excediste el plan'
-		if (verdict === 'overspending') return 'Vas gastando de más'
-		if (verdict === 'under') return 'Vas por debajo del plan'
+		if (verdict === 'noPlan') return $localize`Sin presupuesto definido`
+		if (verdict === 'exceeded') return $localize`Excediste el plan`
+		if (verdict === 'overspending') return $localize`Vas gastando de más`
+		if (verdict === 'under') return $localize`Vas por debajo del plan`
 
-		return 'Vas al ritmo'
+		return $localize`Vas al ritmo`
 	}
 
 	/**
@@ -409,7 +415,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto actualizado', `Se actualizó el presupuesto de ${card.categoryName}.`)
+				this.toastMessage.add('success', $localize`Presupuesto actualizado`, $localize`Se actualizó el presupuesto de ${card.categoryName}.`)
 				this.cancelEdit()
 				this.dataEvents.notify()
 			})
@@ -454,7 +460,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.pendingRemoval = null
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto eliminado', `Se eliminó el presupuesto de ${card.categoryName}.`)
+				this.toastMessage.add('success', $localize`Presupuesto eliminado`, $localize`Se eliminó el presupuesto de ${card.categoryName}.`)
 				this.dataEvents.notify()
 			})
 		)
@@ -544,7 +550,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto creado', 'El presupuesto se registró correctamente.')
+				this.toastMessage.add('success', $localize`Presupuesto creado`, $localize`El presupuesto se registró correctamente.`)
 				if (onDone !== undefined) onDone()
 				this.dataEvents.notify()
 			})
