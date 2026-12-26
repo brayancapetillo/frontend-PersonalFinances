@@ -3,7 +3,7 @@
 }
 
 .signin {
-	@apply container relative mx-auto flex h-dvh w-dvw items-center justify-center;
+	@apply container relative mx-auto flex min-h-dvh w-dvw items-center justify-center;
 
 	&__switch-theme {
 		@apply absolute right-4 top-4 z-10;
@@ -52,7 +52,7 @@
 		@apply mt-8 flex flex-col;
 
 		&-group {
-			@apply flex;
+			@apply relative flex;
 		}
 	}
 
@@ -77,6 +77,11 @@
 		}
 	}
 
+	/* It lives in the space between two fields, so nothing moves when it appears */
+	&__error {
+		@apply absolute left-10 top-full mt-0.5 text-xs leading-none text-danger;
+	}
+
 	&__forgot {
 		@apply mt-4 flex justify-between;
 
@@ -89,16 +94,21 @@
 		@apply flex gap-2;
 
 		&-text {
-			@apply text-base-color-secundary;
+			@apply cursor-pointer select-none text-base-color-secundary;
 		}
 	}
 
 	&__submit {
-		@apply mt-10;
+		@apply mt-10 disabled:cursor-not-allowed disabled:opacity-40;
 	}
 
 	&__social {
 		@apply mt-16 flex flex-col;
+
+		/* The sign up has one more field and has to fit in the same height */
+		&--compact {
+			@apply mt-10;
+		}
 
 		&-separator {
 			@apply flex items-center justify-center;
