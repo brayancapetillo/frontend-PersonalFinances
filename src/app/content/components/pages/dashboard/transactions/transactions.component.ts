@@ -458,7 +458,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 		return {
 			description: entry.item.description === '' ? '—' : entry.item.description,
-			category: entry.item.isCardPayment ? 'Pago de tarjeta' : 'Transferencia',
+			category: entry.item.isCardPayment ? $localize`Pago de tarjeta` : $localize`Transferencia`,
 			account: `${entry.item.fromAccountName} → ${entry.item.toAccountName}`
 		}
 	}
@@ -707,7 +707,11 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 			request.subscribe((done: boolean) => {
 				if (!done) return
 
-				this.toastMessage.add('success', isTransfer ? 'Transferencia eliminada' : 'Transacción eliminada', this.removalDetail(entry))
+				this.toastMessage.add(
+					'success',
+					isTransfer ? $localize`Transferencia eliminada` : $localize`Transacción eliminada`,
+					this.removalDetail(entry)
+				)
 				this.dataEvents.notify()
 			})
 		)
@@ -721,9 +725,9 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	private removalDetail(entry: ledgerEntry): string {
-		if (entry.kind === 'transfer') return `Los saldos de ${entry.item.fromAccountName} y ${entry.item.toAccountName} se corrigieron.`
-		if (!entry.item.movesBalance) return 'Era anterior a los saldos automáticos, así que el saldo de la cuenta no cambió.'
+		if (entry.kind === 'transfer') return $localize`Los saldos de ${entry.item.fromAccountName} y ${entry.item.toAccountName} se corrigieron.`
+		if (!entry.item.movesBalance) return $localize`Era anterior a los saldos automáticos, así que el saldo de la cuenta no cambió.`
 
-		return `El saldo de ${entry.item.accountName} se corrigió.`
+		return $localize`El saldo de ${entry.item.accountName} se corrigió.`
 	}
 }
