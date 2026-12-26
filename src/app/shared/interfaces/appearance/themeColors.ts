@@ -6,8 +6,6 @@ export interface themeColors extends Record<statusColor, string> {
 	isDark: boolean
 	text: string
 	textSecondary: string
-	/** Labels of an axis, readable on both themes */
-	axis: string
 	highlight: string
 	/** Background of the cards, where the charts are drawn */
 	surface: string
