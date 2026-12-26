@@ -1,8 +1,9 @@
 // -Core Angular imports
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms'
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { Component, inject } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { Router } from '@angular/router'
+import { HttpErrorResponse } from '@angular/common/http'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { firstValueFrom, take } from 'rxjs'
 
 // -Particle Engine imports
@@ -24,18 +25,27 @@ import { faLock, faEnvelope, faUser } from '@fortawesome/free-solid-svg-icons'
 // -Custom components and shared modules imports
 import { SwitchModeComponent } from '@shared/components/layout/switch-mode/switch-mode.component'
 import { CheckboxComponent } from '@shared/components/input/checkbox/checkbox.component'
+import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { Model3dComponent } from '@shared/components/models/model3d/model3d.component'
 
+// -Constant's imports
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
+
+// -Util's imports
+import { safeReturnUrl } from '@shared/utils/navigation/returnUrl'
+
 // -Validators imports
-import { passwordValidator } from '@shared/validators/forms/passwordValidator'
+import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 // -Interface's and dto's imports
 import { themeColors } from '@shared/interfaces/appearance/themeColors'
-import { userSummaryDTO } from '@shared/interfaces/dtos/user/userSummary.dto'
+import { controlSelector } from '@shared/types/forms/errorControl'
+import { verifyEmailState } from '@shared/interfaces/dtos/auth/accountLink.dto'
 import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { signInDTO } from '@shared/interfaces/dtos/auth/signIn.dto'
-import { signUpDTO } from '@shared/interfaces/dtos/auth/signUp.dto'
+import { signUpDTO, signUpResultDTO } from '@shared/interfaces/dtos/auth/signUp.dto'
 
 // -Service's imports
 import { ErrorHandlerService } from '@core/services/api/http/error/error-handler.service'
@@ -43,8 +53,6 @@ import { ValidateFormService } from '@shared/services/forms/validate-form.servic
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { AuthService } from '@core/services/api/auth/auth.service'
-// - Constant's Imports
-import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 
 /**
  * LoginComponent - A component that allows users to sign in or register.
@@ -59,6 +67,8 @@ import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 		NgxParticlesModule,
 		SwitchModeComponent,
 		CheckboxComponent,
+		PasswordRulesComponent,
+		RouterLink,
 		Model3dComponent,
 		InputTextModule,
 		PasswordModule,
@@ -78,22 +88,35 @@ export class LoginComponent {
 	private readonly authService: AuthService = inject(AuthService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly userService: UserService = inject(UserService)
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly router: Router = inject(Router)
 
 	//+============== GLOBAL ==============+\\
 	public particlesOptions!: RecursivePartial<ParticlesOptions>
 	public isLogin = false
+	public readonly routes = APP_ROUTES
+	public readonly limits = FIELD_LIMITS
+
+	/** Whether a form is on its way, so it is not sent twice. */
+	public isSending: boolean = false
 
 	//+============== FORMS ===============+\\
 	public formLogin = this.formBuilder.nonNullable.group({
 		email: ['', [Validators.required, Validators.email]],
-		password: ['', [Validators.required, passwordValidator]]
+		// The rules are for choosing a password: whoever chose theirs before they existed has to get in too
+		password: ['', Validators.required],
+		remember: [false]
 	})
-	public formRegister = this.formBuilder.nonNullable.group({
-		userName: ['', [Validators.required, Validators.minLength(8)]],
-		email: ['', [Validators.required, Validators.email]],
-		password: ['', [Validators.required, passwordValidator]]
-	})
+	public formRegister = this.formBuilder.nonNullable.group(
+		{
+			// Three letters at least, not counting the spaces around
+			userName: ['', [Validators.required, Validators.minLength(FIELD_LIMITS.minPersonName), Validators.pattern(/^\s*\S.*\S\s*$/)]],
+			email: ['', [Validators.required, Validators.email]],
+			password: ['', [Validators.required, passwordValidator]],
+			confirmPassword: ['', Validators.required]
+		},
+		{ validators: passwordMatchValidator }
+	)
 
 	/**
 	 * Constructor for the component that registers necessary icons in the FontAwesome library
@@ -127,7 +150,29 @@ export class LoginComponent {
 		this.isLogin = !this.isLogin
 	}
 
+	/**
+	 * What to write under a field.
+	 * @public
+	 * @param {AbstractControl} control - Control of the field.
+	 * @param {controlSelector} selector - Which messages to use.
+	 * @returns {string}
+	 */
+	public messageOf(control: AbstractControl, selector: controlSelector): string {
+		return this.validateForm.messageOf(control, selector)
+	}
+
 	//&============ FUNCTIONS FOR LOGIN ============&\\
+	/**
+	 * Ticks the box from the text next to it.
+	 * @public
+	 * @returns {void}
+	 */
+	public toggleRemember(): void {
+		const { remember } = this.formLogin.controls
+
+		remember.setValue(!remember.value)
+	}
+
 	/**
 	 * Handles the user login process.
 	 * Validates the form and registers the user if valid.
@@ -135,42 +180,80 @@ export class LoginComponent {
 	 * @returns {Promise<void>} A promise that resolves once the login process completes.
 	 */
 	public async login(): Promise<void> {
+		if (this.isSending) return
 		if (this.formLogin.invalid) {
-			this.validateLoginForm()
+			this.formLogin.markAllAsTouched()
 			return
 		}
 
-		const { email, password } = this.formLogin.controls
-		const loginData: signInDTO = {
-			email: email.value,
-			password: password.value
-		}
+		const { remember, ...loginData } = this.formLogin.getRawValue()
+		const credentials: signInDTO = loginData
+
+		this.isSending = true
 
 		try {
-			const resSignIn: successResponse<tokenSummary> = await firstValueFrom(this.authService.signIn(loginData))
+			const resSignIn: successResponse<tokenSummary> = await firstValueFrom(this.authService.signIn(credentials))
 
 			if (resSignIn.success) {
-				const tokens: tokenSummary = resSignIn.data
-				await this.userService.setUserByToken(tokens)
+				await this.userService.setUserByToken(resSignIn.data, remember)
 
-				this.router.navigate([APP_ROUTES.dashboard])
+				this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')))
 			}
 		} catch (error: unknown) {
-			this.errorHandleService.errorHandleHttp('warn', error, 'signIn')
+			if (this.isNotVerified(error)) await this.askToVerify(credentials.email)
+			else this.errorHandleService.errorHandleHttp('warn', error, 'signIn')
+		} finally {
+			this.isSending = false
 		}
 	}
 
 	/**
-	 * Validates the controls of the login form.
+	 * Whether the password was right but the email is still to be confirmed.
 	 * @private
+	 * @param {unknown} error - What the sign in failed with.
+	 * @returns {boolean}
+	 */
+	private isNotVerified(error: unknown): boolean {
+		return error instanceof HttpErrorResponse && error.error?.message === 'email not verified'
+	}
+
+	/**
+	 * Sends another link, since the first one may be lost or too old, and goes to
+	 * the page that explains it.
+	 * @private
+	 * @param {string} email - Email to confirm.
+	 * @returns {Promise<void>}
+	 */
+	private async askToVerify(email: string): Promise<void> {
+		const isSent: boolean = await firstValueFrom(this.authService.resendVerification(email)).then(
+			() => true,
+			() => false
+		)
+
+		this.openVerifyEmail({ email, isSent })
+	}
+
+	/**
+	 * Goes to the page that waits for the email. The address travels in the
+	 * history of the browser and not in the URL, which ends up in logs.
+	 * @private
+	 * @param {verifyEmailState} state - What that page has to know.
 	 * @returns {void}
 	 */
-	private validateLoginForm(): void {
-		this.validateForm.notifyErrorFormControl('error', this.formLogin.controls.email, 'email')
-		this.validateForm.notifyErrorFormControl('error', this.formLogin.controls.password, 'password')
+	private openVerifyEmail(state: verifyEmailState): void {
+		this.router.navigate([APP_ROUTES.verifyEmail], { state })
 	}
 
 	//&============ FUNCTIONS FOR REGISTER ============&\\
+	/**
+	 * What to write under the confirmation of the password.
+	 * @public
+	 * @returns {string}
+	 */
+	public get confirmMessage(): string {
+		return this.validateForm.confirmMessageOf(this.formRegister)
+	}
+
 	/**
 	 * Handles the user registration process.
 	 * Validates the form and registers the user if valid.
@@ -178,16 +261,17 @@ export class LoginComponent {
 	 * @returns {Promise<void>} A promise that resolves once the registration process completes.
 	 */
 	public async register(): Promise<void> {
+		if (this.isSending) return
 		if (this.formRegister.invalid) {
-			this.validateRegisterForm()
+			this.formRegister.markAllAsTouched()
 			return
 		}
 
-		const { userName, email, password } = this.formRegister.controls
+		const { userName, email, password } = this.formRegister.getRawValue()
 		const registerData: signUpDTO = {
-			name: userName.value,
-			email: email.value,
-			password: password.value,
+			name: userName.trim(),
+			email,
+			password,
 			birthday: null,
 			idLenguage: 1,
 			idSex: 1,
@@ -195,24 +279,16 @@ export class LoginComponent {
 			phone: null
 		}
 
-		try {
-			const resSignUp: successResponse<userSummaryDTO> = await firstValueFrom(this.authService.signUp(registerData))
+		this.isSending = true
 
-			if (resSignUp.success) {
-				this.router.navigate(['auth/verifyEmail'], { queryParams: { email: email.value } })
-			}
+		try {
+			const resSignUp: successResponse<signUpResultDTO> = await firstValueFrom(this.authService.signUp(registerData))
+
+			if (resSignUp.success) this.openVerifyEmail({ email, isSent: resSignUp.data.emailSent })
 		} catch (error: unknown) {
 			this.errorHandleService.errorHandleHttp('warn', error, 'signUp')
+		} finally {
+			this.isSending = false
 		}
-	}
-
-	/**
-	 * Validates the controls of the registration form.
-	 * @private
-	 */
-	private validateRegisterForm(): void {
-		this.validateForm.notifyErrorFormControl('error', this.formRegister.controls.userName, 'userName')
-		this.validateForm.notifyErrorFormControl('error', this.formRegister.controls.email, 'email')
-		this.validateForm.notifyErrorFormControl('error', this.formRegister.controls.password, 'password')
 	}
 }
