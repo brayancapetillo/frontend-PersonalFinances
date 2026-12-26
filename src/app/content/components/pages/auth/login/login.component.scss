@@ -58,6 +58,11 @@
 
 	&__input-icon {
 		@apply mt-8 flex w-full;
+
+		/* The icon sinks with its field, so both read as one piece */
+		&:focus-within > :first-child {
+			@apply text-base-color shadow-np-input-sm-focus;
+		}
 	}
 
 	&__icon {
