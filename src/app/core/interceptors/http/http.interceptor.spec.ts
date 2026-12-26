@@ -19,11 +19,8 @@ import { httpInterceptor } from './http.interceptor'
 // - Service's Imports
 import { TokenService } from '@core/services/auth/token/token.service'
 
-/** A session in force. Only the content of its token matters here. */
-const createSession = (name: string): sessionDTO => ({
-	accessToken: `e30.${btoa(JSON.stringify({ id: 1, name, exp: Math.floor(Date.now() / 1000) + 900 }))}.x`,
-	expiresAt: new Date(Date.now() + 9000000).toISOString()
-})
+// - Util's Imports
+import { createSession } from '@testing/session'
 
 describe('httpInterceptor', () => {
 	const unauthorized = { status: 401, statusText: 'Unauthorized' }
@@ -45,14 +42,14 @@ describe('httpInterceptor', () => {
 		tokens = TestBed.inject(TokenService)
 		navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
 
-		tokens.save(createSession('old'))
+		tokens.save(createSession(900, 'old'))
 	})
 
 	afterEach(() => tokens.clear())
 
 	it('should renew once for all the requests that fail together, and send them again', () => {
 		const answers: unknown[] = []
-		const session: sessionDTO = createSession('new')
+		const session: sessionDTO = createSession(900, 'new')
 
 		for (const url of ['/a', '/b', '/c']) http.get(url).subscribe((answer: unknown) => answers.push(answer))
 		for (const url of ['/a', '/b', '/c']) backend.expectOne(url).flush(null, unauthorized)
