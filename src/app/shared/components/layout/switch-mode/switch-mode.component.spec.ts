@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { SwitchModeComponent } from './switch-mode.component'
+import { provideTesting } from '@testing/provideTesting'
 
 describe('SwitchModeComponent', () => {
 	let component: SwitchModeComponent
@@ -8,7 +9,8 @@ describe('SwitchModeComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SwitchModeComponent]
+			imports: [SwitchModeComponent],
+			providers: provideTesting()
 		}).compileComponents()
 
 		fixture = TestBed.createComponent(SwitchModeComponent)
