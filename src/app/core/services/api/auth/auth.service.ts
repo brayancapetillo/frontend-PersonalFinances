@@ -7,11 +7,12 @@ import { Observable } from 'rxjs'
 import { HttpClient } from '@angular/common/http'
 
 // - Interface's Imports
-import { refreshTokenDTO, tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { resetPasswordDTO } from '@shared/interfaces/dtos/auth/accountLink.dto'
 import { signUpDTO, signUpResultDTO } from '@shared/interfaces/dtos/auth/signUp.dto'
 import { signInDTO } from '@shared/interfaces/dtos/auth/signIn.dto'
+import { signInTwoFactorDTO, twoFactorChallengeDTO } from '@shared/interfaces/dtos/auth/twoFactor.dto'
 
 @Injectable({
 	providedIn: 'root'
@@ -25,12 +26,46 @@ export class AuthService {
 		return this.http.post<successResponse<signUpResultDTO>>(`${this.generalUrlAuth}/signUp`, data)
 	}
 
-	public signIn(data: signInDTO): Observable<successResponse<tokenSummary>> {
-		return this.http.post<successResponse<tokenSummary>>(`${this.generalUrlAuth}/signIn`, data)
+	/**
+	 * Signs in with a password.
+	 *
+	 * @public
+	 * @param {signInDTO} data - The credentials.
+	 * @returns {Observable<successResponse<sessionDTO | twoFactorChallengeDTO>>} The session or, with the two-step verification on, what to come back with the code.
+	 */
+	public signIn(data: signInDTO): Observable<successResponse<sessionDTO | twoFactorChallengeDTO>> {
+		return this.http.post<successResponse<sessionDTO | twoFactorChallengeDTO>>(`${this.generalUrlAuth}/signIn`, data)
 	}
 
-	public refreshToken(data: refreshTokenDTO): Observable<successResponse<tokenSummary>> {
-		return this.http.post<successResponse<tokenSummary>>(`${this.generalUrlAuth}/refreshToken`, data)
+	/**
+	 * Finishes signing in with a code.
+	 *
+	 * @public
+	 * @param {signInTwoFactorDTO} data - Proof of the first step and the code.
+	 * @returns {Observable<successResponse<sessionDTO>>}
+	 */
+	public signInTwoFactor(data: signInTwoFactorDTO): Observable<successResponse<sessionDTO>> {
+		return this.http.post<successResponse<sessionDTO>>(`${this.generalUrlAuth}/signInTwoFactor`, data)
+	}
+
+	/**
+	 * Renews the session with its cookie, which the browser sends by itself.
+	 *
+	 * @public
+	 * @returns {Observable<successResponse<sessionDTO>>}
+	 */
+	public refreshToken(): Observable<successResponse<sessionDTO>> {
+		return this.http.post<successResponse<sessionDTO>>(`${this.generalUrlAuth}/refreshToken`, null)
+	}
+
+	/**
+	 * Deletes the cookie of the session.
+	 *
+	 * @public
+	 * @returns {Observable<successResponse<null>>}
+	 */
+	public signOut(): Observable<successResponse<null>> {
+		return this.http.post<successResponse<null>>(`${this.generalUrlAuth}/signOut`, null)
 	}
 
 	/**
