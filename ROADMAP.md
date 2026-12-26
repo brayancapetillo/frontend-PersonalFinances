@@ -14,7 +14,7 @@
 
 - [x] Textos en español
 - [x] Errores debajo de cada campo y estado de carga en los botones
-- [ ] Responsivo, y aligerar el modelo 3D y las partículas en teléfono
+- [x] Responsivo, y aligerar el modelo 3D y las partículas en teléfono
 - [x] Pantalla de verificación de correo, con reenvío
 
 ### Funcionalidad
@@ -53,17 +53,18 @@
 
 ## 3. Pruebas
 
-- [ ] Unitarias: ampliar las del backend y reparar las del frontend, que en su mayoría fallan
-- [ ] Integración: API contra una base de datos de prueba
-- [ ] E2E: registro, inicio de sesión, crear cuenta, registrar movimiento, programar nómina
+- [x] Unitarias: ampliar las del backend y reparar las del frontend
+- [x] Integración: API contra una base de datos de prueba
+- [x] E2E: registro, inicio de sesión, crear cuenta, registrar movimiento, programar nómina
 - [ ] Ejecutarlas todas en CI antes de cada merge
 
 ## 4. Experiencia de uso
 
-- [ ] Responsivo en todo tipo de dispositivo, probado en teléfonos reales
-- [ ] Accesibilidad: teclado, contraste y lector de pantalla
-- [ ] Guía de primer uso: crear cuenta, programar nómina, primer presupuesto
-- [ ] Multilenguaje: textos, categorías, fechas y monedas
+- [x] Responsivo en todo tipo de dispositivo
+- [ ] Probarlo en teléfonos reales
+- [x] Accesibilidad: teclado, contraste y lector de pantalla
+- [x] Guía de primer uso: crear cuenta, programar nómina, primer presupuesto
+- [x] Multilenguaje: textos, categorías, fechas y monedas
 
 ## 5. Funciones nuevas
 
