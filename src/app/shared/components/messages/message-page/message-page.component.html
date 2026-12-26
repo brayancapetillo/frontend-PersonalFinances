@@ -1,0 +1,13 @@
+<!-- Tall enough to look centred both alone on the screen and inside the dashboard -->
+<section class="flex min-h-[calc(100dvh-10rem)] items-center justify-center p-6 max-sm:p-4">
+	<div class="flex w-full max-w-lg flex-col items-center gap-6 rounded-2xl bg-surface-section p-10 text-center shadow-np-3xl max-sm:p-6">
+		<span class="flex h-20 w-20 items-center justify-center rounded-full text-3xl text-base-color-secundary shadow-np-input-sm">
+			<fa-icon class="flex" [icon]="icon" />
+		</span>
+		<div class="flex flex-col gap-2">
+			<h1 class="text-balance !text-3xl dark:!text-base-color">{{ heading }}</h1>
+			<p class="text-pretty text-base text-base-color-secundary">{{ detail }}</p>
+		</div>
+		<div class="flex w-full flex-wrap justify-center gap-4"><ng-content /></div>
+	</div>
+</section>
