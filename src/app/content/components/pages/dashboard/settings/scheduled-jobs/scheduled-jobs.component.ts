@@ -12,8 +12,13 @@ import { faArrowTrendDown, faArrowTrendUp, faCheck, faPen, faTrash, faXmark } fr
 import { SkeletonModule } from 'primeng/skeleton'
 
 // - Constant's Imports
+import { APP_LOCALE, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
 import { JOB_FREQUENCIES, PAYROLL_TEMPLATE, TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
+
+// - Util's Imports
+import { toInputDate } from '@shared/utils/date/date'
 
 // - Interface's Imports
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
@@ -25,6 +30,7 @@ import { category } from '@shared/models/category/category'
 import { transactionType } from '@shared/models/transactionType/transactionType'
 
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { ScheduledJobService } from '@core/services/api/scheduledJob/scheduled-job.service'
 import { TransactionTypeService } from '@core/services/api/transactionType/transaction-type.service'
@@ -34,9 +40,6 @@ import { DataEventsService } from '@core/services/events/data-events.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { AccountMetricsService } from '@shared/services/finance/account-metrics.service'
-
-/** Largest amount the database holds. */
-const MAX_AMOUNT: number = 999999.99
 
 /**
  * Scheduled movements: a payroll, a rent, a subscription. The user says how
@@ -64,6 +67,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
@@ -77,6 +81,8 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	}
 
 	public readonly frequencies = JOB_FREQUENCIES
+	public readonly limits = FIELD_LIMITS
+	public readonly currencyCode: string = CURRENCY_CODE
 
 	/** Days a monthly job can choose. */
 	public readonly monthDays: readonly number[] = Array.from({ length: 31 }, (_: unknown, index: number) => index + 1)
@@ -84,8 +90,8 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	//+======================= FORM =======================+\\
 	public readonly form = this.formBuilder.nonNullable.group({
 		isIncome: [true],
-		name: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
-		amount: [0, [Validators.required, Validators.min(0.01), Validators.max(MAX_AMOUNT)]],
+		name: ['', [Validators.required, Validators.maxLength(FIELD_LIMITS.name), Validators.pattern(/\S/)]],
+		amount: [0, [Validators.required, Validators.min(0.01), Validators.max(FIELD_LIMITS.amount)]],
 		idAccount: [0, Validators.min(1)],
 		idCategory: [0, Validators.min(1)],
 		idTransactionType: [0, Validators.min(1)],
@@ -119,6 +125,11 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		// Opening another section of the settings destroys this one, so it is lost before the page is
+		this.unsavedChanges.watch(() => this.isFormOpen && this.form.dirty, 'section')
+	}
+
 	/**
 	 * Loads the jobs and the lists of the form, and loads them again after a
 	 * change: a new account made from the navbar has to appear in the form.
@@ -225,6 +236,19 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Changes whether a weekend is moved to the Friday before.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public toggleAdvanceWeekend(): void {
+		const { advanceWeekend } = this.form.controls
+
+		advanceWeekend.setValue(!advanceWeekend.value)
+		advanceWeekend.markAsDirty()
+	}
+
+	/**
 	 * Closes the form without saving.
 	 *
 	 * @public
@@ -247,6 +271,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 		if (this.form.controls.isIncome.value === isIncome) return
 
 		this.form.patchValue({ isIncome, idCategory: 0 })
+		this.form.markAsDirty()
 	}
 
 	/**
@@ -388,7 +413,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public frequencyLabel(job: scheduledJob): string {
-		const weekday: string = this.toDate(job.startDate).toLocaleDateString('es-MX', { weekday: 'long' })
+		const weekday: string = this.toDate(job.startDate).toLocaleDateString(APP_LOCALE, { weekday: 'long' })
 		const weekend: string = job.advanceWeekend ? ', o el viernes anterior si cae en fin de semana' : ''
 
 		switch (job.frequency) {
@@ -424,9 +449,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public get today(): string {
-		const now: Date = new Date()
-
-		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+		return toInputDate(new Date())
 	}
 
 	//&===================== PRIVATE ======================&\\
@@ -456,6 +479,6 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 		if (next === undefined) return `${job.name} quedó guardado en pausa.`
 		if (next === this.today) return `${job.name} se registra hoy, en menos de un minuto.`
 
-		return `${job.name} se registrará el ${this.toDate(next).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}.`
+		return `${job.name} se registrará el ${this.toDate(next).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' })}.`
 	}
 }
