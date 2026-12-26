@@ -2,7 +2,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, ParamMap, Router } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switchMap } from 'rxjs'
 
 // - FontAwesome Imports
@@ -21,7 +21,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { DialogService } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
@@ -30,10 +29,11 @@ import { TooltipModule } from 'primeng/tooltip'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { FullCalendarComponent } from '@shared/components/data/full-calendar/full-calendar.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
-import { TransactionFormComponent } from '@shared/components/form-templates/transaction/transaction-form/transaction-form.component'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { CategoryService } from '@core/services/api/category/category.service'
@@ -104,12 +104,14 @@ const PAGE_SIZE: number = 500
 export class TransactionsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly route: ActivatedRoute = inject(ActivatedRoute)
+	private readonly router: Router = inject(Router)
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
-	private readonly dialogService: DialogService = inject(DialogService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
@@ -167,7 +169,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.period = this.buildPeriod(new Date())
-		this.filters.idAccount = this.readAccountParam()
+		this.subscriptions.add(this.route.queryParamMap.subscribe((params: ParamMap) => this.applyParams(params)))
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -181,6 +183,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: ledgerPayload) => this.apply(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -324,22 +327,51 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 	//&===================== PRIVATE ======================&\\
 	/**
-	 * Reads the account the caller wants pre-selected, if any.
+	 * Applies what the address asks for: an account, a month or a text to look
+	 * for. Cards and the search of the navbar arrive this way.
 	 *
-	 * Cards links here with `?idAccount=`, so arriving from a card lands on
-	 * that account's movements rather than on the whole month. Anything that
-	 * is not a number is ignored instead of filtering everything away.
+	 * The address is cleaned afterwards, so asking twice for the same thing
+	 * works twice, even if the filters were changed in between. Anything that
+	 * is not valid is ignored instead of filtering everything away.
 	 *
 	 * @private
-	 * @returns {number | null}
+	 * @param {ParamMap} params - Parameters of the address.
+	 * @returns {void}
 	 */
-	private readAccountParam(): number | null {
-		const raw: string | null = this.route.snapshot.queryParamMap.get('idAccount')
-		if (raw === null) return null
+	private applyParams(params: ParamMap): void {
+		if (params.keys.length === 0) return
 
-		const parsed: number = Number(raw)
+		const idAccount: number = Number(params.get('idAccount'))
 
-		return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+		this.filters = {
+			search: params.get('search') ?? '',
+			idAccount: Number.isInteger(idAccount) && idAccount > 0 ? idAccount : null,
+			idCategory: null,
+			direction: 'all',
+			day: null
+		}
+		this.period = this.buildPeriod(this.readMonth(params.get('month')))
+
+		this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true })
+		this.reload()
+	}
+
+	/**
+	 * First day of a month written as `yyyy-MM`, or today when it is missing,
+	 * is not a month, or has not arrived yet.
+	 *
+	 * @private
+	 * @param {string | null} month - Month of the address.
+	 * @returns {Date}
+	 */
+	private readMonth(month: string | null): Date {
+		const today: Date = new Date()
+		if (month === null || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return today
+
+		const [year, monthNumber] = month.split('-').map(Number)
+		const date: Date = new Date(year, monthNumber - 1, 1)
+
+		return date > today ? today : date
 	}
 
 	/**
@@ -481,6 +513,18 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Reloads the period on screen after a change.
+	 *
+	 * @private
+	 * @returns {void}
+	 */
+	private reload(): void {
+		if (this.idUser === 0) return
+
+		this.subscriptions.add(this.request().subscribe((result: ledgerPayload) => this.apply(result)))
+	}
+
+	/**
 	 * Moves the period by a number of months and reloads it. The day filter is
 	 * dropped, since it pointed at a day of the month being left behind.
 	 *
@@ -558,17 +602,6 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addTransaction(): void {
-		const reference = this.dialogService.open(TransactionFormComponent, {
-			header: 'Nueva transacción',
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register !== true || this.idUser === 0) return
-
-				this.subscriptions.add(this.request().subscribe((payload: ledgerPayload) => this.apply(payload)))
-			})
-		)
+		this.quickActions.addTransaction()
 	}
 }
