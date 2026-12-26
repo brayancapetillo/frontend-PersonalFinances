@@ -4,9 +4,13 @@ import { category } from '@shared/models/category/category'
 
 // - Interface's Imports
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
+import { transferListItem } from '@shared/interfaces/dtos/transfer/transfer'
 
 /** Which side of the ledger is being shown. */
-export type transactionDirection = 'all' | 'income' | 'expense'
+export type transactionDirection = 'all' | 'income' | 'expense' | 'transfer'
+
+/** One row of the ledger: a transaction, or a transfer between own accounts. */
+export type ledgerEntry = { kind: 'transaction'; item: transactionListItem; date: Date } | { kind: 'transfer'; item: transferListItem; date: Date }
 
 /**
  * Everything narrowing the ledger right now.
@@ -27,7 +31,7 @@ export interface ledgerFilters {
 	day: Date | null
 }
 
-/** Totals over whatever the filters left visible, not over the whole period. */
+/** Totals over whatever the filters left visible, not over the whole period. Transfers only add to the count. */
 export interface ledgerTotals {
 	income: number
 	expense: number
@@ -37,9 +41,10 @@ export interface ledgerTotals {
 	count: number
 }
 
-/** The three responses the screen loads together. */
+/** The responses the screen loads together. */
 export interface ledgerPayload {
 	movements: transactionListItem[]
+	transfers: transferListItem[]
 	accounts: Account[]
 	categories: category[]
 }
