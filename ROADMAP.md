@@ -12,7 +12,6 @@
 
 ### Diseño de login y registro
 
-- [ ] Rediseñar con el neumorfismo del resto de la app, en claro y oscuro
 - [x] Textos en español
 - [x] Errores debajo de cada campo y estado de carga en los botones
 - [ ] Responsivo, y aligerar el modelo 3D y las partículas en teléfono
@@ -22,7 +21,6 @@
 
 - [x] Recuperar la contraseña con un enlace por correo
 - [x] "Recordarme": la sesión sigue al cerrar el navegador
-- [ ] Facebook, Google y GitHub: hoy los botones no hacen nada. Conectarlos o quitarlos
 - [x] Enviar el correo de verificación con Nodemailer, y pedirlo para entrar
 - [x] Confirmar contraseña al registrarse, con las mismas reglas en el backend
 - [ ] Escribir los términos y el aviso de privacidad, y aceptarlos al registrarse
@@ -47,12 +45,11 @@
 ## 2. Seguridad
 
 - [x] Comprobar que la cuenta es del usuario al crear una transacción
-- [ ] `PUT /account`: recibir el `:id` y comprobar el dueño
-- [ ] CORS solo para el dominio de la app
+- [x] `PUT /account`: recibir el `:id` y comprobar el dueño
+- [x] CORS solo para el dominio de la app
 - [x] Decidir la duración del token: 15 minutos
-- [ ] Guardar el token de renovación en una cookie `HttpOnly`. Requiere cambiar el backend, junto con el CORS
-- [ ] Verificación en dos pasos
-- [ ] Exportar mis datos y eliminar mi cuenta
+- [x] Guardar el token de renovación en una cookie `HttpOnly`
+- [x] Verificación en dos pasos, con aplicación de autenticación y códigos de respaldo
 
 ## 3. Pruebas
 
@@ -61,24 +58,14 @@
 - [ ] E2E: registro, inicio de sesión, crear cuenta, registrar movimiento, programar nómina
 - [ ] Ejecutarlas todas en CI antes de cada merge
 
-## 4. Nube
-
-- [ ] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
-- [ ] Script de arranque de producción en el backend
-- [ ] Ambientes separados: desarrollo, pruebas y producción
-- [ ] Despliegue automático, HTTPS y secretos fuera del código
-- [ ] Respaldos automáticos de la base de datos, y probar que se pueden restaurar
-- [ ] Registro de errores y alertas
-- [ ] El backend debe estar siempre encendido: los programados dependen de él
-
-## 5. Experiencia de uso
+## 4. Experiencia de uso
 
 - [ ] Responsivo en todo tipo de dispositivo, probado en teléfonos reales
 - [ ] Accesibilidad: teclado, contraste y lector de pantalla
 - [ ] Guía de primer uso: crear cuenta, programar nómina, primer presupuesto
 - [ ] Multilenguaje: textos, categorías, fechas y monedas
 
-## 6. Funciones nuevas
+## 5. Funciones nuevas
 
 - [ ] Registrar transacciones con voz, con confirmación antes de guardar
 - [ ] Importar estados de cuenta (CSV o Excel) y detectar duplicados
@@ -88,3 +75,13 @@
 - [ ] Compras a meses sin intereses
 - [ ] App instalable (PWA) con notificaciones
 - [ ] Foto del ticket en cada transacción
+
+## 6. Nube
+
+- [ ] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
+- [ ] Script de arranque de producción en el backend
+- [ ] Ambientes separados: desarrollo, pruebas y producción
+- [ ] Despliegue automático, HTTPS y secretos fuera del código
+- [ ] Respaldos automáticos de la base de datos, y probar que se pueden restaurar
+- [ ] Registro de errores y alertas
+- [ ] El backend debe estar siempre encendido: los programados dependen de él
