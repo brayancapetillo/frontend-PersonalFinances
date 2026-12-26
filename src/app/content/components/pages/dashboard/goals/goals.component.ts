@@ -29,6 +29,7 @@ import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
 import { GoalService } from '@core/services/api/goal/goal.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 
@@ -81,6 +82,7 @@ const PACE_TOLERANCE: number = 15
 export class GoalsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly goalService: GoalService = inject(GoalService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
@@ -155,6 +157,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((goals: goalItem[]) => this.apply(goals))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -299,7 +302,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 
 				this.toastMessage.add('success', 'Meta creada', `Se registró la meta ${payload.name}.`)
 				this.closeForm()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -350,7 +353,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				const verb: string = amount > 0 ? 'Abono registrado' : 'Retiro registrado'
 				this.toastMessage.add('success', verb, `${this.money(Math.abs(amount))} en ${card.name}.`)
 				this.cancelContribution()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -424,7 +427,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 
 				this.toastMessage.add('success', 'Meta actualizada', `Se actualizó ${payload.name}.`)
 				this.cancelEdit()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -468,7 +471,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				if (!done) return
 
 				this.toastMessage.add('success', 'Meta eliminada', `Se eliminó ${card.name}.`)
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
