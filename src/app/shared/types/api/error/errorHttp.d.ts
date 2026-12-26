@@ -46,7 +46,10 @@ type errorHttp = Record<
 	| 'updateProfile'
 	| 'changePassword'
 	| 'updatePhoto'
-	| 'getSexes',
+	| 'getSexes'
+	| 'getScheduledJobs'
+	| 'saveScheduledJob'
+	| 'deleteScheduledJob',
 	errorHttpDetail
 >
 
