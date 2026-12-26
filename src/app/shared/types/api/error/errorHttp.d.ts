@@ -24,6 +24,8 @@ export interface errorHttpDetail {
 type errorHttp = Record<
 	| 'signUp'
 	| 'signIn'
+	| 'signInTwoFactor'
+	| 'twoFactor'
 	| 'sendAccountLink'
 	| 'verifyEmail'
 	| 'resetPassword'
