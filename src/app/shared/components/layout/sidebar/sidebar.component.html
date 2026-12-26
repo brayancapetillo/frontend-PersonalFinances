@@ -4,6 +4,8 @@
 }
 
 <aside
+	i18n-aria-label
+	aria-label="Menú lateral"
 	[ngClass]="{ '!w-24 max-md:invisible max-md:-translate-x-full': isToggleBar }"
 	class="flex h-dvh w-72 flex-col bg-surface-ground px-8 py-4 shadow-np-3xl transition-all duration-300 max-md:fixed max-md:left-0 max-md:top-0 max-md:z-50"
 >
@@ -17,11 +19,16 @@
 		</div>
 	</div>
 
-	<nav class="mt-8 flex h-full">
+	<nav class="mt-8 flex h-full" i18n-aria-label aria-label="Secciones">
 		<ul class="flex w-full flex-col gap-4">
 			@for (item of routesApp; track $index) {
 				<li>
-					<a [routerLink]="[item.routeLink]" class="group relative flex w-full cursor-pointer bg-surface-ground py-2 transition-all duration-300">
+					<a
+						[routerLink]="[item.routeLink]"
+						routerLinkActive
+						ariaCurrentWhenActive="page"
+						class="group relative flex w-full cursor-pointer bg-surface-ground py-2 transition-all duration-300"
+					>
 						<div class="flex items-center gap-4">
 							<div
 								class="flex h-8 w-8 items-center justify-center rounded shadow-np-input-sm transition-all duration-300 group-hover:shadow-np-input-sm-focus"
@@ -43,6 +50,7 @@
 						</div>
 						@if (isToggleBar) {
 							<span
+								aria-hidden="true"
 								routerLinkActive="text-primary-400"
 								class="absolute top-1/4 z-[1] ml-20 origin-left -translate-x-12 scale-0 rounded bg-surface-ground px-2 py-0.5 font-semibold capitalize text-base-color-secundary opacity-0 shadow-np-2xl transition-all duration-300 group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100"
 								>{{ item.name }}</span
@@ -90,6 +98,7 @@
 					></fa-icon>
 				</div>
 				<div
+					i18n
 					[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0': isToggleBar }"
 					class="flex origin-left text-nowrap font-semibold text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
 					routerLinkActive="text-primary-400"
