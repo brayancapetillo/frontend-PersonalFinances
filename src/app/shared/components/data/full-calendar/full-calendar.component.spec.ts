@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { FullCalendarComponent } from './full-calendar.component'
+import { provideTesting } from '@testing/provideTesting'
 
 describe('FullCalendarComponent', () => {
 	let component: FullCalendarComponent
@@ -8,7 +9,8 @@ describe('FullCalendarComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [FullCalendarComponent]
+			imports: [FullCalendarComponent],
+			providers: provideTesting()
 		}).compileComponents()
 
 		fixture = TestBed.createComponent(FullCalendarComponent)
