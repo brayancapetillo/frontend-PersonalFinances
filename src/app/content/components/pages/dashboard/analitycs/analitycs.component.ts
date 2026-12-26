@@ -156,15 +156,15 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	public optionChartDotted: dataDottedChart = {
 		title: '',
 		showLegend: true,
-		data: { labels: [], barSerie: { title: 'Gastos', data: [] }, lineSerie: { title: 'Ingresos', data: [] } }
+		data: { labels: [], barSerie: { title: $localize`Gastos`, data: [] }, lineSerie: { title: $localize`Ingresos`, data: [] } }
 	}
 
 	/** Share of the month's income already spent, and what is left of it. */
 	public dataHalfDoughnut: dataHalfDoughnutChart = {
 		caracter: '%',
 		data: [
-			{ value: 0, name: 'Gastado', type: typeHalfDough.expenditure },
-			{ value: 0, name: 'Disponible', type: typeHalfDough.remaining }
+			{ value: 0, name: $localize`Gastado`, type: typeHalfDough.expenditure },
+			{ value: 0, name: $localize`Disponible`, type: typeHalfDough.remaining }
 		]
 	}
 
@@ -352,30 +352,30 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			{
 				key: 'savings',
 				icon: this.icons.savings,
-				label: 'Tasa de ahorro',
+				label: $localize`Tasa de ahorro`,
 				value: `${savingsRate}%`,
-				caption: income > 0 ? `${formatMoney(income - expense)} de ${formatMoney(income)}` : 'Sin ingresos en el periodo'
+				caption: income > 0 ? $localize`${formatMoney(income - expense)} de ${formatMoney(income)}` : $localize`Sin ingresos en el periodo`
 			},
 			{
 				key: 'daily',
 				icon: this.icons.daily,
-				label: 'Gasto diario promedio',
+				label: $localize`Gasto diario promedio`,
 				value: formatMoney(expense / this.daysElapsed()),
-				caption: `Sobre ${this.daysElapsed()} día(s) del periodo`
+				caption: $localize`Sobre ${this.daysElapsed()} día(s) del periodo`
 			},
 			{
 				key: 'movements',
 				icon: this.icons.movements,
-				label: 'Movimientos',
+				label: $localize`Movimientos`,
 				value: `${all.length}`,
-				caption: `${all.length - expenses.length} ingreso(s) y ${expenses.length} gasto(s)`
+				caption: $localize`${all.length - expenses.length} ingreso(s) y ${expenses.length} gasto(s)`
 			},
 			{
 				key: 'biggest',
 				icon: this.icons.biggest,
-				label: 'Gasto más grande',
+				label: $localize`Gasto más grande`,
 				value: biggest !== undefined ? formatMoney(biggest.amount) : formatMoney(0),
-				caption: biggest !== undefined ? `${biggest.categoryName} · ${biggest.description}` : 'Sin gastos registrados'
+				caption: biggest !== undefined ? `${biggest.categoryName} · ${biggest.description}` : $localize`Sin gastos registrados`
 			}
 		]
 	}
@@ -447,8 +447,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			showLegend: true,
 			data: {
 				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
-				barSerie: { title: 'Gastos', data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
-				lineSerie: { title: 'Ingresos', data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
+				barSerie: { title: $localize`Gastos`, data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
+				lineSerie: { title: $localize`Ingresos`, data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
 			}
 		}
 	}
@@ -471,8 +471,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		return {
 			caracter: '%',
 			data: [
-				{ value: roundMoney(expense), name: 'Gastado', type: typeHalfDough.expenditure },
-				{ value: roundMoney(Math.max(income - expense, 0)), name: 'Disponible', type: typeHalfDough.remaining }
+				{ value: roundMoney(expense), name: $localize`Gastado`, type: typeHalfDough.expenditure },
+				{ value: roundMoney(Math.max(income - expense, 0)), name: $localize`Disponible`, type: typeHalfDough.remaining }
 			]
 		}
 	}
@@ -527,8 +527,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			title: '',
 			showLegend: true,
 			data: [
-				{ title: 'Este mes', value: labels, data: labels.map((label: string) => roundMoney(currentTotals.get(label) ?? 0)) },
-				{ title: 'Mes anterior', value: labels, data: labels.map((label: string) => roundMoney(previousTotals.get(label) ?? 0)) }
+				{ title: $localize`Este mes`, value: labels, data: labels.map((label: string) => roundMoney(currentTotals.get(label) ?? 0)) },
+				{ title: $localize`Mes anterior`, value: labels, data: labels.map((label: string) => roundMoney(previousTotals.get(label) ?? 0)) }
 			]
 		}
 	}
