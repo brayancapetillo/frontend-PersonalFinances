@@ -42,7 +42,8 @@ import { passwordMatchValidator, passwordValidator } from '@shared/validators/fo
 import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { controlSelector } from '@shared/types/forms/errorControl'
 import { verifyEmailState } from '@shared/interfaces/dtos/auth/accountLink.dto'
-import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { twoFactorChallengeDTO, twoFactorState } from '@shared/interfaces/dtos/auth/twoFactor.dto'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { signInDTO } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { signUpDTO, signUpResultDTO } from '@shared/interfaces/dtos/auth/signUp.dto'
@@ -186,25 +187,37 @@ export class LoginComponent {
 			return
 		}
 
-		const { remember, ...loginData } = this.formLogin.getRawValue()
-		const credentials: signInDTO = loginData
+		const credentials: signInDTO = this.formLogin.getRawValue()
 
 		this.isSending = true
 
 		try {
-			const resSignIn: successResponse<tokenSummary> = await firstValueFrom(this.authService.signIn(credentials))
+			const { data }: successResponse<sessionDTO | twoFactorChallengeDTO> = await firstValueFrom(this.authService.signIn(credentials))
 
-			if (resSignIn.success) {
-				await this.userService.setUserByToken(resSignIn.data, remember)
-
-				this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')))
+			if ('twoFactorToken' in data) {
+				this.askForCode({ twoFactorToken: data.twoFactorToken, isRemembered: credentials.remember })
+				return
 			}
+
+			this.userService.setUserByToken(data, credentials.remember)
+			this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')))
 		} catch (error: unknown) {
 			if (this.isNotVerified(error)) await this.askToVerify(credentials.email)
 			else this.errorHandleService.errorHandleHttp('warn', error, 'signIn')
 		} finally {
 			this.isSending = false
 		}
+	}
+
+	/**
+	 * Goes to the page that asks for the code. The page the user wanted to open
+	 * goes along in the address.
+	 * @private
+	 * @param {twoFactorState} state - What that page needs to finish.
+	 * @returns {void}
+	 */
+	private askForCode(state: twoFactorState): void {
+		this.router.navigate([APP_ROUTES.twoFactor], { state, queryParamsHandling: 'preserve' })
 	}
 
 	/**
