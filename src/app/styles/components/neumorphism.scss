@@ -71,6 +71,16 @@
 	color-scheme: dark;
 }
 
+/* LABEL — the name of a field, above it */
+.mp-label {
+	@apply text-xs font-semibold text-base-color-secundary;
+}
+
+/* OVERLINE — the small heading over a figure */
+.mp-overline {
+	@apply text-xs uppercase tracking-wide text-base-color-secundary;
+}
+
 /* Native select: its own arrow is replaced by one drawn in the background */
 .mp-field-select {
 	@apply cursor-pointer appearance-none bg-[length:0.65rem] bg-[right_0.75rem_center] bg-no-repeat pr-8;
