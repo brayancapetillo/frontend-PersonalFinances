@@ -12,6 +12,8 @@ import { DropdownModule } from 'primeng/dropdown'
 	styleUrl: './input-select.component.scss'
 })
 export class InputSelectComponent<T> {
+	/** What a screen reader calls it: the title over the field is not tied to it. */
+	@Input() label: string = ''
 	@Input({ required: true }) control!: FormControl
 	@Input({ required: false }) placeHolder!: string
 	@Input({ required: true }) icon!: IconDefinition
