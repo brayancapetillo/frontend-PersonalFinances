@@ -39,6 +39,23 @@ export const parseMonthKey = (key: string): Date => {
 }
 
 /**
+ * The day of a native date input as a moment, for what the API stores with its
+ * time. Today keeps the current time, so it sorts with what was registered
+ * today; any other day is taken at noon, far from both of its edges.
+ *
+ * @param {string} day - The day, as `yyyy-MM-dd`.
+ * @returns {Date}
+ */
+export const fromInputDate = (day: string): Date => {
+	const now: Date = new Date()
+	if (day === toInputDate(now)) return now
+
+	const [year, month, date] = day.split('-').map(Number)
+
+	return new Date(year, month - 1, date, 12)
+}
+
+/**
  * A date as a native date input writes it, in local time.
  *
  * @param {Date} date - Date to write.
