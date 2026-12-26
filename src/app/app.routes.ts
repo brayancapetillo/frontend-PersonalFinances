@@ -10,5 +10,11 @@ import { DashboardComponent } from '@shared/components/layout/dashboard/dashboar
 export const routes: Routes = [
 	{ path: 'auth', loadChildren: () => import('./routes/auth/auth.routes') },
 	{ path: 'dashboard', component: DashboardComponent, loadChildren: () => import('./routes/dashboard/dashboard.routes'), canActivate: [tokenGuard] },
-	{ path: '**', redirectTo: 'auth' }
+	// The guard of the dashboard decides whether it opens or the sign in screen does
+	{ path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+	{
+		path: '**',
+		title: 'Página no encontrada | Personal Finances',
+		loadComponent: async () => (await import('@content/components/pages/not-found/not-found.component')).NotFoundComponent
+	}
 ]
