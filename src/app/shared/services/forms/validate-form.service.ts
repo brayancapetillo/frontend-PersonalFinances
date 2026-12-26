@@ -28,140 +28,140 @@ export class ValidateFormService {
 	 */
 	public errorMessage: ErrorMessages = {
 		email: {
-			title: 'Correo invalido',
+			title: $localize`Correo inválido`,
 			errors: {
-				required: 'El correo es obligatorio',
-				email: 'El correo no tiene un formato válido'
+				required: $localize`El correo es obligatorio`,
+				email: $localize`El correo no tiene un formato válido`
 			}
 		},
 		password: {
-			title: 'Contraseña invalida',
+			title: $localize`Contraseña inválida`,
 			errors: {
-				required: 'La contraseña es obligatoria',
-				passwordValidator: 'Usa 8 caracteres, con mayúscula, minúscula, número y símbolo'
+				required: $localize`La contraseña es obligatoria`,
+				passwordValidator: $localize`Usa 8 caracteres, con mayúscula, minúscula, número y símbolo`
 			}
 		},
 		confirmPassword: {
-			title: 'Las contraseñas no coinciden',
+			title: $localize`Las contraseñas no coinciden`,
 			errors: {
-				required: 'Escribe otra vez la contraseña',
-				passwordMatchValidator: 'Las contraseñas no coinciden'
+				required: $localize`Escribe otra vez la contraseña`,
+				passwordMatchValidator: $localize`Las contraseñas no coinciden`
 			}
 		},
 		userName: {
-			title: 'Nombre invalido',
+			title: $localize`Nombre inválido`,
 			errors: {
-				required: 'El nombre es obligatorio',
-				minlength: 'El nombre debe tener al menos 3 caracteres',
-				pattern: 'El nombre debe tener al menos 3 caracteres'
+				required: $localize`El nombre es obligatorio`,
+				minlength: $localize`El nombre debe tener al menos 3 caracteres`,
+				pattern: $localize`El nombre debe tener al menos 3 caracteres`
 			}
 		},
 		nameAccount: {
-			title: 'Nombre de cuenta invalido',
+			title: $localize`Nombre de cuenta inválido`,
 			errors: {
-				required: 'El nombre de cuenta es obligatorio',
-				minlength: 'El nombre debe tener al menos 3 caracteres'
+				required: $localize`El nombre de cuenta es obligatorio`,
+				minlength: $localize`El nombre debe tener al menos 3 caracteres`
 			}
 		},
 		bank: {
-			title: 'Banco invalido',
+			title: $localize`Banco inválido`,
 			errors: {
-				required: 'Seleccione un banco para la cuenta'
+				required: $localize`Elige un banco para la cuenta`
 			}
 		},
 		accountType: {
-			title: 'Tipo de cuenta invalido',
+			title: $localize`Tipo de cuenta inválido`,
 			errors: {
-				required: 'Seleccione un tipo de cuenta'
+				required: $localize`Elige un tipo de cuenta`
 			}
 		},
 		numberCard: {
-			title: 'Numero de cuenta invalido',
+			title: $localize`Número de cuenta inválido`,
 			errors: {
-				required: 'Ingrese un numero de cuenta valido',
-				minlength: 'El numero de cuenta debe tener minimo 16 caracteres',
-				maxlength: 'El numero de cuenta debe tener maximo 20 caracteres'
+				required: $localize`Escribe un número de cuenta válido`,
+				minlength: $localize`El número de cuenta debe tener al menos 16 caracteres`,
+				maxlength: $localize`El número de cuenta debe tener máximo 20 caracteres`
 			}
 		},
 		balance: {
-			title: 'monto invalido',
+			title: $localize`Monto inválido`,
 			errors: {
-				required: 'Ingrese un monto valido',
-				min: 'El monto debe ser mayor o igual a 0'
+				required: $localize`Escribe un monto válido`,
+				min: $localize`El monto debe ser mayor o igual a 0`
 			}
 		},
 		creditUsed: {
-			title: 'Credito usado invalido',
+			title: $localize`Crédito usado inválido`,
 			errors: {
-				required: 'Ingrese un monto',
-				min: 'El monto debe ser mayor o igual a 0'
+				required: $localize`Escribe un monto`,
+				min: $localize`El monto debe ser mayor o igual a 0`
 			}
 		},
 		creditLimit: {
-			title: 'Credito limite invalido',
+			title: $localize`Límite de crédito inválido`,
 			errors: {
-				required: 'Ingrese un monto',
-				min: 'El monto debe ser mayor o igual a 0'
+				required: $localize`Escribe un monto`,
+				min: $localize`El monto debe ser mayor o igual a 0`
 			}
 		},
 		cutOffDate: {
-			title: 'Fecha de corte invalida',
+			title: $localize`Fecha de corte inválida`,
 			errors: {
-				required: 'Ingrese una fecha de corte'
+				required: $localize`Escribe la fecha de corte`
 			}
 		},
 		paymentDueDate: {
-			title: 'Fecha de pago invalida',
+			title: $localize`Fecha de pago inválida`,
 			errors: {
-				required: 'Ingrese una fecha de pago'
+				required: $localize`Escribe la fecha de pago`
 			}
 		},
 		amount: {
-			title: 'Cantidad invalida',
+			title: $localize`Cantidad inválida`,
 			errors: {
-				required: 'Ingrese una cantidad',
-				min: 'La cantidad debe ser mayor a 0',
-				max: 'La cantidad debe ser menor a un millón'
+				required: $localize`Escribe una cantidad`,
+				min: $localize`La cantidad debe ser mayor a 0`,
+				max: $localize`La cantidad debe ser menor a un millón`
 			}
 		},
 		categoryType: {
-			title: 'Tipo de categoría inválido',
+			title: $localize`Tipo de categoría inválido`,
 			errors: {
-				required: 'Seleccione un tipo de categoría'
+				required: $localize`Elige un tipo de categoría`
 			}
 		},
 		category: {
-			title: 'Categoría inválida',
+			title: $localize`Categoría inválida`,
 			errors: {
-				required: 'Seleccione una categoría'
+				required: $localize`Elige una categoría`
 			}
 		},
 		account: {
-			title: 'Cuenta inválida',
+			title: $localize`Cuenta inválida`,
 			errors: {
-				required: 'Seleccione una cuenta'
+				required: $localize`Elige una cuenta`
 			}
 		},
 		transactionDate: {
-			title: 'Fecha de transacción inválida',
+			title: $localize`Fecha de transacción inválida`,
 			errors: {
-				required: 'Seleccione una fecha de transacción'
+				required: $localize`Elige la fecha de la transacción`
 			}
 		},
 		TransactionType: {
-			title: 'Tipo de transacción inválido',
+			title: $localize`Tipo de transacción inválido`,
 			errors: {
-				required: 'Seleccione un tipo de transacción'
+				required: $localize`Elige qué tan necesario es`
 			}
 		},
 		thirdParties: {
-			title: 'Tercero inválido',
+			title: $localize`Tercero inválido`,
 			errors: {
-				required: 'Seleccione si es para tercero'
+				required: $localize`Elige si es de terceros`
 			}
 		},
 		description: {
-			title: 'Descripción inválida',
+			title: $localize`Descripción inválida`,
 			errors: {}
 		}
 	}
