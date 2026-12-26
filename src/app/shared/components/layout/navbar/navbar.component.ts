@@ -29,6 +29,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // - Constant's Imports
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboardSections'
 
 // - Interface's Imports
@@ -331,7 +332,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	 */
 	public openSettings(section: 'profile' | 'security' | 'appearance' | 'jobs'): void {
 		this.openMenu = null
-		this.router.navigate(['/dashboard/settings'], { queryParams: { section } })
+		this.router.navigate([APP_ROUTES.settings], { queryParams: { section } })
 	}
 
 	/**
