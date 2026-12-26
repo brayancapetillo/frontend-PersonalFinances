@@ -2,6 +2,7 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
+import { ActivatedRoute } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Subscription } from 'rxjs'
 
 // - FontAwesome Imports
@@ -13,6 +14,8 @@ import { SkeletonModule } from 'primeng/skeleton'
 
 // - Constant's Imports
 import { APP_LOCALE, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { QUICK_ACTION } from '@shared/constants/global/routes/quickAction'
+import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
 import { JOB_FREQUENCIES, PAYROLL_TEMPLATE, TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
@@ -57,6 +60,7 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 })
 export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly host: ElementRef<HTMLElement> = inject(ElementRef)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly userService: UserService = inject(UserService)
@@ -183,7 +187,11 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 				this.accounts = accounts
 				this.categories = categories
 				this.types = types
+
+				// Only on arrival: every change loads this again
+				const isNew: boolean = this.isLoading && this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create
 				this.isLoading = false
+				if (isNew) this.openForm(true)
 			})
 		)
 	}
@@ -212,7 +220,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 			name: isPayroll ? PAYROLL_TEMPLATE.name : '',
 			amount: isPayroll ? PAYROLL_TEMPLATE.amount : 0,
 			idAccount: account.id,
-			idCategory: isPayroll ? (this.categories.find((item: category) => item.name === PAYROLL_TEMPLATE.categoryName)?.id ?? 0) : 0,
+			idCategory: isPayroll ? (this.categories.find((item: category) => item.name === catalogLabel(PAYROLL_TEMPLATE.categoryName))?.id ?? 0) : 0,
 			idTransactionType: this.types[0]?.id ?? 0,
 			frequency: PAYROLL_TEMPLATE.frequency,
 			dayOfMonth: 1,
@@ -233,6 +241,21 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 		this.editingId = job.id
 		this.form.reset({ ...job, dayOfMonth: job.dayOfMonth ?? 1 })
 		this.showForm()
+	}
+
+	/**
+	 * Name of a button of a job for a screen reader, which finds the same three in every row.
+	 *
+	 * @public
+	 * @param {'toggle' | 'edit' | 'remove'} button - Button to name.
+	 * @param {string} name - Name of the job.
+	 * @returns {string}
+	 */
+	public jobLabel(button: 'toggle' | 'edit' | 'remove', name: string): string {
+		if (button === 'edit') return $localize`Editar ${name}`
+		if (button === 'remove') return $localize`Eliminar ${name}`
+
+		return $localize`Registrar ${name} automáticamente`
 	}
 
 	/**
@@ -307,7 +330,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (saved === null) return
 
-				this.toastMessage.add('success', 'Movimiento programado', this.savedMessage(saved))
+				this.toastMessage.add('success', $localize`Movimiento programado`, this.savedMessage(saved))
 				this.closeForm()
 				this.dataEvents.notify()
 			})
@@ -386,7 +409,11 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 			this.scheduledJobService.deleteJob(job.id).subscribe((done: boolean) => {
 				if (!done) return
 
-				this.toastMessage.add('success', 'Programado eliminado', `${job.name} ya no se registrará. Lo que ya se registró se conserva.`)
+				this.toastMessage.add(
+					'success',
+					$localize`Programado eliminado`,
+					$localize`${job.name} ya no se registrará. Lo que ya se registró se conserva.`
+				)
 				if (this.editingId === job.id) this.closeForm()
 				this.dataEvents.notify()
 			})
@@ -414,17 +441,17 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	 */
 	public frequencyLabel(job: scheduledJob): string {
 		const weekday: string = this.toDate(job.startDate).toLocaleDateString(APP_LOCALE, { weekday: 'long' })
-		const weekend: string = job.advanceWeekend ? ', o el viernes anterior si cae en fin de semana' : ''
+		const weekend: string = job.advanceWeekend ? $localize`, o el viernes anterior si cae en fin de semana` : ''
 
 		switch (job.frequency) {
 			case 'semimonthly':
-				return `El 15 y el último día del mes${weekend}`
+				return $localize`El 15 y el último día del mes${weekend}`
 			case 'monthly':
-				return `El día ${job.dayOfMonth} de cada mes${weekend}`
+				return $localize`El día ${job.dayOfMonth} de cada mes${weekend}`
 			case 'biweekly':
-				return `Cada 14 días, en ${weekday}`
+				return $localize`Cada 14 días, en ${weekday}`
 			case 'weekly':
-				return `Cada ${weekday}`
+				return $localize`Cada ${weekday}`
 		}
 	}
 
@@ -476,9 +503,9 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	private savedMessage(job: scheduledJob): string {
 		const next: string | undefined = job.upcoming[0]
 
-		if (next === undefined) return `${job.name} quedó guardado en pausa.`
-		if (next === this.today) return `${job.name} se registra hoy, en menos de un minuto.`
+		if (next === undefined) return $localize`${job.name} quedó guardado en pausa.`
+		if (next === this.today) return $localize`${job.name} se registra hoy, en menos de un minuto.`
 
-		return `${job.name} se registrará el ${this.toDate(next).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' })}.`
+		return $localize`${job.name} se registrará el ${this.toDate(next).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' })}.`
 	}
 }
