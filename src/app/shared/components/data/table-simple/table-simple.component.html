@@ -1,5 +1,5 @@
-<div class="flex w-full">
-	<p-table [columns]="columns" [value]="dataTable" class="w-full">
+<div class="mp-table flex w-full">
+	<p-table [appRegionName]="name" [columns]="columns" [value]="dataTable" class="w-full">
 		<ng-template pTemplate="header" let-columns>
 			<tr>
 				@for (col of columns; track $index) {
@@ -9,25 +9,26 @@
 				}
 				@if (actions) {
 					<!-- It stays in sight when the table is wider than its card -->
-					<th class="sticky right-0"><span class="sr-only">Acciones</span></th>
+					<th class="sticky right-0"><span i18n class="sr-only">Acciones</span></th>
 				}
 			</tr>
 		</ng-template>
 		<ng-template pTemplate="body" let-rowData let-columns="columns" let-index="rowIndex">
-			<tr>
+			<!-- The roles keep it a table for a screen reader when a phone shows each row as a card -->
+			<tr role="row">
 				@for (col of columns; track $index) {
 					@if (rowData[col.field].typeRow === typeRow.STRING) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.DATE) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value | dateFormat }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.NUMBER) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
@@ -37,17 +38,17 @@
 						direction: a wall of raw numbers never says which way it went.
 					-->
 					@if (rowData[col.field].typeRow === typeRow.BALANCE) {
-						<td class="font-semibold {{ rowData[col.field].value < 0 ? 'text-danger' : 'text-success' }}">
+						<td role="cell" [attr.data-label]="col.header" class="font-semibold {{ rowData[col.field].value < 0 ? 'text-danger' : 'text-success' }}">
 							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.MONEY) {
-						<td class="font-semibold">
+						<td role="cell" [attr.data-label]="col.header" class="font-semibold">
 							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.STATUS) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							<p-tag
 								[value]="getValueStatus(rowData[col.field].value, rowData[col.field].tagValue)"
 								[severity]="getSeverity(rowData[col.field].value, rowData[col.field].tagValue)"
@@ -55,19 +56,19 @@
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.ACTIVITY) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
 
 					@if (rowData[col.field].typeRow === typeRow.BOOLEAN) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
 				}
 				@if (actions) {
-					<td class="sticky right-0 bg-surface-section">
+					<td role="cell" class="sticky right-0 bg-surface-section">
 						<ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: index }" />
 					</td>
 				}
