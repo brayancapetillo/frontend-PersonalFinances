@@ -293,18 +293,7 @@
 										<h5 class="dark:!text-base-color">La nueva debe tener</h5>
 										<span class="text-xs text-base-color-secundary">Se van marcando mientras escribes.</span>
 									</div>
-									<ul class="flex flex-col gap-3">
-										@for (rule of passwordRules; track rule.label) {
-											<li class="flex items-center gap-3 text-sm" [ngClass]="rule.isMet ? 'text-base-color' : 'text-base-color-secundary'">
-												<fa-icon
-													class="w-4 text-center"
-													[ngClass]="rule.isMet ? 'text-success' : 'text-[0.4rem]'"
-													[icon]="rule.isMet ? icons.check : icons.pending"
-												/><span>{{ rule.label }}</span
-												><span class="sr-only">{{ rule.isMet ? 'cumplido' : 'pendiente' }}</span>
-											</li>
-										}
-									</ul>
+									<app-password-rules [password]="passwordForm.controls.password.value" />
 								</div>
 								<div class="mp-panel">
 									<div class="flex flex-col">
