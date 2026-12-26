@@ -3,11 +3,11 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms'
 import { Component, inject } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { Router } from '@angular/router'
-import { firstValueFrom } from 'rxjs'
+import { firstValueFrom, take } from 'rxjs'
 
 // -Particle Engine imports
 import { Engine, ParticlesOptions, RecursivePartial } from '@tsparticles/engine'
-import { particlesOptionsConfig } from '@assets/animations/particles/particles'
+import { particlesOptions } from '@assets/animations/particles/particles'
 import { NgxParticlesModule } from '@tsparticles/angular'
 import { loadSlim } from '@tsparticles/slim'
 
@@ -30,6 +30,7 @@ import { Model3dComponent } from '@shared/components/models/model3d/model3d.comp
 import { passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 // -Interface's and dto's imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { userSummaryDTO } from '@shared/interfaces/dtos/user/userSummary.dto'
 import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { successResponse } from '@shared/interfaces/api/successResponse'
@@ -39,8 +40,11 @@ import { signUpDTO } from '@shared/interfaces/dtos/auth/signUp.dto'
 // -Service's imports
 import { ErrorHandlerService } from '@core/services/api/http/error/error-handler.service'
 import { ValidateFormService } from '@shared/services/forms/validate-form.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { AuthService } from '@core/services/api/auth/auth.service'
+// - Constant's Imports
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 
 /**
  * LoginComponent - A component that allows users to sign in or register.
@@ -70,13 +74,14 @@ export class LoginComponent {
 	private readonly errorHandleService: ErrorHandlerService = inject(ErrorHandlerService)
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly libraryIcons: FaIconLibrary = inject(FaIconLibrary)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 	private readonly authService: AuthService = inject(AuthService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly userService: UserService = inject(UserService)
 	private readonly router: Router = inject(Router)
 
 	//+============== GLOBAL ==============+\\
-	public particlesOptions: RecursivePartial<ParticlesOptions> = particlesOptionsConfig
+	public particlesOptions!: RecursivePartial<ParticlesOptions>
 	public isLogin = false
 
 	//+============== FORMS ===============+\\
@@ -91,10 +96,16 @@ export class LoginComponent {
 	})
 
 	/**
-	 * Constructor for the component that registers necessary icons in the FontAwesome library.
+	 * Constructor for the component that registers necessary icons in the FontAwesome library
+	 * and paints the particles with the accent in use.
 	 */
 	constructor() {
 		this.libraryIcons.addIcons(faUser, faLock, faFacebook, faGoogle, faGithub, faEnvelope)
+
+		// The 300 of the palette
+		this.themeColorsService.colors.pipe(take(1)).subscribe((colors: themeColors) => {
+			this.particlesOptions = particlesOptions(colors.primary[3])
+		})
 	}
 
 	/**
@@ -142,7 +153,7 @@ export class LoginComponent {
 				const tokens: tokenSummary = resSignIn.data
 				await this.userService.setUserByToken(tokens)
 
-				this.router.navigate(['/dashboard'])
+				this.router.navigate([APP_ROUTES.dashboard])
 			}
 		} catch (error: unknown) {
 			this.errorHandleService.errorHandleHttp('warn', error, 'signIn')
