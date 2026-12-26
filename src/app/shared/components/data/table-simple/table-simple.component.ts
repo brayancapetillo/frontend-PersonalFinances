@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core'
+import { Component, Input, TemplateRef } from '@angular/core'
 import { dataColumn, statusTableEnum, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 import { TableModule } from 'primeng/table'
 import { Tag, TagModule } from 'primeng/tag'
@@ -21,6 +21,9 @@ export class TableSimpleComponent<T, R> {
 
 	/** Currency used by the BALANCE rows. */
 	@Input() currencyCode: string = CURRENCY_CODE
+
+	/** Buttons of each row, given the index it has in `dataTable`. Without it there is no such column. */
+	@Input() actions: TemplateRef<{ $implicit: number }> | null = null
 
 	public typeRow = typeRow
 
