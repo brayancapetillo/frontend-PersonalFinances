@@ -10,6 +10,9 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { HeatmapChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
 
+// - Util's Imports
+import { monthNames, weekdayNames } from '@shared/utils/date/date'
+
 // - Constant's Imports
 import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
@@ -140,7 +143,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	private optionChart(): EChartsCoreOption {
 		const textColor: string = this.colors.textSecondary
 		const backgroundColor: string = this.colors.surface
-		const textColorSecundary: string = this.colors.axis
+		const textColorSecundary: string = this.colors.textSecondary
 
 		return {
 			tooltip: this.getTooltipConfig(textColorSecundary, backgroundColor),
@@ -169,7 +172,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 				const value = dataParams.data[1]
 				const color = dataParams.color
 
-				const formatDate = this.pipeDateFormat.transform(date)
+				const formatDate = this.pipeDateFormat.transform(`${date}T00:00:00`, 'date')
 
 				return `
 					<div class="flex flex-col rounded-md border-0">
@@ -238,10 +241,12 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 				show: false
 			},
 			monthLabel: {
-				color: this.colors.text
+				color: this.colors.text,
+				nameMap: monthNames('short')
 			},
 			dayLabel: {
-				color: textColor
+				color: textColor,
+				nameMap: weekdayNames('narrow')
 			},
 			top: 80,
 			left: 25,
