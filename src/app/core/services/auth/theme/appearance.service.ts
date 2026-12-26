@@ -59,6 +59,16 @@ export class AppearanceService {
 	}
 
 	/**
+	 * The preferences right now, for whoever only needs them once.
+	 *
+	 * @public
+	 * @returns {appearance}
+	 */
+	public get current(): appearance {
+		return this.appearance$.value
+	}
+
+	/**
 	 * Changes some preferences: applies them, remembers them and tells everyone.
 	 *
 	 * @public
@@ -110,6 +120,8 @@ export class AppearanceService {
 
 		root.style.fontSize = `${value.fontSize}px`
 		root.classList.toggle('reduce-motion', value.reduceMotion)
+		root.classList.toggle('high-contrast', value.highContrast)
+		root.style.setProperty('--accent-base', color ?? null)
 
 		for (const { shade, mix, amount } of ACCENT_SHADES) {
 			const property: string = `--color-primary-${shade}`
@@ -137,7 +149,9 @@ export class AppearanceService {
 				followSystem: saved.followSystem === true,
 				accent: accent ?? DEFAULT_APPEARANCE.accent,
 				fontSize: fontSize >= FONT_SIZE_MIN && fontSize <= FONT_SIZE_MAX ? fontSize : DEFAULT_APPEARANCE.fontSize,
-				reduceMotion: saved.reduceMotion === true
+				// Until the user decides, what the system asks for
+				reduceMotion: saved.reduceMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+				highContrast: saved.highContrast ?? window.matchMedia('(prefers-contrast: more)').matches
 			}
 		} catch {
 			return DEFAULT_APPEARANCE
