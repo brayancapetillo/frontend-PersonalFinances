@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs'
 
 // - Component's Imports
 import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.component'
+import { UnsavedChangesDialogComponent } from '@shared/components/layout/unsaved-changes-dialog/unsaved-changes-dialog.component'
 import { NavbarComponent } from '@shared/components/layout/navbar/navbar.component'
 
 // - Constant's Imports
@@ -30,7 +31,7 @@ import { ProfileService } from '@core/services/api/user/profile.service'
 @Component({
 	selector: 'app-dashboard',
 	standalone: true,
-	imports: [SidebarComponent, NavbarComponent, RouterOutlet],
+	imports: [SidebarComponent, NavbarComponent, UnsavedChangesDialogComponent, RouterOutlet],
 	templateUrl: './dashboard.component.html',
 	styleUrl: './dashboard.component.scss'
 })
