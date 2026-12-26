@@ -1,6 +1,6 @@
 // - Angular Imports
-import { Component } from '@angular/core'
-import { RouterLink } from '@angular/router'
+import { Component, inject } from '@angular/core'
+import { ActivatedRoute, RouterLink } from '@angular/router'
 
 // - FontAwesome Imports
 import { faCompass } from '@fortawesome/free-solid-svg-icons'
@@ -22,12 +22,22 @@ import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 	standalone: true,
 	imports: [MessagePageComponent, RouterLink],
 	template: `
-		<app-message-page heading="No encontramos esta página" detail="La dirección puede estar mal escrita o la página ya no existe." [icon]="icon">
-			<a class="mp-button" [routerLink]="routes.dashboard">Ir al inicio</a>
+		<app-message-page
+			i18n-heading
+			heading="No encontramos esta página"
+			i18n-detail
+			detail="La dirección puede estar mal escrita o la página ya no existe."
+			[icon]="icon"
+			[isWholePage]="isWholePage"
+		>
+			<a i18n class="mp-button" [routerLink]="routes.dashboard">Ir al inicio</a>
 		</app-message-page>
 	`
 })
 export class NotFoundComponent {
+	/** Its own `main` only when it is not inside the one of the dashboard. */
+	public readonly isWholePage: boolean = inject(ActivatedRoute).snapshot.data['isInsideDashboard'] !== true
+
 	public readonly icon = faCompass
 	public readonly routes = APP_ROUTES
 }
