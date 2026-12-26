@@ -21,8 +21,9 @@ import { transaction } from '@shared/models/transaction/transaction'
 import { ErrorHandlerService } from '../http/error/error-handler.service'
 
 /**
- * Transactions of the signed in user: registering one, and reading them back
- * either as raw rows or already shaped for the shared table.
+ * Transactions of the signed in user: registering, editing and deleting one,
+ * and reading them back either as raw rows or already shaped for the shared
+ * table.
  *
  * The owner is taken from the access token on the server, so no identifier
  * travels in the query.
@@ -38,18 +39,42 @@ export class TransactionService {
 	private readonly generalUrlTransaction: string = `${environment.urlApiPersonalFinances}transaction`
 
 	/**
-	 * Registers a new transaction.
+	 * Registers a transaction, or replaces an existing one. Either way the API
+	 * corrects the balance of the accounts involved.
 	 *
 	 * @public
-	 * @param {createTransactionPFDTO} transactionPF - Payload for the new transaction.
-	 * @returns {Observable<successResponse<transaction>>}
+	 * @param {createTransactionPFDTO} transactionPF - What the user decided.
+	 * @param {number | null} id - Transaction to replace; null registers a new one.
+	 * @returns {Observable<transaction | null>} The saved transaction, or null when it was refused.
 	 */
-	public registerTransaction(transactionPF: createTransactionPFDTO): Observable<successResponse<transaction>> {
-		return this.http.post<successResponse<transaction>>(this.generalUrlTransaction, transactionPF).pipe(
-			map((response: successResponse<transaction>) => response),
+	public save(transactionPF: createTransactionPFDTO, id: number | null): Observable<transaction | null> {
+		const request: Observable<successResponse<transaction>> =
+			id === null
+				? this.http.post<successResponse<transaction>>(this.generalUrlTransaction, transactionPF)
+				: this.http.put<successResponse<transaction>>(`${this.generalUrlTransaction}/${id}`, transactionPF)
+
+		return request.pipe(
+			map((response: successResponse<transaction>) => response.data),
 			catchError((error: unknown) => {
-				this.errorHandleService.errorHandleHttp('error', error, 'registerAccount')
-				return of({ success: false, message: 'error desconocido', data: {} as transaction })
+				this.errorHandleService.errorHandleHttp('error', error, 'saveTransaction')
+				return of(null)
+			})
+		)
+	}
+
+	/**
+	 * Deletes a transaction. Its account gets back what it moved.
+	 *
+	 * @public
+	 * @param {number} id - Transaction to delete.
+	 * @returns {Observable<boolean>} True when the API accepted it.
+	 */
+	public deleteTransaction(id: number): Observable<boolean> {
+		return this.http.delete(`${this.generalUrlTransaction}/${id}`).pipe(
+			map(() => true),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'deleteTransaction')
+				return of(false)
 			})
 		)
 	}
