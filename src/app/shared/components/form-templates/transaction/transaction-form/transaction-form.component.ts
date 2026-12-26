@@ -18,6 +18,7 @@ import { InputSelectComponent } from '../../../form/input-select/input-select.co
 import { categoryType } from '@shared/models/categoryType/categoryType'
 import { InputDateComponent } from '../../../form/input-date/input-date.component'
 import { InputComponent } from '../../../form/input/input.component'
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { firstValueFrom, Subscription } from 'rxjs'
 import { CategoryService } from '@core/services/api/category/category.service'
@@ -46,6 +47,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
 	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 
 	private readonly transactionTypeService: TransactionTypeService = inject(TransactionTypeService)
@@ -103,6 +105,10 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	//+============= DATA USER ACTIVE ===============+\\
 	private userData!: signInSummary
+
+	constructor() {
+		this.unsavedChanges.watch(() => this.formTransaction.dirty, 'dialog')
+	}
 
 	public async ngOnInit(): Promise<void> {
 		this.loadComponent()
