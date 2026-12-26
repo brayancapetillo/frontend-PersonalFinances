@@ -12,7 +12,6 @@ import {
 	faCalendarCheck,
 	faCamera,
 	faCheck,
-	faCircle,
 	faEye,
 	faEyeSlash,
 	faLock,
@@ -28,6 +27,7 @@ import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
+import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
 // - Util's Imports
@@ -52,7 +52,7 @@ import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shar
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 
 // - Validator's Imports
-import { passwordMatchValidator, passwordRule, passwordRules, passwordValidator } from '@shared/validators/forms/passwordValidator'
+import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 /** The sections of the screen, one visible at a time. */
 type settingsSection = 'profile' | 'security' | 'appearance' | 'jobs'
@@ -83,6 +83,7 @@ interface settingsMenuItem {
 		CommonModule,
 		FormsModule,
 		ReactiveFormsModule,
+		PasswordRulesComponent,
 		FontAwesomeModule,
 		UserAvatarComponent,
 		ScheduledJobsComponent,
@@ -113,7 +114,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		camera: faCamera,
 		remove: faTrash,
 		check: faCheck,
-		pending: faCircle,
 		show: faEye,
 		hide: faEyeSlash
 	}
@@ -391,16 +391,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public togglePasswords(): void {
 		this.arePasswordsVisible = !this.arePasswordsVisible
-	}
-
-	/**
-	 * What the new password must have, checked against what is typed.
-	 *
-	 * @public
-	 * @returns {passwordRule[]}
-	 */
-	public get passwordRules(): passwordRule[] {
-		return passwordRules(this.passwordForm.controls.password.value)
 	}
 
 	/**
