@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Component, HostListener, OnInit } from '@angular/core'
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 	templateUrl: './model3d.component.html',
 	styleUrl: './model3d.component.scss'
 })
-export class Model3dComponent implements OnInit {
+export class Model3dComponent implements OnInit, OnDestroy {
 	private loader = new GLTFLoader()
 	private renderer!: THREE.WebGLRenderer
 	private scene!: THREE.Scene
@@ -25,11 +25,28 @@ export class Model3dComponent implements OnInit {
 	private minRotation = -1.8
 	private scale: number = 1.25
 	private referenceScale: number = 0.0016
+	private frame: number = 0
 
 	ngOnInit(): void {
 		this.initThree()
 		this.animate()
 		this.setSize()
+	}
+
+	/**
+	 * Stops drawing and gives the memory of the graphics card back: leaving the
+	 * page does not do either on its own.
+	 */
+	ngOnDestroy(): void {
+		cancelAnimationFrame(this.frame)
+		this.controls?.dispose()
+		this.scene?.traverse((child: THREE.Object3D) => {
+			if (!(child instanceof THREE.Mesh)) return
+
+			child.geometry.dispose()
+			for (const material of [child.material].flat()) material.dispose()
+		})
+		this.renderer?.dispose()
 	}
 
 	private initThree(): void {
@@ -88,7 +105,7 @@ export class Model3dComponent implements OnInit {
 	}
 
 	private animate(): void {
-		requestAnimationFrame(() => this.animate())
+		this.frame = requestAnimationFrame(() => this.animate())
 
 		const canvas = document.getElementById('container3d') as HTMLCanvasElement
 		if (!canvas) {
