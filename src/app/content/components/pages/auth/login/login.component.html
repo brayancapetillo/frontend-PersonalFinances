@@ -7,8 +7,8 @@
 		<div id="container-3d-login" class="signin__content-left"><app-model3d /></div>
 		<div class="signin__content-right" [class.active]="isLogin">
 			<div class="signin__form-container" [class.active]="isLogin">
-				<h1 class="signin__title">Welcome Back</h1>
-				<h2 class="signin__subtitle">Login to your account</h2>
+				<h1 class="signin__title">Hola de nuevo</h1>
+				<h2 class="signin__subtitle">Inicia sesión en tu cuenta</h2>
 
 				<form class="signin__form" [formGroup]="formLogin" (submit)="login()">
 					<div class="signin__form-group signin__form-group--email">
@@ -17,9 +17,20 @@
 								<fa-icon [icon]="['fas', 'envelope']"></fa-icon>
 							</div>
 							<div class="signin__input">
-								<input pInputText placeholder="Email" class="signin__input-field" formControlName="email" />
+								<input
+									pInputText
+									placeholder="Correo electrónico"
+									aria-label="Correo electrónico"
+									type="email"
+									autocomplete="username"
+									class="signin__input-field"
+									formControlName="email"
+								/>
 							</div>
 						</div>
+						@if (messageOf(formLogin.controls.email, 'email'); as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
 					</div>
 
 					<div class="signin__form-group signin__form-group--password">
@@ -31,45 +42,59 @@
 								<p-password
 									[toggleMask]="true"
 									[feedback]="false"
-									placeholder="password"
+									placeholder="Contraseña"
+									ariaLabel="Contraseña"
+									autocomplete="current-password"
 									class="signin__input"
 									formControlName="password"
 								></p-password>
 							</div>
 						</div>
+						@if (messageOf(formLogin.controls.password, 'password'); as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
 					</div>
 
 					<div class="signin__forgot">
-						<div class="signin__remember"><app-checkbox /><span class="signin__remember signin__remember-text">Remember me</span></div>
-						<a href="#" class="signin__forgot-link">Forgot password?</a>
+						<div class="signin__remember">
+							<app-checkbox label="Recordarme en este equipo" formControlName="remember" /><span
+								class="signin__remember signin__remember-text"
+								aria-hidden="true"
+								(click)="toggleRemember()"
+								>Recordarme</span
+							>
+						</div>
+						<a [routerLink]="routes.forgotPassword" class="signin__forgot-link">¿Olvidaste tu contraseña?</a>
 					</div>
-					<button class="mp-button signin__submit">Submit</button>
+					<button class="mp-button signin__submit" [disabled]="isSending">{{ isSending ? 'Entrando…' : 'Entrar' }}</button>
 				</form>
 
 				<div class="signin__social">
 					<div class="signin__social-separator">
 						<div class="signin__social-bar"></div>
-						<div class="signin__social-text">OR</div>
+						<div class="signin__social-text">O</div>
 						<div class="signin__social-bar"></div>
 					</div>
 					<div class="signin__social-body">
-						<button class="signin__social-button signin__social-button--facebook">
+						<button type="button" class="signin__social-button signin__social-button--facebook">
 							<fa-icon [icon]="['fab', 'facebook']"></fa-icon>
 						</button>
-						<button class="signin__social-button signin__social-button--google">
+						<button type="button" class="signin__social-button signin__social-button--google">
 							<fa-icon class="" [icon]="['fab', 'google']"></fa-icon>
 						</button>
-						<button class="signin__social-button signin__social-button--github">
+						<button type="button" class="signin__social-button signin__social-button--github">
 							<fa-icon [icon]="['fab', 'github']"></fa-icon>
 						</button>
 					</div>
 
-					<div class="signin__signup">Don't have an account yet? <button (click)="changeForm()" class="signin__signup-link">Sign Up</button></div>
+					<div class="signin__signup">
+						¿Aún no tienes cuenta? <button type="button" (click)="changeForm()" class="signin__signup-link">Regístrate</button>
+					</div>
 				</div>
 			</div>
 			<div class="signin__form-signup" [class.active]="isLogin">
-				<h1 class="signin__title">Create new account</h1>
-				<h2 class="signin__subtitle">Register your email address</h2>
+				<h1 class="signin__title">Crea tu cuenta</h1>
+				<h2 class="signin__subtitle">Regístrate con tu correo</h2>
 
 				<form class="signin__form" [formGroup]="formRegister" (submit)="register()">
 					<div class="signin__form-group signin__form-group--username">
@@ -81,9 +106,20 @@
 								<fa-icon [icon]="['fas', 'user']"></fa-icon>
 							</div>
 							<div class="signin__input">
-								<input pInputText placeholder="Username" class="signin__input-field" formControlName="userName" />
+								<input
+									pInputText
+									placeholder="Nombre"
+									aria-label="Nombre"
+									autocomplete="given-name"
+									[attr.maxlength]="limits.personName"
+									class="signin__input-field"
+									formControlName="userName"
+								/>
 							</div>
 						</div>
+						@if (messageOf(formRegister.controls.userName, 'userName'); as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
 					</div>
 
 					<div class="signin__form-group signin__form-group--email">
@@ -92,9 +128,20 @@
 								<fa-icon [icon]="['fas', 'envelope']"></fa-icon>
 							</div>
 							<div class="signin__input">
-								<input pInputText placeholder="email" type="email" class="signin__input-field" formControlName="email" />
+								<input
+									pInputText
+									placeholder="Correo electrónico"
+									aria-label="Correo electrónico"
+									type="email"
+									autocomplete="username"
+									class="signin__input-field"
+									formControlName="email"
+								/>
 							</div>
 						</div>
+						@if (messageOf(formRegister.controls.email, 'email'); as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
 					</div>
 
 					<div class="signin__form-group signin__form-group--password">
@@ -109,39 +156,80 @@
 								<p-password
 									[toggleMask]="true"
 									[feedback]="true"
-									placeholder="password"
+									placeholder="Contraseña"
+									ariaLabel="Contraseña"
+									autocomplete="new-password"
+									promptLabel="Escribe una contraseña"
+									weakLabel="Débil"
+									mediumLabel="Aceptable"
+									strongLabel="Fuerte"
 									class="signin__input"
 									formControlName="password"
+								>
+									<ng-template pTemplate="footer">
+										<div class="mt-3"><app-password-rules [password]="formRegister.controls.password.value" /></div>
+									</ng-template>
+								</p-password>
+							</div>
+						</div>
+						@if (messageOf(formRegister.controls.password, 'password'); as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
+					</div>
+
+					<div class="signin__form-group signin__form-group--password">
+						<div class="signin__input-icon">
+							<div
+								class="signin__icon"
+								[ngClass]="{
+									'ng-invalid-icon':
+										formRegister.controls.confirmPassword.touched &&
+										(formRegister.controls.confirmPassword.invalid || formRegister.hasError('passwordMatchValidator'))
+								}"
+							>
+								<fa-icon [icon]="['fas', 'lock']"></fa-icon>
+							</div>
+							<div class="signin__input">
+								<p-password
+									[toggleMask]="true"
+									[feedback]="false"
+									placeholder="Confirma tu contraseña"
+									ariaLabel="Confirma tu contraseña"
+									autocomplete="new-password"
+									class="signin__input"
+									formControlName="confirmPassword"
 								></p-password>
 							</div>
 						</div>
+						@if (confirmMessage; as message) {
+							<span class="signin__error" role="alert">{{ message }}</span>
+						}
 					</div>
 
-					<div class="signin__forgot">
-						<div class="signin__remember"><app-checkbox /><span class="signin__remember signin__remember-text">Remember me</span></div>
-					</div>
-					<button class="mp-button signin__submit">Create</button>
+					<button class="mp-button signin__submit" [disabled]="isSending">{{ isSending ? 'Creando…' : 'Crear cuenta' }}</button>
 				</form>
 
-				<div class="signin__social">
+				<div class="signin__social signin__social--compact">
 					<div class="signin__social-separator">
 						<div class="signin__social-bar"></div>
-						<div class="signin__social-text">OR</div>
+						<div class="signin__social-text">O</div>
 						<div class="signin__social-bar"></div>
 					</div>
 					<div class="signin__social-body">
-						<button class="signin__social-button signin__social-button--facebook">
+						<button type="button" class="signin__social-button signin__social-button--facebook">
 							<fa-icon [icon]="['fab', 'facebook']"></fa-icon>
 						</button>
-						<button class="signin__social-button signin__social-button--google">
+						<button type="button" class="signin__social-button signin__social-button--google">
 							<fa-icon class="" [icon]="['fab', 'google']"></fa-icon>
 						</button>
-						<button class="signin__social-button signin__social-button--github">
+						<button type="button" class="signin__social-button signin__social-button--github">
 							<fa-icon [icon]="['fab', 'github']"></fa-icon>
 						</button>
 					</div>
 
-					<div class="signin__signup">Already have an account? <button (click)="changeForm()" class="signin__signup-link">Sign In</button></div>
+					<div class="signin__signup">
+						¿Ya tienes cuenta? <button type="button" (click)="changeForm()" class="signin__signup-link">Inicia sesión</button>
+					</div>
 				</div>
 			</div>
 		</div>
