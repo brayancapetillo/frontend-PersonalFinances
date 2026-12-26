@@ -14,7 +14,7 @@ export const routes: Routes = [
 	{ path: '', pathMatch: 'full', redirectTo: 'dashboard' },
 	{
 		path: '**',
-		title: 'Página no encontrada | Personal Finances',
+		title: $localize`Página no encontrada | Personal Finances`,
 		loadComponent: async () => (await import('@content/components/pages/not-found/not-found.component')).NotFoundComponent
 	}
 ]
