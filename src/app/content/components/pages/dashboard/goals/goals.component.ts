@@ -219,11 +219,11 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public stateLabel(state: goalState): string {
-		if (state === 'achieved') return 'Cumplida'
-		if (state === 'overdue') return 'Vencida'
-		if (state === 'atRisk') return 'Atrasada'
+		if (state === 'achieved') return $localize`Cumplida`
+		if (state === 'overdue') return $localize`Vencida`
+		if (state === 'atRisk') return $localize`Atrasada`
 
-		return 'En curso'
+		return $localize`En curso`
 	}
 
 	/**
@@ -235,12 +235,12 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public requirementLabel(card: goalCard): string {
-		if (card.state === 'achieved') return 'Meta cumplida'
-		if (card.daysOverdue > 0) return `Venció hace ${card.daysOverdue} ${card.daysOverdue === 1 ? 'día' : 'días'}`
-		if (card.daysLeft === 0) return 'Vence hoy'
-		if (card.daysLeft <= Math.round(DAYS_PER_MONTH)) return 'Último mes para completarla'
+		if (card.state === 'achieved') return $localize`Meta cumplida`
+		if (card.daysOverdue > 0) return $localize`Venció hace ${card.daysOverdue} ${card.daysOverdue === 1 ? $localize`día` : $localize`días`}`
+		if (card.daysLeft === 0) return $localize`Vence hoy`
+		if (card.daysLeft <= Math.round(DAYS_PER_MONTH)) return $localize`Último mes para completarla`
 
-		return `Aparta ${formatMoney(card.requiredMonthly, 0)} al mes para llegar`
+		return $localize`Aparta ${formatMoney(card.requiredMonthly, 0)} al mes para llegar`
 	}
 
 	//&====================== ACTIONS ======================&\\
@@ -310,7 +310,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Meta creada', `Se registró la meta ${payload.name}.`)
+				this.toastMessage.add('success', $localize`Meta creada`, $localize`Se registró la meta ${payload.name}.`)
 				this.closeForm()
 				this.dataEvents.notify()
 			})
@@ -360,8 +360,8 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				const verb: string = amount > 0 ? 'Abono registrado' : 'Retiro registrado'
-				this.toastMessage.add('success', verb, `${formatMoney(Math.abs(amount), 0)} en ${card.name}.`)
+				const verb: string = amount > 0 ? $localize`Abono registrado` : $localize`Retiro registrado`
+				this.toastMessage.add('success', verb, $localize`${formatMoney(Math.abs(amount), 0)} en ${card.name}.`)
 				this.cancelContribution()
 				this.dataEvents.notify()
 			})
@@ -435,7 +435,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Meta actualizada', `Se actualizó ${payload.name}.`)
+				this.toastMessage.add('success', $localize`Meta actualizada`, $localize`Se actualizó ${payload.name}.`)
 				this.cancelEdit()
 				this.dataEvents.notify()
 			})
@@ -480,7 +480,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				this.pendingRemoval = null
 				if (!done) return
 
-				this.toastMessage.add('success', 'Meta eliminada', `Se eliminó ${card.name}.`)
+				this.toastMessage.add('success', $localize`Meta eliminada`, $localize`Se eliminó ${card.name}.`)
 				this.dataEvents.notify()
 			})
 		)
