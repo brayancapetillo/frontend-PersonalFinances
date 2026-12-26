@@ -64,6 +64,9 @@
 .mp-field {
 	@apply w-full rounded-xl bg-surface-ground px-3 py-2 text-sm text-base-color shadow-np-input-sm-focus-invert outline-none transition-all duration-300;
 	@apply placeholder:text-base-color-secundary focus:shadow-np-input-sm-focus;
+
+	/* Any smaller and an iPhone zooms the whole page in when the field is touched */
+	@apply max-sm:text-base;
 }
 
 /* The browser draws the date icon: this is what turns it light on the dark theme */
@@ -93,11 +96,11 @@
  * so the active state reads as depth instead of as a filled pill.
  */
 .mp-segment {
-	@apply flex shrink-0 items-center gap-1 rounded-xl bg-surface-ground p-1 shadow-np-input-sm-focus-invert;
+	@apply flex shrink-0 items-center gap-1 rounded-xl bg-surface-ground p-1 shadow-np-input-sm-focus-invert max-sm:w-full max-sm:flex-wrap;
 }
 
 .mp-segment-option {
-	@apply cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-base-color-secundary transition-all duration-300 hover:text-primary-400;
+	@apply cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-base-color-secundary transition-all duration-300 hover:text-primary-400 max-sm:flex-auto;
 }
 
 .mp-segment-option-active {
