@@ -3,17 +3,30 @@
 		<div class="flex flex-col gap-4">
 			<div class="flex gap-4 max-md:flex-col">
 				<div class="flex w-2/3 flex-col gap-2 max-md:w-full">
-					<h5>Name</h5>
-					<div><app-input [control]="formCard.controls.name" placeHolder="card name" type="text" [icon]="icons.name"></app-input></div>
+					<span i18n class="font-semibold text-base-color">Nombre</span>
+					<div>
+						<app-input
+							i18n-label
+							label="Nombre"
+							[control]="formCard.controls.name"
+							i18n-placeHolder
+							placeHolder="Nómina, ahorro, efectivo…"
+							type="text"
+							[icon]="icons.name"
+						></app-input>
+					</div>
 				</div>
 				<div class="flex w-1/3 flex-col gap-2 max-md:w-full">
-					<h5>Bank</h5>
+					<span i18n class="font-semibold text-base-color">Banco</span>
 					<div>
 						<app-input-select
+							i18n-label
+							label="Banco"
 							[control]="formCard.controls.bank"
 							[icon]="icons.bank"
 							[options]="banks"
-							[placeHolder]="'select a bank'"
+							i18n-placeHolder
+							placeHolder="Elige un banco"
 							[optionLabel]="'name'"
 						/>
 					</div>
@@ -21,21 +34,32 @@
 			</div>
 			<div class="flex gap-4 max-md:flex-col">
 				<div class="flex w-5/12 flex-col gap-2 max-md:w-full">
-					<h5>Number Card</h5>
-					<div><app-input-mask [control]="formCard.controls.numberCard" [icon]="icons.numberCard" mask="9999-9999-9999-9999" /></div>
+					<span i18n class="font-semibold text-base-color">Número de cuenta o tarjeta</span>
+					<div>
+						<app-input-mask
+							i18n-label
+							label="Número de cuenta o tarjeta"
+							[control]="formCard.controls.numberCard"
+							[icon]="icons.numberCard"
+							mask="9999-9999-9999-9999"
+						/>
+					</div>
 				</div>
 				<div class="flex w-3/12 flex-col gap-2 max-md:w-full">
-					<h5>Balance</h5>
-					<div><app-input-number [control]="formCard.controls.balance" [icon]="icons.balance" [placeHolder]="'00.00'" /></div>
+					<span i18n class="font-semibold text-base-color">Saldo</span>
+					<div><app-input-number i18n-label label="Saldo" [control]="formCard.controls.balance" [icon]="icons.balance" placeHolder="00.00" /></div>
 				</div>
 				<div class="flex w-4/12 flex-col gap-2 max-md:w-full">
-					<h5>Type Account</h5>
+					<span i18n class="font-semibold text-base-color">Tipo de cuenta</span>
 					<div>
 						<app-input-select
+							i18n-label
+							label="Tipo de cuenta"
 							[control]="formCard.controls.accountType"
 							[icon]="icons.accountType"
 							[options]="accountsType"
-							[placeHolder]="'select a account type'"
+							i18n-placeHolder
+							placeHolder="Elige un tipo"
 							[optionLabel]="'name'"
 						/>
 					</div>
@@ -44,21 +68,40 @@
 			@if (accountTypeIsCredit()) {
 				<div class="flex gap-4 max-md:flex-col">
 					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
-						<h5>credit Used</h5>
-						<div><app-input-number [control]="formCard.controls.creditUsed" [icon]="icons.creditUsed" [placeHolder]="'00.00'" /></div>
+						<span i18n class="font-semibold text-base-color">Crédito usado</span>
+						<div>
+							<app-input-number
+								i18n-label
+								label="Crédito usado"
+								[control]="formCard.controls.creditUsed"
+								[icon]="icons.creditUsed"
+								placeHolder="00.00"
+							/>
+						</div>
 					</div>
 					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
-						<h5>credit Limit</h5>
-						<div><app-input-number [control]="formCard.controls.creditLimit" [icon]="icons.creditLimit" [placeHolder]="'00.00'" /></div>
+						<span i18n class="font-semibold text-base-color">Límite de crédito</span>
+						<div>
+							<app-input-number
+								i18n-label
+								label="Límite de crédito"
+								[control]="formCard.controls.creditLimit"
+								[icon]="icons.creditLimit"
+								placeHolder="00.00"
+							/>
+						</div>
 					</div>
 				</div>
 				<div class="flex gap-4 max-md:flex-col">
 					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
-						<h5>cut Off Date</h5>
+						<span i18n class="font-semibold text-base-color">Fecha de corte</span>
 						<div>
 							<app-input-date
+								i18n-label
+								label="Fecha de corte"
 								[control]="formCard.controls.cutOffDate"
-								[placeHolder]="'dd/mm'"
+								i18n-placeHolder
+								placeHolder="dd/mm"
 								[icon]="icons.cutOffDate"
 								[dateFormat]="'dd/mm'"
 								[readOnly]="true"
@@ -67,11 +110,14 @@
 						</div>
 					</div>
 					<div class="flex w-1/2 flex-col gap-2 max-md:w-full">
-						<h5>payment Due Date</h5>
+						<span i18n class="font-semibold text-base-color">Fecha de pago</span>
 						<div>
 							<app-input-date
+								i18n-label
+								label="Fecha de pago"
 								[control]="formCard.controls.paymentDueDate"
-								[placeHolder]="'dd/mm'"
+								i18n-placeHolder
+								placeHolder="dd/mm"
 								[icon]="icons.paymentDueDate"
 								[dateFormat]="'dd/mm'"
 								[readOnly]="true"
@@ -84,7 +130,7 @@
 		</div>
 
 		<div class="mt-12 flex justify-end">
-			<button type="submit" class="mp-button">Add new card</button>
+			<button i18n type="submit" class="mp-button">Agregar cuenta</button>
 		</div>
 	</form>
 </section>
