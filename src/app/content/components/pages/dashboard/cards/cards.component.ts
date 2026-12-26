@@ -164,8 +164,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public dataDebtRatio: dataHalfDoughnutChart = {
 		caracter: '%',
 		data: [
-			{ value: 0, name: 'Deuda', type: typeHalfDough.expenditure },
-			{ value: 0, name: 'Patrimonio', type: typeHalfDough.remaining }
+			{ value: 0, name: $localize`Deuda`, type: typeHalfDough.expenditure },
+			{ value: 0, name: $localize`Patrimonio`, type: typeHalfDough.remaining }
 		]
 	}
 
@@ -173,7 +173,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public dataNetWorth: dataDottedChart = {
 		title: '',
 		showLegend: true,
-		data: { labels: [], barSerie: { title: 'Movimiento del mes', data: [] }, lineSerie: { title: 'Patrimonio', data: [] } }
+		data: { labels: [], barSerie: { title: $localize`Movimiento del mes`, data: [] }, lineSerie: { title: $localize`Patrimonio`, data: [] } }
 	}
 
 	/** Expense per account across the history window. */
@@ -303,7 +303,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 				if (!removed) return
 
-				this.toastMessageService.add('success', 'Cuenta eliminada', `Se eliminó ${account.name}`)
+				this.toastMessageService.add('success', $localize`Cuenta eliminada`, $localize`Se eliminó ${account.name}`)
 				this.dataEvents.notify()
 			})
 		)
@@ -372,16 +372,16 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public dueLabel(cycle: creditCardStatus): string {
-		if (cycle.daysToDue === undefined) return 'Sin fecha de pago registrada'
-		if (cycle.daysToDue === 0) return 'Se paga hoy'
-		if (cycle.daysToDue === 1) return 'Se paga mañana'
+		if (cycle.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
+		if (cycle.daysToDue === 0) return $localize`Se paga hoy`
+		if (cycle.daysToDue === 1) return $localize`Se paga mañana`
 
 		if (cycle.daysToDue < 0) {
 			const overdue: number = Math.abs(cycle.daysToDue)
-			return `Venció hace ${overdue} ${overdue === 1 ? 'día' : 'días'}`
+			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
 		}
 
-		return `Faltan ${cycle.daysToDue} días`
+		return $localize`Faltan ${cycle.daysToDue} días`
 	}
 
 	//&===================== PRIVATE ======================&\\
@@ -480,27 +480,27 @@ export class CardsComponent implements OnInit, OnDestroy {
 			{
 				key: 'balance',
 				icon: this.icons.wallet,
-				label: 'Saldo disponible',
+				label: $localize`Saldo disponible`,
 				amount: this.grossAssets,
-				caption: `En ${liquidCount} ${liquidCount === 1 ? 'cuenta' : 'cuentas'} de débito y efectivo`,
+				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
 				percent: null,
 				inverse: false
 			},
 			{
 				key: 'debt',
 				icon: this.icons.card,
-				label: 'Deuda en tarjetas',
+				label: $localize`Deuda en tarjetas`,
 				amount: this.totalDebt,
-				caption: `Repartida en ${creditCount} ${creditCount === 1 ? 'tarjeta' : 'tarjetas'} de crédito`,
+				caption: $localize`Repartida en ${creditCount} ${creditCount === 1 ? $localize`tarjeta` : $localize`tarjetas`} de crédito`,
 				percent: null,
 				inverse: true
 			},
 			{
 				key: 'available',
 				icon: this.icons.credit,
-				label: 'Línea disponible',
+				label: $localize`Línea disponible`,
 				amount: available,
-				caption: 'Capacidad de crédito sin usar, no es dinero tuyo',
+				caption: $localize`Capacidad de crédito sin usar, no es dinero tuyo`,
 				percent: null,
 				inverse: false
 			}
@@ -522,9 +522,15 @@ export class CardsComponent implements OnInit, OnDestroy {
 		const base: number = this.grossAssets > 0 ? this.grossAssets : 1
 
 		return [
-			{ key: 'debit', label: 'En débito', amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
-			{ key: 'cash', label: 'En efectivo', amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
-			{ key: 'debt', label: 'Debes', amount: roundMoney(this.totalDebt), share: Math.round((this.totalDebt / base) * 100), colorClass: 'bg-danger' }
+			{ key: 'debit', label: $localize`En débito`, amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
+			{ key: 'cash', label: $localize`En efectivo`, amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
+			{
+				key: 'debt',
+				label: $localize`Debes`,
+				amount: roundMoney(this.totalDebt),
+				share: Math.round((this.totalDebt / base) * 100),
+				colorClass: 'bg-danger'
+			}
 		]
 	}
 
@@ -556,8 +562,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 		return {
 			caracter: '%',
 			data: [
-				{ value: roundMoney(this.totalDebt), name: 'Deuda', type: typeHalfDough.expenditure },
-				{ value: roundMoney(Math.max(this.netWorth, 0)), name: 'Patrimonio', type: typeHalfDough.remaining }
+				{ value: roundMoney(this.totalDebt), name: $localize`Deuda`, type: typeHalfDough.expenditure },
+				{ value: roundMoney(Math.max(this.netWorth, 0)), name: $localize`Patrimonio`, type: typeHalfDough.remaining }
 			]
 		}
 	}
@@ -594,8 +600,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 			showLegend: true,
 			data: {
 				labels: months.map((month: Date) => monthLabel(month)),
-				barSerie: { title: 'Movimiento del mes', data: netByMonth },
-				lineSerie: { title: 'Patrimonio', data: netWorthByMonth }
+				barSerie: { title: $localize`Movimiento del mes`, data: netByMonth },
+				lineSerie: { title: $localize`Patrimonio`, data: netWorthByMonth }
 			}
 		}
 	}
