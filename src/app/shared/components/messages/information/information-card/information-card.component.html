@@ -14,7 +14,10 @@
 						</h1>
 						<div class="mt-2 text-pretty text-center text-base-color-secundary">{{ information.description }}</div>
 					</div>
-					<button [routerLink]="information.link" class="mp-button mt-6">{{ information.textButton }}</button>
+					<div class="mt-6 flex flex-wrap justify-center gap-4">
+						<ng-content />
+						<button type="button" [routerLink]="information.link" class="mp-button">{{ information.textButton }}</button>
+					</div>
 				</div>
 			</app-card>
 		</div>
