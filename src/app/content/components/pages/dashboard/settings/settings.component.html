@@ -241,76 +241,77 @@
 					<div class="flex flex-col gap-6">
 						<div class="flex flex-col gap-1">
 							<h3 class="dark:!text-base-color">Seguridad</h3>
-							<span class="text-sm text-base-color-secundary">Tu contraseña y tu sesión.</span>
+							<span class="text-sm text-base-color-secundary">Tu contraseña, la verificación en dos pasos y tu sesión.</span>
 						</div>
-						<form id="password-form" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
-							<div class="mp-board">
-								<div class="mp-panel">
-									<div class="flex flex-col">
-										<h5 class="dark:!text-base-color">Cambiar contraseña</h5>
-										<span class="text-xs text-base-color-secundary">Pedimos la actual para confirmar que eres tú.</span>
-									</div>
-									<div class="flex flex-col gap-2">
-										<label class="mp-label" for="password-current">Contraseña actual</label>
-										<input
-											id="password-current"
-											[type]="arePasswordsVisible ? 'text' : 'password'"
-											class="mp-field"
-											autocomplete="current-password"
-											[attr.maxlength]="limits.password"
-											formControlName="currentPassword"
-										/>
-									</div>
-									<div class="flex flex-col gap-2">
-										<label class="mp-label" for="password-new">Contraseña nueva</label>
-										<input
-											id="password-new"
-											[type]="arePasswordsVisible ? 'text' : 'password'"
-											class="mp-field"
-											autocomplete="new-password"
-											[attr.maxlength]="limits.password"
-											formControlName="password"
-										/>
-									</div>
-									<div class="flex flex-col gap-2">
-										<label class="mp-label" for="password-confirm">Repite la nueva</label>
-										<input
-											id="password-confirm"
-											[type]="arePasswordsVisible ? 'text' : 'password'"
-											class="mp-field"
-											autocomplete="new-password"
-											[attr.maxlength]="limits.password"
-											formControlName="confirmPassword"
-										/>
-										@if (passwordForm.controls.confirmPassword.dirty && passwordForm.hasError('passwordMatchValidator')) {
-											<span class="text-xs text-danger">No coincide con la nueva.</span>
-										}
-									</div>
+						<div class="mp-board">
+							<form id="password-form" class="mp-panel" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Cambiar contraseña</h5>
+									<span class="text-xs text-base-color-secundary">Pedimos la actual para confirmar que eres tú.</span>
 								</div>
+								<div class="flex flex-col gap-2">
+									<label class="mp-label" for="password-current">Contraseña actual</label>
+									<input
+										id="password-current"
+										[type]="arePasswordsVisible ? 'text' : 'password'"
+										class="mp-field"
+										autocomplete="current-password"
+										[attr.maxlength]="limits.password"
+										formControlName="currentPassword"
+									/>
+								</div>
+								<div class="flex flex-col gap-2">
+									<label class="mp-label" for="password-new">Contraseña nueva</label>
+									<input
+										id="password-new"
+										[type]="arePasswordsVisible ? 'text' : 'password'"
+										class="mp-field"
+										autocomplete="new-password"
+										[attr.maxlength]="limits.password"
+										formControlName="password"
+									/>
+								</div>
+								<div class="flex flex-col gap-2">
+									<label class="mp-label" for="password-confirm">Repite la nueva</label>
+									<input
+										id="password-confirm"
+										[type]="arePasswordsVisible ? 'text' : 'password'"
+										class="mp-field"
+										autocomplete="new-password"
+										[attr.maxlength]="limits.password"
+										formControlName="confirmPassword"
+									/>
+									@if (passwordForm.controls.confirmPassword.dirty && passwordForm.hasError('passwordMatchValidator')) {
+										<span class="text-xs text-danger">No coincide con la nueva.</span>
+									}
+								</div>
+							</form>
 
-								<div class="mp-panel">
-									<div class="flex flex-col">
-										<h5 class="dark:!text-base-color">La nueva debe tener</h5>
-										<span class="text-xs text-base-color-secundary">Se van marcando mientras escribes.</span>
-									</div>
-									<app-password-rules [password]="passwordForm.controls.password.value" />
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">La nueva debe tener</h5>
+									<span class="text-xs text-base-color-secundary">Se van marcando mientras escribes.</span>
 								</div>
-								<div class="mp-panel">
-									<div class="flex flex-col">
-										<h5 class="dark:!text-base-color">Sesión</h5>
-										<span class="text-xs text-base-color-secundary">Cierra tu sesión en este navegador.</span>
-									</div>
-									<div class="flex flex-wrap items-center justify-between gap-3">
-										@if (profile !== null) {
-											<span class="text-xs text-base-color-secundary">Cuenta creada el {{ profile.createdAt | date: 'longDate' }}</span>
-										}
-										<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm !text-danger" (click)="signOut()">
-											<fa-icon [icon]="icons.signOut" /><span>Cerrar sesión</span>
-										</button>
-									</div>
+								<app-password-rules [password]="passwordForm.controls.password.value" />
+							</div>
+							@if (profile !== null) {
+								<app-two-factor class="mp-panel" [isEnabled]="profile.twoFactorEnabled" [isPasswordVisible]="arePasswordsVisible" />
+							}
+							<div class="mp-panel">
+								<div class="flex flex-col">
+									<h5 class="dark:!text-base-color">Sesión</h5>
+									<span class="text-xs text-base-color-secundary">Cierra tu sesión en este navegador.</span>
+								</div>
+								<div class="flex flex-wrap items-center justify-between gap-3">
+									@if (profile !== null) {
+										<span class="text-xs text-base-color-secundary">Cuenta creada el {{ profile.createdAt | date: 'longDate' }}</span>
+									}
+									<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm !text-danger" (click)="signOut()">
+										<fa-icon [icon]="icons.signOut" /><span>Cerrar sesión</span>
+									</button>
 								</div>
 							</div>
-						</form>
+						</div>
 					</div>
 				}
 				@case ('appearance') {
