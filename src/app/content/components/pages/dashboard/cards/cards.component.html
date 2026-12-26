@@ -208,13 +208,13 @@
 								@if (cycleOf(account); as cycle) {
 									<div class="flex items-end justify-between gap-3">
 										<div class="flex min-w-0 flex-col">
-											<span class="text-xs uppercase tracking-wide text-base-color-secundary">Usado</span>
+											<span class="mp-overline">Usado</span>
 											<span class="truncate text-xl font-semibold text-base-color">
 												{{ cycle.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 											</span>
 										</div>
 										<div class="flex shrink-0 flex-col text-right">
-											<span class="text-xs uppercase tracking-wide text-base-color-secundary">Línea</span>
+											<span class="mp-overline">Línea</span>
 											<span class="font-semibold text-base-color-secundary">
 												{{ cycle.limit | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 											</span>
@@ -248,13 +248,13 @@
 							} @else {
 								<div class="flex items-end justify-between gap-3">
 									<div class="flex min-w-0 flex-col">
-										<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo</span>
+										<span class="mp-overline">Saldo</span>
 										<span class="truncate text-xl font-semibold text-base-color">
 											{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 										</span>
 									</div>
 									<div class="flex shrink-0 flex-col text-right">
-										<span class="text-xs uppercase tracking-wide text-base-color-secundary">Banco</span>
+										<span class="mp-overline">Banco</span>
 										<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
 									</div>
 								</div>
@@ -296,7 +296,7 @@
 										string, so the link filters for real.
 									-->
 									<a
-										[routerLink]="['/dashboard/transactions']"
+										[routerLink]="routes.transactions"
 										[queryParams]="{ idAccount: account.id }"
 										pTooltip="Ver movimientos"
 										tooltipPosition="top"
