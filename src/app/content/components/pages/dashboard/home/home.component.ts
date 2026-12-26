@@ -3,6 +3,7 @@ import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink } from '@angular/router'
 import { distinctUntilChanged, filter, Subscription, switchMap } from 'rxjs'
+import { CookieService } from 'ngx-cookie-service'
 
 // - FontAwesome Imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
@@ -27,8 +28,12 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
+// - Directive's Imports
+import { RegionNameDirective } from '@shared/directives/region-name.directive'
+
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
+import { FirstStepsComponent } from './first-steps/first-steps.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
@@ -66,6 +71,7 @@ import { tableTransaction } from '@shared/interfaces/components/data/table/table
 import { dataColumn } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
 // - Constant's Imports
+import { cookies } from '@shared/constants/cookies/cookies'
 import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
@@ -85,11 +91,13 @@ const LAST_MOVEMENTS: number = 5
 	selector: 'app-home',
 	standalone: true,
 	imports: [
+		RegionNameDirective,
 		CommonModule,
 		RouterLink,
 		FontAwesomeModule,
 		CardComponent,
 		CreditCardComponent,
+		FirstStepsComponent,
 		DottedBarChartComponent,
 		TableSimpleComponent,
 		CarouselModule,
@@ -109,6 +117,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
+	private readonly cookieService: CookieService = inject(CookieService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
@@ -168,8 +177,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 		showLegend: true,
 		data: {
 			labels: [],
-			barSerie: { title: 'Gastos', data: [] },
-			lineSerie: { title: 'Ingresos', data: [] }
+			barSerie: { title: $localize`Gastos`, data: [] },
+			lineSerie: { title: $localize`Ingresos`, data: [] }
 		}
 	}
 
@@ -180,6 +189,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 	public paymentsPage: number = 0
 
 	private idUser: number = 0
+
+	/** Users of this browser that closed the guide. */
+	private hiddenFirstSteps: string[] = this.cookieService.get(cookies.firstStepsHidden).split('.')
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFECYCLE =====================&\\
@@ -273,6 +285,28 @@ export class HomeComponent implements OnInit, OnDestroy {
 			})
 		)
 		this.loadPeriodData()
+	}
+
+	//&=================== FIRST STEPS ====================&\\
+	/**
+	 * Whether the user asked not to see the guide again.
+	 *
+	 * @public
+	 * @returns {boolean}
+	 */
+	public get areFirstStepsHidden(): boolean {
+		return this.hiddenFirstSteps.includes(String(this.idUser))
+	}
+
+	/**
+	 * Hides the guide for this user. More than one can use the same browser.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public hideFirstSteps(): void {
+		this.hiddenFirstSteps = [...this.hiddenFirstSteps, String(this.idUser)]
+		this.cookieService.set(cookies.firstStepsHidden, this.hiddenFirstSteps.join('.'), { path: '/', expires: 365 })
 	}
 
 	//&===================== ACTIONS ======================&\\
@@ -475,16 +509,16 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public dueLabel(card: creditCardStatus): string {
-		if (card.daysToDue === undefined) return 'Sin fecha de pago registrada'
-		if (card.daysToDue === 0) return 'Se paga hoy'
-		if (card.daysToDue === 1) return 'Se paga mañana'
+		if (card.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
+		if (card.daysToDue === 0) return $localize`Se paga hoy`
+		if (card.daysToDue === 1) return $localize`Se paga mañana`
 
 		if (card.daysToDue < 0) {
 			const overdue: number = this.absolute(card.daysToDue)
-			return `Venció hace ${overdue} ${overdue === 1 ? 'día' : 'días'}`
+			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
 		}
 
-		return `Faltan ${card.daysToDue} días`
+		return $localize`Faltan ${card.daysToDue} días`
 	}
 
 	//&===================== PRIVATE ======================&\\
@@ -553,16 +587,16 @@ export class HomeComponent implements OnInit, OnDestroy {
 			{
 				key: 'balance',
 				icon: faWallet,
-				label: 'Saldo disponible',
+				label: $localize`Saldo disponible`,
 				amount: liquid,
-				caption: `En ${liquidAccounts} ${liquidAccounts === 1 ? 'cuenta' : 'cuentas'} de débito y efectivo`,
+				caption: $localize`En ${liquidAccounts} ${liquidAccounts === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
 				percent: null,
 				inverse: false
 			},
 			{
 				key: 'income',
 				icon: faArrowTrendUp,
-				label: 'Ingresos del periodo',
+				label: $localize`Ingresos del periodo`,
 				amount: this.summary?.totals.income ?? 0,
 				caption: undefined,
 				percent: this.percentChange(this.summary?.totals.income, this.summary?.totals.previousIncome),
@@ -571,18 +605,18 @@ export class HomeComponent implements OnInit, OnDestroy {
 			{
 				key: 'expense',
 				icon: faArrowTrendDown,
-				label: 'Gastos del periodo',
+				label: $localize`Gastos del periodo`,
 				amount: this.summary?.totals.expense ?? 0,
-				caption: this.summary !== null ? `Te quedan ${formatMoney(this.summary.totals.net)} del periodo` : undefined,
+				caption: this.summary !== null ? $localize`Te quedan ${formatMoney(this.summary.totals.net)} del periodo` : undefined,
 				percent: this.percentChange(this.summary?.totals.expense, this.summary?.totals.previousExpense),
 				inverse: true
 			},
 			{
 				key: 'debt',
 				icon: faCreditCard,
-				label: 'Deuda en tarjetas',
+				label: $localize`Deuda en tarjetas`,
 				amount: debt,
-				caption: `${formatMoney(available)} de línea disponible`,
+				caption: $localize`${formatMoney(available)} de línea disponible`,
 				percent: null,
 				inverse: true
 			}
@@ -605,8 +639,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 			showLegend: true,
 			data: {
 				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
-				barSerie: { title: 'Gastos', data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
-				lineSerie: { title: 'Ingresos', data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
+				barSerie: { title: $localize`Gastos`, data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
+				lineSerie: { title: $localize`Ingresos`, data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
 			}
 		}
 	}
