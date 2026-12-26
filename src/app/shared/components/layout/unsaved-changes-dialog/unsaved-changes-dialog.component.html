@@ -1,0 +1,27 @@
+<!-- The keys stay here: Escape would also reach the form dialog underneath -->
+<dialog
+	#dialog
+	class="w-full max-w-md rounded-2xl bg-surface-section p-6 text-base-color shadow-np-input-sm backdrop:bg-black/20 backdrop:backdrop-blur-[2px] max-sm:max-w-[calc(100%-2rem)]"
+	role="alertdialog"
+	aria-labelledby="unsaved-title"
+	aria-describedby="unsaved-detail"
+	(cancel)="stay($event)"
+	(keydown)="$event.stopPropagation()"
+>
+	<div class="flex flex-col gap-6">
+		<div class="flex items-start gap-4">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg text-warning shadow-np-input-sm">
+				<fa-icon class="flex" [icon]="icon" />
+			</span>
+			<div class="flex flex-col gap-1">
+				<h4 id="unsaved-title" class="dark:!text-base-color">Tienes cambios sin guardar</h4>
+				<p id="unsaved-detail" class="text-sm text-base-color-secundary">Si sales ahora, se perderá lo que escribiste.</p>
+			</div>
+		</div>
+		<!-- The first one takes the focus when it opens, so staying goes first and is only drawn on the right -->
+		<div class="flex flex-row-reverse gap-3 max-sm:flex-col">
+			<button type="button" class="mp-button text-sm" (click)="answer(false)">Seguir editando</button>
+			<button type="button" class="mp-button text-sm !text-danger" (click)="answer(true)">Salir sin guardar</button>
+		</div>
+	</div>
+</dialog>
