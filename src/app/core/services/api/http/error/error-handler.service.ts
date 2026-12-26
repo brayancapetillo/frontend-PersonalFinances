@@ -334,6 +334,43 @@ export class ErrorHandlerService {
 			title: 'Error al obtener las opciones de sexo',
 			errors: []
 		},
+		getScheduledJobs: {
+			title: 'Error al obtener los movimientos programados',
+			errors: []
+		},
+		saveScheduledJob: {
+			title: 'Error al guardar el movimiento programado',
+			errors: [
+				{
+					customTitle: 'La cuenta ya no existe',
+					customMessage: 'Elige otra cuenta para este movimiento programado.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'account not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: 'Este programado ya no existe',
+					customMessage: 'Es posible que lo hayas eliminado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'scheduled job not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteScheduledJob: {
+			title: 'Error al eliminar el movimiento programado',
+			errors: []
+		},
 		changePassword: {
 			title: 'Error al cambiar la contraseña',
 			errors: [
