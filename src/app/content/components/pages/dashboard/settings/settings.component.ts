@@ -27,6 +27,7 @@ import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
+import { TwoFactorComponent } from '@content/components/pages/dashboard/settings/two-factor/two-factor.component'
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
@@ -87,6 +88,7 @@ interface settingsMenuItem {
 		FontAwesomeModule,
 		UserAvatarComponent,
 		ScheduledJobsComponent,
+		TwoFactorComponent,
 		SkeletonModule,
 		ToastModule
 	],
