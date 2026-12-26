@@ -5,6 +5,9 @@ import { take, takeUntil } from 'rxjs'
 // - PrimeNG Imports
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
+// - Interface's Imports
+import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
+
 // - Service's Imports
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
@@ -38,10 +41,30 @@ export class QuickActionsService {
 	 * @returns {Promise<void>}
 	 */
 	public async addTransaction(): Promise<void> {
+		await this.openTransaction({ header: 'Nueva transacción' })
+	}
+
+	/**
+	 * Opens the transaction form with an existing one.
+	 *
+	 * @public
+	 * @param {transactionListItem} transaction - Transaction to edit.
+	 * @returns {Promise<void>}
+	 */
+	public async editTransaction(transaction: transactionListItem): Promise<void> {
+		await this.openTransaction({ header: 'Editar transacción', data: { transaction } })
+	}
+
+	/**
+	 * Opens the form that moves money between two accounts of the user.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async addTransfer(): Promise<void> {
 		await this.open(
-			async () =>
-				(await import('@shared/components/form-templates/transaction/transaction-form/transaction-form.component')).TransactionFormComponent,
-			{ header: 'Nueva transacción' }
+			async () => (await import('@shared/components/form-templates/transfer/transfer-form/transfer-form.component')).TransferFormComponent,
+			{ header: 'Nueva transferencia' }
 		)
 	}
 
@@ -55,6 +78,21 @@ export class QuickActionsService {
 		await this.open(
 			async () => (await import('@shared/components/form-templates/account/account-form/account-form.component')).AccountFormComponent,
 			{ header: 'Nueva cuenta', contentStyle: { height: '100%', overflow: 'auto' } }
+		)
+	}
+
+	/**
+	 * Loads the transaction form, for a new one or to edit it.
+	 *
+	 * @private
+	 * @param {DynamicDialogConfig} config - Options of the dialog.
+	 * @returns {Promise<void>}
+	 */
+	private async openTransaction(config: DynamicDialogConfig): Promise<void> {
+		await this.open(
+			async () =>
+				(await import('@shared/components/form-templates/transaction/transaction-form/transaction-form.component')).TransactionFormComponent,
+			config
 		)
 	}
 
