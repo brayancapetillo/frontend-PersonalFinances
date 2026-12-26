@@ -111,14 +111,14 @@
 											<span class="text-xs text-base-color-secundary">El correo es tu acceso, por ahora no se puede cambiar.</span>
 										</div>
 										<div class="flex min-w-0 flex-col gap-2">
-											<label class="text-xs font-semibold text-base-color-secundary" for="profile-phone">Teléfono</label>
+											<label class="mp-label" for="profile-phone">Teléfono</label>
 											<input
 												id="profile-phone"
 												type="tel"
 												class="mp-field"
 												inputmode="numeric"
 												autocomplete="tel-national"
-												maxlength="10"
+												[attr.maxlength]="limits.phone"
 												placeholder="10 dígitos"
 												formControlName="phone"
 											/>
@@ -127,8 +127,7 @@
 											}
 										</div>
 										<div class="flex min-w-0 flex-col gap-2">
-											<span class="text-xs font-semibold text-base-color-secundary">Correo</span
-											><span class="break-all py-2 text-sm text-base-color">{{ profile.email }}</span>
+											<span class="mp-label">Correo</span><span class="break-all py-2 text-sm text-base-color">{{ profile.email }}</span>
 										</div>
 									</div>
 
@@ -139,25 +138,25 @@
 										</div>
 										<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-name">Nombre</label>
+												<label class="mp-label" for="profile-name">Nombre</label>
 												<input id="profile-name" type="text" class="mp-field" autocomplete="given-name" formControlName="name" />
 												@if (hasError(profileForm.controls.name)) {
 													<span class="text-xs text-danger">Escribe al menos 3 letras.</span>
 												}
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-last-name">Apellidos</label>
+												<label class="mp-label" for="profile-last-name">Apellidos</label>
 												<input id="profile-last-name" type="text" class="mp-field" autocomplete="family-name" formControlName="lastName" />
 												@if (hasError(profileForm.controls.lastName)) {
 													<span class="text-xs text-danger">Escribe al menos 3 letras o déjalo vacío.</span>
 												}
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-birthday">Fecha de nacimiento</label>
+												<label class="mp-label" for="profile-birthday">Fecha de nacimiento</label>
 												<input id="profile-birthday" type="date" class="mp-field" autocomplete="bday" [max]="today" formControlName="birthday" />
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-sex">Sexo</label
+												<label class="mp-label" for="profile-sex">Sexo</label
 												><select id="profile-sex" class="mp-field mp-field-select" formControlName="idSex">
 													@for (sex of sexes; track sex.id) {
 														<option [ngValue]="sex.id">{{ sex.name }}</option>
@@ -173,36 +172,36 @@
 										</div>
 										<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
 											<div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-street">Calle y número</label>
+												<label class="mp-label" for="profile-street">Calle y número</label>
 												<input
 													id="profile-street"
 													type="text"
 													class="mp-field"
 													autocomplete="address-line1"
-													maxlength="150"
+													[attr.maxlength]="limits.street"
 													formControlName="street"
 												/>
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-neighborhood">Colonia</label>
+												<label class="mp-label" for="profile-neighborhood">Colonia</label>
 												<input
 													id="profile-neighborhood"
 													type="text"
 													class="mp-field"
 													autocomplete="address-line2"
-													maxlength="100"
+													[attr.maxlength]="limits.place"
 													formControlName="neighborhood"
 												/>
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-zip">Código postal</label>
+												<label class="mp-label" for="profile-zip">Código postal</label>
 												<input
 													id="profile-zip"
 													type="text"
 													class="mp-field"
 													inputmode="numeric"
 													autocomplete="postal-code"
-													maxlength="5"
+													[attr.maxlength]="limits.zipCode"
 													formControlName="zipCode"
 												/>
 												@if (hasError(profileForm.controls.zipCode)) {
@@ -210,17 +209,24 @@
 												}
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-city">Ciudad o municipio</label>
-												<input id="profile-city" type="text" class="mp-field" autocomplete="address-level2" maxlength="100" formControlName="city" />
+												<label class="mp-label" for="profile-city">Ciudad o municipio</label>
+												<input
+													id="profile-city"
+													type="text"
+													class="mp-field"
+													autocomplete="address-level2"
+													[attr.maxlength]="limits.place"
+													formControlName="city"
+												/>
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label class="text-xs font-semibold text-base-color-secundary" for="profile-state">Estado</label>
+												<label class="mp-label" for="profile-state">Estado</label>
 												<input
 													id="profile-state"
 													type="text"
 													class="mp-field"
 													autocomplete="address-level1"
-													maxlength="100"
+													[attr.maxlength]="limits.place"
 													formControlName="state"
 												/>
 											</div>
@@ -245,35 +251,35 @@
 										<span class="text-xs text-base-color-secundary">Pedimos la actual para confirmar que eres tú.</span>
 									</div>
 									<div class="flex flex-col gap-2">
-										<label class="text-xs font-semibold text-base-color-secundary" for="password-current">Contraseña actual</label>
+										<label class="mp-label" for="password-current">Contraseña actual</label>
 										<input
 											id="password-current"
 											[type]="arePasswordsVisible ? 'text' : 'password'"
 											class="mp-field"
 											autocomplete="current-password"
-											maxlength="72"
+											[attr.maxlength]="limits.password"
 											formControlName="currentPassword"
 										/>
 									</div>
 									<div class="flex flex-col gap-2">
-										<label class="text-xs font-semibold text-base-color-secundary" for="password-new">Contraseña nueva</label>
+										<label class="mp-label" for="password-new">Contraseña nueva</label>
 										<input
 											id="password-new"
 											[type]="arePasswordsVisible ? 'text' : 'password'"
 											class="mp-field"
 											autocomplete="new-password"
-											maxlength="72"
+											[attr.maxlength]="limits.password"
 											formControlName="password"
 										/>
 									</div>
 									<div class="flex flex-col gap-2">
-										<label class="text-xs font-semibold text-base-color-secundary" for="password-confirm">Repite la nueva</label>
+										<label class="mp-label" for="password-confirm">Repite la nueva</label>
 										<input
 											id="password-confirm"
 											[type]="arePasswordsVisible ? 'text' : 'password'"
 											class="mp-field"
 											autocomplete="new-password"
-											maxlength="72"
+											[attr.maxlength]="limits.password"
 											formControlName="confirmPassword"
 										/>
 										@if (passwordForm.controls.confirmPassword.dirty && passwordForm.hasError('passwordMatchValidator')) {
@@ -340,9 +346,9 @@
 										(click)="setMode('light')"
 									>
 										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
-											><span class="flex flex-1 flex-col gap-1.5 bg-[#e3e9f7] p-2"
-												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#c3ccdf]"></span
-												><span class="h-1.5 w-3/4 rounded bg-[#c3ccdf]"></span></span></span
+											><span class="flex flex-1 flex-col gap-1.5 bg-light-surface p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-light-line"></span
+												><span class="h-1.5 w-3/4 rounded bg-light-line"></span></span></span
 										><span class="text-center text-xs font-semibold">Claro</span></button
 									><button
 										type="button"
@@ -353,9 +359,9 @@
 										(click)="setMode('dark')"
 									>
 										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
-											><span class="flex flex-1 flex-col gap-1.5 bg-[#1a1a1a] p-2"
-												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#3a3a3a]"></span
-												><span class="h-1.5 w-3/4 rounded bg-[#3a3a3a]"></span></span></span
+											><span class="flex flex-1 flex-col gap-1.5 bg-dark-surface p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-dark-line"></span
+												><span class="h-1.5 w-3/4 rounded bg-dark-line"></span></span></span
 										><span class="text-center text-xs font-semibold">Oscuro</span></button
 									><button
 										type="button"
@@ -368,12 +374,12 @@
 										(click)="setMode('system')"
 									>
 										<span class="flex h-16 w-full overflow-hidden rounded-lg" aria-hidden="true"
-											><span class="flex flex-1 flex-col gap-1.5 bg-[#e3e9f7] p-2"
-												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#c3ccdf]"></span
-												><span class="h-1.5 w-3/4 rounded bg-[#c3ccdf]"></span></span
-											><span class="flex flex-1 flex-col gap-1.5 bg-[#1a1a1a] p-2"
-												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-[#3a3a3a]"></span
-												><span class="h-1.5 w-3/4 rounded bg-[#3a3a3a]"></span></span></span
+											><span class="flex flex-1 flex-col gap-1.5 bg-light-surface p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-light-line"></span
+												><span class="h-1.5 w-3/4 rounded bg-light-line"></span></span
+											><span class="flex flex-1 flex-col gap-1.5 bg-dark-surface p-2"
+												><span class="h-1.5 w-2/3 rounded bg-primary-400"></span><span class="h-1.5 w-full rounded bg-dark-line"></span
+												><span class="h-1.5 w-3/4 rounded bg-dark-line"></span></span></span
 										><span class="text-center text-xs font-semibold">Sistema</span>
 									</button>
 								</div>
@@ -381,7 +387,7 @@
 							<div class="mp-panel">
 								<div class="flex flex-col">
 									<h5 class="dark:!text-base-color">Color de acento</h5>
-									<span class="text-xs text-base-color-secundary">Botones, iconos y detalles. Las gráficas conservan los suyos.</span>
+									<span class="text-xs text-base-color-secundary">Botones, iconos, detalles y gráficas.</span>
 								</div>
 								<div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Color de acento">
 									@for (accent of accents; track accent.name) {
