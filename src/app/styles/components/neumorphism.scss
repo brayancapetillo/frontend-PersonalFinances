@@ -135,6 +135,55 @@
 	@apply text-primary-400 shadow-np-input-sm-focus-invert;
 }
 
+/* NAVBAR BUTTON — the square buttons of the top bar */
+.mp-navbar-button {
+	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded bg-surface-ground text-lg text-base-color-secundary shadow-np-input-sm transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus;
+}
+
+/* SEARCH — a well that answers the pointer with its icon, and the focus with an outline */
+.mp-search {
+	@apply flex items-center gap-3 bg-surface-ground text-base-color-secundary shadow-np-input-sm-focus-invert transition-all duration-300 ease-out;
+	@apply outline outline-1 outline-transparent focus-within:outline-primary-400 hover:text-primary-400;
+}
+
+.mp-search-icon {
+	@apply flex transition-all duration-300 ease-out;
+}
+
+.mp-search:hover .mp-search-icon,
+.mp-search:focus-within .mp-search-icon {
+	@apply scale-125 text-primary-400;
+}
+
+/* POPOVER — a raised surface that floats over the page: a menu, the notices, the search */
+.mp-popover {
+	@apply rounded-2xl bg-surface-section shadow-np-3xl;
+}
+
+/* Hangs from its own button, or from the bar on a phone, where the button leaves no room */
+.mp-navbar-popover {
+	@apply absolute right-0 top-full z-10 mt-2 max-sm:inset-x-4 max-sm:mt-0 max-sm:w-auto;
+}
+
+/* Flat at rest and pressed in under the pointer, the same way `.mp-menu-item` marks the open section */
+.mp-popover-item {
+	@apply flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
+}
+
+.mp-popover-item-active {
+	@apply text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+/* The icon of an option, raised like the ones of the sidebar */
+.mp-popover-icon {
+	@apply flex h-8 w-8 shrink-0 items-center justify-center rounded bg-surface-section shadow-np-input-sm;
+}
+
+/* KEY — a key of the keyboard, raised like a real one */
+.mp-key {
+	@apply rounded bg-surface-section px-1.5 py-0.5 font-sans text-xs font-semibold text-base-color-secundary shadow-np-input-sm;
+}
+
 /* SWITCH — for options that are simply on or off */
 .mp-switch {
 	@apply relative h-7 w-14 shrink-0 cursor-pointer rounded-full bg-surface-ground shadow-np-input-sm-focus-invert transition-all duration-300;
