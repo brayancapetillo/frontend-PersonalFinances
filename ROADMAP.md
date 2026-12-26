@@ -30,7 +30,7 @@
 
 - [ ] `tokenGuard`: revisarlo y comprobar que el token sea válido y no esté vencido
 - [ ] Guard de invitado: si ya hay sesión, `/auth/login` lleva al inicio
-- [ ] Avisar al salir de un formulario con cambios sin guardar, también al cerrar la pestaña o el diálogo
+- [x] Avisar al salir de un formulario con cambios sin guardar, también al cerrar la pestaña o el diálogo
 - [ ] Volver a la página que se quería abrir después de iniciar sesión
 - [ ] Página 404 y página de sesión expirada
 - [ ] Renovar el token una sola vez cuando varias peticiones fallan a la vez, y borrar la sesión si no se puede
