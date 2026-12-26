@@ -121,7 +121,7 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 			this.initFormSubscriptions()
 			await Promise.all([this.loadBanks(), this.loadAccountsType()])
 		} catch (error: unknown) {
-			this.messagePNG.add('warn', 'Ocurrió un error al cargar el componente.', 'Intente nuevamente más tarde.')
+			this.messagePNG.add('warn', $localize`No se pudo cargar el formulario.`, $localize`Inténtalo de nuevo más tarde.`)
 		}
 	}
 
@@ -182,11 +182,11 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 			const resRegisterAccount: successResponse<Account> = await firstValueFrom(this.accountService.registerAccount(registerAccount))
 
 			if (resRegisterAccount.success) {
-				this.messagePNG.add('success', 'cuenta registrada', 'La cuenta fue registrada con exito.')
+				this.messagePNG.add('success', $localize`Cuenta registrada`, $localize`Ya puedes usarla en tus movimientos.`)
 				this.refDinamicDialog.close({ register: true })
 			}
 		} catch (error) {
-			this.messagePNG.add('warn', 'Ocurrió un error al crear la cuenta.', 'Intente nuevamente más tarde.')
+			this.messagePNG.add('warn', $localize`No se pudo crear la cuenta.`, $localize`Inténtalo de nuevo más tarde.`)
 		}
 	}
 
