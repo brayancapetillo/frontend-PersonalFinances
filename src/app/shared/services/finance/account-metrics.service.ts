@@ -149,7 +149,7 @@ export class AccountMetricsService {
 			used: used,
 			limit: limit,
 			available: Math.max(limit - used, 0),
-			usagePercent: limit > 0 ? Math.min(Math.round((used / limit) * 100), 100) : 0,
+			usagePercent: limit > 0 ? Math.min(Math.max(Math.round((used / limit) * 100), 0), 100) : 0,
 			cutOffDate: this.toDate(account.cutOffDate),
 			paymentDueDate: paymentDueDate,
 			daysToDue: daysToDue,
