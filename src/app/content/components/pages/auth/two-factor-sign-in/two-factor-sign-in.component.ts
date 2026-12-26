@@ -56,9 +56,15 @@ export class TwoFactorSignInComponent {
 	private readonly router: Router = inject(Router)
 
 	/** What the sign in screen handed over. */
-	private readonly signIn: Partial<twoFactorState> = history.state
+	private readonly signIn: Partial<twoFactorState> = history.state ?? {}
 
 	//+================ TEMPLATE CONSTANTS ================+\\
+	/** What to write, with the application at hand or without it. */
+	public readonly details = {
+		app: $localize`Escribe el código de 6 números que muestra tu aplicación de autenticación.`,
+		recovery: $localize`Escribe uno de los códigos de respaldo que guardaste al activar la verificación. Cada uno sirve una sola vez.`
+	}
+
 	public readonly icons = { ask: faShieldHalved, expired: faHourglassEnd }
 	public readonly routes = APP_ROUTES
 
@@ -127,6 +133,6 @@ export class TwoFactorSignInComponent {
 		const { code } = this.form.controls
 		if (code.valid || !code.touched) return ''
 
-		return this.isRecovery ? 'Son 10 letras y números, como a1b2c-3d4e5.' : 'Son 6 números.'
+		return this.isRecovery ? $localize`Son 10 letras y números, como a1b2c-3d4e5.` : $localize`Son 6 números.`
 	}
 }
