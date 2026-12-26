@@ -1,6 +1,6 @@
 // - Angular Imports
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core'
-import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common'
+import { CommonModule, DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { forkJoin, Subscription } from 'rxjs'
@@ -19,7 +19,13 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // - Constant's Imports
+import { APP_LOCALE } from '@shared/constants/global/locale/locale'
+import { MAX_PAGE_SIZE } from '@shared/constants/global/api/pagination'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboardSections'
+
+// - Util's Imports
+import { formatMoney } from '@shared/utils/format/money'
 
 // - Interface's Imports
 import { searchGroup, searchResult } from '@shared/interfaces/components/navbar/navbar'
@@ -37,9 +43,6 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 
 /** Months of transactions the search looks in, counting the current one. */
 const SEARCH_MONTHS: number = 12
-
-/** Most transactions the API returns at once. */
-const SEARCH_LIMIT: number = 500
 
 /** Transactions listed for one search, so they do not bury the rest. */
 const MAX_TRANSACTIONS: number = 6
@@ -72,8 +75,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 
-	private readonly currencyPipe: CurrencyPipe = new CurrencyPipe('es-MX')
-	private readonly datePipe: DatePipe = new DatePipe('es-MX')
+	private readonly datePipe: DatePipe = new DatePipe(APP_LOCALE)
 
 	//+===================== INPUTS =====================+\\
 	/** The signed in user, whose accounts are searched. */
@@ -119,7 +121,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				accounts: this.userApiService.getAccountsUser(this.idUser),
 				transactions: this.transactionService.getTransactions(
 					{ from: new Date(today.getFullYear(), today.getMonth() - SEARCH_MONTHS + 1, 1), to: today, label: '' },
-					SEARCH_LIMIT
+					MAX_PAGE_SIZE
 				)
 			}).subscribe(({ accounts, transactions }: { accounts: Account[]; transactions: transactionListItem[] }) => {
 				this.accounts = accounts.map((account: Account) => this.toAccountResult(account))
@@ -308,7 +310,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			title: section.name,
 			detail: '',
 			haystack: this.normalize(section.name),
-			run: () => this.router.navigate(['/dashboard', section.routeLink])
+			run: () => this.router.navigate([APP_ROUTES.dashboard, section.routeLink])
 		}))
 	}
 
@@ -342,7 +344,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				title: 'Movimientos programados',
 				detail: 'Configuración · Programados',
 				haystack: this.normalize('movimientos programados programar nómina quincena renta suscripción automático recurrente jobs'),
-				run: () => this.router.navigate(['/dashboard/settings'], { queryParams: { section: 'jobs' } })
+				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'jobs' } })
 			},
 			{
 				id: 'search-action-password',
@@ -350,7 +352,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				title: 'Cambiar contraseña',
 				detail: 'Configuración · Seguridad',
 				haystack: this.normalize('cambiar contraseña seguridad password'),
-				run: () => this.router.navigate(['/dashboard/settings'], { queryParams: { section: 'security' } })
+				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'security' } })
 			},
 			{
 				id: 'search-action-appearance',
@@ -358,7 +360,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				title: 'Cambiar apariencia',
 				detail: 'Configuración · Apariencia',
 				haystack: this.normalize('cambiar apariencia tema oscuro claro color tamaño texto'),
-				run: () => this.router.navigate(['/dashboard/settings'], { queryParams: { section: 'appearance' } })
+				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'appearance' } })
 			}
 		]
 	}
@@ -379,7 +381,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			title: account.name,
 			detail: `${bank} · Ver sus movimientos`,
 			haystack: this.normalize(`${account.name} ${bank}`),
-			run: () => this.router.navigate(['/dashboard/transactions'], { queryParams: { idAccount: account.id } })
+			run: () => this.router.navigate([APP_ROUTES.transactions], { queryParams: { idAccount: account.id } })
 		}
 	}
 
@@ -393,7 +395,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 	private toTransactionResult(item: transactionListItem): searchResult {
 		const date: Date = new Date(item.transactionDate)
 		const title: string = item.description.trim() !== '' ? item.description : item.categoryName
-		const amount: string = this.currencyPipe.transform(item.isIncome ? item.amount : -item.amount, 'MXN', 'symbol-narrow', '1.2-2') ?? ''
+		const amount: string = formatMoney(item.isIncome ? item.amount : -item.amount)
 
 		return {
 			id: `search-transaction-${item.id}`,
@@ -402,7 +404,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			detail: `${amount} · ${item.accountName} · ${this.datePipe.transform(date, 'd MMM y')}`,
 			haystack: this.normalize(`${item.description} ${item.categoryName} ${item.accountName} ${item.amount}`),
 			run: () =>
-				this.router.navigate(['/dashboard/transactions'], {
+				this.router.navigate([APP_ROUTES.transactions], {
 					queryParams: { month: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`, search: title }
 				})
 		}
