@@ -5,6 +5,8 @@ import { ActivatedRoute } from '@angular/router'
 // -Custom components and shared modules imports
 import { InformationCardComponent } from '@shared/components/messages/information/information-card/information-card.component'
 import { IinformationCard } from '@shared/interfaces/components/messages/informationCard'
+// - Constant's Imports
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 
 /**
  * Component responsible for handling email verification.
@@ -30,7 +32,7 @@ export class VerifyEmailComponent implements OnInit {
 			'¡Todo está casi listo! Hemos enviado un correo electrónico de verificación a la dirección a. Es necesario que confirmes tu correo para poder acceder a tus finanzas personales.',
 		img: 'mail.png',
 		textButton: 'Iniciar sesión',
-		link: '/auth/login'
+		link: APP_ROUTES.login
 	}
 
 	/**
