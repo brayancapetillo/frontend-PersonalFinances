@@ -8,6 +8,7 @@ import { forkJoin, Subscription } from 'rxjs'
 // -FontAwesome imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import {
+	faArrowRightArrowLeft,
 	faArrowTrendDown,
 	faArrowTrendUp,
 	faCalendarCheck,
@@ -329,6 +330,14 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				detail: 'Registrar un ingreso o un gasto',
 				haystack: this.normalize('nueva transacción agregar registrar ingreso gasto movimiento'),
 				run: () => this.quickActions.addTransaction()
+			},
+			{
+				id: 'search-action-transfer',
+				icon: faArrowRightArrowLeft,
+				title: 'Transferir entre cuentas',
+				detail: 'Mover dinero o pagar una tarjeta',
+				haystack: this.normalize('nueva transferencia transferir mover dinero entre cuentas pagar pago tarjeta retiro'),
+				run: () => this.quickActions.addTransfer()
 			},
 			{
 				id: 'search-action-account',
