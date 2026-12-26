@@ -1,10 +1,22 @@
 <section class="relative flex">
+	<a
+		i18n
+		href="#content"
+		class="mp-button sr-only focus:not-sr-only focus:!absolute focus:!left-4 focus:!top-3 focus:!z-[60] focus:!px-4 focus:!py-2"
+		(click)="skipToContent($event)"
+		>Saltar al contenido</a
+	>
 	<app-sidebar [routesApp]="sidebarRoute" />
 
 	<!-- `min-w-0` lets the page shrink to the space beside the sidebar instead of growing with its widest child -->
 	<main class="w-full min-w-0">
 		<app-navbar />
-		<section class="relative flex h-[calc(100vh-64px)] overflow-y-auto px-12 py-10 max-sm:px-4 max-sm:py-6">
+		<section
+			#content
+			id="content"
+			tabindex="-1"
+			class="relative flex h-[calc(100dvh-64px)] overflow-y-auto px-12 py-10 outline-none max-sm:px-4 max-sm:py-6"
+		>
 			<div class="container mx-auto transition-all duration-300"><router-outlet /></div>
 		</section>
 	</main>
