@@ -15,6 +15,13 @@ export default [
 	{ path: 'sessionExpired', component: SessionExpiredComponent, title: 'Sesión expirada | Personal Finances', canActivate: [guestGuard] },
 	{ path: 'verifyEmail', component: VerifyEmailComponent, title: 'Verificar correo | Personal Finances' },
 	{
+		path: 'twoFactor',
+		loadComponent: async () =>
+			(await import('@content/components/pages/auth/two-factor-sign-in/two-factor-sign-in.component')).TwoFactorSignInComponent,
+		title: 'Código de verificación | Personal Finances',
+		canActivate: [guestGuard]
+	},
+	{
 		path: 'forgotPassword',
 		loadComponent: async () => (await import('@content/components/pages/auth/forgot-password/forgot-password.component')).ForgotPasswordComponent,
 		title: 'Recuperar contraseña | Personal Finances',
