@@ -81,6 +81,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	public readonly profile$: Observable<userProfile | null> = inject(ProfileService).profile
 
 	//+================ TEMPLATE CONSTANTS ================+\\
+	/** Names of the buttons that change what they do. */
+	public readonly labels = {
+		expandMenu: $localize`Expandir el menú lateral`,
+		compactMenu: $localize`Compactar el menú lateral`,
+		toLight: $localize`Cambiar a tema claro`,
+		toDark: $localize`Cambiar a tema oscuro`
+	}
+
 	public readonly icons = {
 		menu: faBarsStaggered,
 		search: faMagnifyingGlass,
@@ -334,6 +342,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	 */
 	public readAllNotifications(): void {
 		this.notificationService.markAllAsRead()
+	}
+
+	/**
+	 * Name of the notices button, with how many are new.
+	 *
+	 * @public
+	 * @returns {string}
+	 */
+	public get noticesLabel(): string {
+		return this.unread > 0 ? $localize`Avisos, ${this.unread} sin leer` : $localize`Avisos`
 	}
 
 	/**
