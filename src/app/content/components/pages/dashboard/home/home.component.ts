@@ -23,7 +23,6 @@ import {
 
 // - PrimeNG Imports
 import { Carousel, CarouselModule } from 'primeng/carousel'
-import { DialogService } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
@@ -33,11 +32,11 @@ import { CardComponent } from '@shared/components/panel/card/card.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
-import { AccountFormComponent } from '@shared/components/form-templates/account/account-form/account-form.component'
-import { TransactionFormComponent } from '@shared/components/form-templates/transaction/transaction-form/transaction-form.component'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { SummaryService } from '@core/services/api/summary/summary.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
@@ -101,12 +100,13 @@ const LAST_MOVEMENTS: number = 5
 export class HomeComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly summaryService: SummaryService = inject(SummaryService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
-	private readonly dialogService: DialogService = inject(DialogService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
@@ -197,6 +197,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 					this.loadPeriodData()
 				})
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	public ngOnDestroy(): void {
@@ -277,16 +278,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addTransaction(): void {
-		const reference = this.dialogService.open(TransactionFormComponent, {
-			header: 'Nueva transacción',
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addTransaction()
 	}
 
 	/**
@@ -296,17 +288,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addAccount(): void {
-		const reference = this.dialogService.open(AccountFormComponent, {
-			header: 'Nueva cuenta',
-			contentStyle: { height: '100%', overflow: 'auto' },
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addAccount()
 	}
 
 	//&==================== CAROUSELS =====================&\\
