@@ -1,53 +1,56 @@
 # Roadmap de PersonalFinances
 
-Última actualización: 24 de diciembre de 2026. Cubre el frontend y el backend.
+Última actualización: 26 de diciembre de 2026. Cubre el frontend y el backend.
 
 ## Pendiente inmediato
 
-- [ ] Crear la tabla de programados: `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
-- [ ] Hacer commit de los cambios de la navbar y de Programados
+- [ ] Configurar el servidor de correo en `.env.development.local` (ver `.env.example`)
+- [ ] Actualizar la base de datos (programados, saldos, transferencias y acceso): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
+- [x] Hacer commit de los cambios de la navbar y de Programados
 
 ## Prioridad alta: acceso y rutas
 
 ### Diseño de login y registro
 
 - [ ] Rediseñar con el neumorfismo del resto de la app, en claro y oscuro
-- [ ] Textos en español (hoy están en inglés)
-- [ ] Errores debajo de cada campo y estado de carga en los botones
+- [x] Textos en español
+- [x] Errores debajo de cada campo y estado de carga en los botones
 - [ ] Responsivo, y aligerar el modelo 3D y las partículas en teléfono
-- [ ] Pantalla de verificación de correo con el mismo diseño
+- [x] Pantalla de verificación de correo, con reenvío
 
 ### Funcionalidad
 
-- [ ] "Forgot password?": hoy no lleva a ningún lado. Pantallas y API para recuperar la contraseña
-- [ ] "Remember me": hoy no hace nada
+- [x] Recuperar la contraseña con un enlace por correo
+- [x] "Recordarme": la sesión sigue al cerrar el navegador
 - [ ] Facebook, Google y GitHub: hoy los botones no hacen nada. Conectarlos o quitarlos
-- [ ] Enviar de verdad el correo de verificación: la pantalla dice que se envió, pero el backend no envía correos
-- [ ] Confirmar contraseña y aceptar términos al registrarse
-- [ ] Límite de intentos de inicio de sesión
+- [x] Enviar el correo de verificación con Nodemailer, y pedirlo para entrar
+- [x] Confirmar contraseña al registrarse, con las mismas reglas en el backend
+- [ ] Escribir los términos y el aviso de privacidad, y aceptarlos al registrarse
+- [x] Límite de intentos de inicio de sesión
 
 ### Guards y sesión
 
-- [ ] `tokenGuard`: revisarlo y comprobar que el token sea válido y no esté vencido
-- [ ] Guard de invitado: si ya hay sesión, `/auth/login` lleva al inicio
+- [x] `tokenGuard`: revisarlo y comprobar que el token sea válido y no esté vencido
+- [x] Guard de invitado: si ya hay sesión, `/auth/login` lleva al inicio
 - [x] Avisar al salir de un formulario con cambios sin guardar, también al cerrar la pestaña o el diálogo
-- [ ] Volver a la página que se quería abrir después de iniciar sesión
-- [ ] Página 404 y página de sesión expirada
-- [ ] Renovar el token una sola vez cuando varias peticiones fallan a la vez, y borrar la sesión si no se puede
-- [ ] Evaluar cookies `HttpOnly` para los tokens
+- [x] Volver a la página que se quería abrir después de iniciar sesión
+- [x] Página 404 y página de sesión expirada
+- [x] Renovar el token una sola vez cuando varias peticiones fallan a la vez, y borrar la sesión si no se puede
+- [x] Evaluar cookies `HttpOnly` para los tokens: convienen, ver Seguridad
 
 ## 1. Que los números sean correctos
 
-- [ ] Que cada movimiento, manual o programado, actualice el saldo de su cuenta
-- [ ] Editar y eliminar transacciones, y que el saldo se corrija
-- [ ] Transferencias entre cuentas propias, incluido el pago de la tarjeta, sin contarlas como ingreso o gasto
+- [x] Que cada movimiento, manual o programado, actualice el saldo de su cuenta
+- [x] Editar y eliminar transacciones, y que el saldo se corrija
+- [x] Transferencias entre cuentas propias, incluido el pago de la tarjeta, sin contarlas como ingreso o gasto
 
 ## 2. Seguridad
 
-- [ ] Comprobar que la cuenta es del usuario al crear una transacción
+- [x] Comprobar que la cuenta es del usuario al crear una transacción
 - [ ] `PUT /account`: recibir el `:id` y comprobar el dueño
 - [ ] CORS solo para el dominio de la app
-- [ ] Decidir la duración del token: 15 minutos o 3 horas
+- [x] Decidir la duración del token: 15 minutos
+- [ ] Guardar el token de renovación en una cookie `HttpOnly`. Requiere cambiar el backend, junto con el CORS
 - [ ] Verificación en dos pasos
 - [ ] Exportar mis datos y eliminar mi cuenta
 
@@ -60,7 +63,7 @@
 
 ## 4. Nube
 
-- [ ] Quitar `localhost` de la configuración de producción (7 servicios importan `environment.development`)
+- [ ] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
 - [ ] Script de arranque de producción en el backend
 - [ ] Ambientes separados: desarrollo, pruebas y producción
 - [ ] Despliegue automático, HTTPS y secretos fuera del código
