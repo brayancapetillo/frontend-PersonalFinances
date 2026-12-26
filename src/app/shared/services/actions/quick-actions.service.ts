@@ -41,7 +41,7 @@ export class QuickActionsService {
 	 * @returns {Promise<void>}
 	 */
 	public async addTransaction(): Promise<void> {
-		await this.openTransaction({ header: 'Nueva transacción' })
+		await this.openTransaction({ header: $localize`Nueva transacción` })
 	}
 
 	/**
@@ -52,7 +52,7 @@ export class QuickActionsService {
 	 * @returns {Promise<void>}
 	 */
 	public async editTransaction(transaction: transactionListItem): Promise<void> {
-		await this.openTransaction({ header: 'Editar transacción', data: { transaction } })
+		await this.openTransaction({ header: $localize`Editar transacción`, data: { transaction } })
 	}
 
 	/**
@@ -64,7 +64,7 @@ export class QuickActionsService {
 	public async addTransfer(): Promise<void> {
 		await this.open(
 			async () => (await import('@shared/components/form-templates/transfer/transfer-form/transfer-form.component')).TransferFormComponent,
-			{ header: 'Nueva transferencia' }
+			{ header: $localize`Nueva transferencia` }
 		)
 	}
 
@@ -77,7 +77,7 @@ export class QuickActionsService {
 	public async addAccount(): Promise<void> {
 		await this.open(
 			async () => (await import('@shared/components/form-templates/account/account-form/account-form.component')).AccountFormComponent,
-			{ header: 'Nueva cuenta', contentStyle: { height: '100%', overflow: 'auto' } }
+			{ header: $localize`Nueva cuenta`, contentStyle: { height: '100%', overflow: 'auto' } }
 		)
 	}
 
