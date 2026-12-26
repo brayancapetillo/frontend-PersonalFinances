@@ -25,11 +25,15 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
+// - Constant's Imports
+import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
+
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
 import { BudgetService } from '@core/services/api/budget/budget.service'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
@@ -55,9 +59,6 @@ import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumC
 
 /** Currency every figure on this screen is expressed in. */
 const CURRENCY_CODE: string = 'MXN'
-
-/** Share of a budget from which it is worth warning about, as a percentage. */
-const WARNING_THRESHOLD: number = 80
 
 /**
  * How far the spending may run ahead of the elapsed time, in percentage
@@ -92,6 +93,7 @@ const PACE_TOLERANCE: number = 10
 export class BudgetsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly budgetService: BudgetService = inject(BudgetService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
@@ -169,6 +171,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: budgetPayload) => this.apply(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -399,7 +402,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 
 				this.toastMessage.add('success', 'Presupuesto actualizado', `Se actualizó el presupuesto de ${card.categoryName}.`)
 				this.cancelEdit()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -443,7 +446,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				if (!done) return
 
 				this.toastMessage.add('success', 'Presupuesto eliminado', `Se eliminó el presupuesto de ${card.categoryName}.`)
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -519,7 +522,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 
 				this.toastMessage.add('success', 'Presupuesto creado', 'El presupuesto se registró correctamente.')
 				if (onDone !== undefined) onDone()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -618,7 +621,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 */
 	private stateOf(usage: number): budgetState {
 		if (usage > 100) return 'exceeded'
-		if (usage >= WARNING_THRESHOLD) return 'warning'
+		if (usage >= BUDGET_WARNING_USAGE) return 'warning'
 
 		return 'onTrack'
 	}
