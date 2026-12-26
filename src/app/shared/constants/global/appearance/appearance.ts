@@ -7,7 +7,7 @@ export const FONT_SIZE_MIN: number = 14
 export const FONT_SIZE_MAX: number = 18
 
 export const ACCENTS: readonly accentOption[] = [
-	{ name: 'gold', label: 'Dorado', color: '#eec55b' },
+	{ name: 'gold', label: 'Dorado', color: 'var(--accent-gold)' },
 	{ name: 'blue', label: 'Azul', color: '#4f8df7' },
 	{ name: 'green', label: 'Verde', color: '#1fae7a' },
 	{ name: 'purple', label: 'Morado', color: '#7c5cff' },
