@@ -6,7 +6,9 @@ export enum typeRow {
 	BALANCE,
 	STATUS,
 	ACTIVITY,
-	BOOLEAN
+	BOOLEAN,
+	/** Money that neither came in nor went out, like a transfer: no sign and no colour */
+	MONEY
 }
 
 export enum statusTableEnum {
