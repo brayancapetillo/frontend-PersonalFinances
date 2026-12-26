@@ -11,12 +11,22 @@
 @tailwind utilities;
 
 :root {
+	/* base tones of each theme, for the variables below and for what shows both at once */
+	--light-surface: #e3e9f7;
+	--light-line: #c3ccdf;
+	--dark-ground: #161616;
+	--dark-surface: #1a1a1a;
+	--dark-line: #3a3a3a;
+
+	/* the accent the application ships with: the primary palette changes when another one is chosen */
+	--accent-gold: #eec55b;
+
 	/* primary */
 	--color-primary-50: #fefaec;
 	--color-primary-100: #faf2cb;
 	--color-primary-200: #f7e38a;
 	--color-primary-300: #f1d46c;
-	--color-primary-400: #eec55b;
+	--color-primary-400: var(--accent-gold);
 	--color-primary-500: #be9b49;
 	--color-primary-600: #a28240;
 	--color-primary-700: #896e36;
@@ -31,20 +41,23 @@
 	--color-info: #2fbcfb;
 	--color-help: #9243f4;
 
+	/* labels of the charts: the same on both themes, or they would be too dim on the dark one */
+	--chart-axis: #989a9e;
+
 	/* text */
 	--my-text-color: #334155;
-	--my-text-color-secondary: #989a9e;
+	--my-text-color-secondary: var(--chart-axis);
 	--my-highlight-text-color: var(--color-primary-400);
 
 	/* background */
-	--my-surface-ground: #e3e9f7;
-	--my-surface-section: #e3e9f7;
-	--my-surface-card: #e3e9f7;
-	--my-surface-overlay: #e3e9f7;
+	--my-surface-ground: var(--light-surface);
+	--my-surface-section: var(--light-surface);
+	--my-surface-card: var(--light-surface);
+	--my-surface-overlay: var(--light-surface);
 	--my-surface-border: #dfe6f8;
-	--my-surface-hover: #e3e9f7;
+	--my-surface-hover: var(--light-surface);
 	--my-maskbg: #00000066;
-	--my-highlight-bg: #e3e9f7;
+	--my-highlight-bg: var(--light-surface);
 
 	/* shadows */
 	--shadow-color: #f2f6ff;
@@ -56,14 +69,13 @@
 		--my-text-color-secondary: #5d657b;
 
 		/* background */
-		--my-surface-ground: #161616;
-		--my-surface-section: #1a1a1a;
-		--my-surface-card: #1a1a1a;
-		--my-surface-overlay: #1a1a1a;
-		--my-surface-border: #1a1a1a;
-		--my-surface-hover: #161616;
-		--my-maskbg: #00000066;
-		--my-highlight-bg: #161616;
+		--my-surface-ground: var(--dark-ground);
+		--my-surface-section: var(--dark-surface);
+		--my-surface-card: var(--dark-surface);
+		--my-surface-overlay: var(--dark-surface);
+		--my-surface-border: var(--dark-surface);
+		--my-surface-hover: var(--dark-ground);
+		--my-highlight-bg: var(--dark-ground);
 		--highlight-text-color: var(--color-primary-400);
 
 		/* shadows */
