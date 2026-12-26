@@ -10,13 +10,16 @@ import { HomeComponent } from '@content/components/pages/dashboard/home/home.com
 import { SettingsComponent } from '@content/components/pages/dashboard/settings/settings.component'
 import { TransactionsComponent } from '@content/components/pages/dashboard/transactions/transactions.component'
 
+// - Constant's Imports
+import { sectionTitle } from '@shared/constants/global/dashboard/dashboardSections'
+
 export default [
-	{ path: 'home', component: HomeComponent },
-	{ path: 'analitycs', component: AnalitycsComponent },
-	{ path: 'cards', component: CardsComponent },
-	{ path: 'transactions', component: TransactionsComponent },
-	{ path: 'budgets', component: BudgetsComponent },
-	{ path: 'goals', component: GoalsComponent },
-	{ path: 'settings', component: SettingsComponent },
+	{ path: 'home', component: HomeComponent, title: sectionTitle('home') },
+	{ path: 'analitycs', component: AnalitycsComponent, title: sectionTitle('analitycs') },
+	{ path: 'cards', component: CardsComponent, title: sectionTitle('cards') },
+	{ path: 'transactions', component: TransactionsComponent, title: sectionTitle('transactions') },
+	{ path: 'budgets', component: BudgetsComponent, title: sectionTitle('budgets') },
+	{ path: 'goals', component: GoalsComponent, title: sectionTitle('goals') },
+	{ path: 'settings', component: SettingsComponent, title: sectionTitle('settings') },
 	{ path: '**', redirectTo: 'home' }
 ] as Routes
