@@ -1,6 +1,6 @@
 // - Angular Imports
 import { inject, Injectable } from '@angular/core'
-import { FormControl } from '@angular/forms'
+import { AbstractControl, FormControl } from '@angular/forms'
 
 // - Interface's and Type's Imports
 import { controlSelector, ErrorDetails, ErrorMessages } from '@shared/types/forms/errorControl'
@@ -38,14 +38,22 @@ export class ValidateFormService {
 			title: 'Contraseña invalida',
 			errors: {
 				required: 'La contraseña es obligatoria',
-				passwordValidator: 'La contraseña debe tener al menos 8 caracteres, incluir una mayúscula, un número y un carácter especial'
+				passwordValidator: 'Usa 8 caracteres, con mayúscula, minúscula, número y símbolo'
+			}
+		},
+		confirmPassword: {
+			title: 'Las contraseñas no coinciden',
+			errors: {
+				required: 'Escribe otra vez la contraseña',
+				passwordMatchValidator: 'Las contraseñas no coinciden'
 			}
 		},
 		userName: {
 			title: 'Nombre invalido',
 			errors: {
 				required: 'El nombre es obligatorio',
-				minlength: 'El nombre debe tener al menos 8 caracteres'
+				minlength: 'El nombre debe tener al menos 3 caracteres',
+				pattern: 'El nombre debe tener al menos 3 caracteres'
 			}
 		},
 		nameAccount: {
@@ -112,7 +120,8 @@ export class ValidateFormService {
 			title: 'Cantidad invalida',
 			errors: {
 				required: 'Ingrese una cantidad',
-				min: 'La cantidad debe ser mayor o igual a 0'
+				min: 'La cantidad debe ser mayor a 0',
+				max: 'La cantidad debe ser menor a un millón'
 			}
 		},
 		categoryType: {
@@ -155,6 +164,38 @@ export class ValidateFormService {
 			title: 'Descripción inválida',
 			errors: {}
 		}
+	}
+
+	/**
+	 * What to write under a field: the message of its first error, once the user
+	 * has been there.
+	 *
+	 * @param {AbstractControl} control - Control being validated. A group, for the errors between two fields.
+	 * @param {controlSelector} controlSelector - Which messages to use.
+	 * @returns {string} Empty when there is nothing to say.
+	 */
+	public messageOf(control: AbstractControl, controlSelector: controlSelector): string {
+		if (!control.touched || control.errors === null) return ''
+
+		const messages: Record<string, string> = this.errorMessage[controlSelector].errors
+		const error: string | undefined = Object.keys(control.errors).find((key: string) => messages[key] !== undefined)
+
+		return error !== undefined ? messages[error] : ''
+	}
+
+	/**
+	 * What to write under the confirmation of a password. The error belongs to
+	 * the two fields together, but it is said only once the user has been in the
+	 * second one.
+	 *
+	 * @param {AbstractControl} form - Form with a `confirmPassword` and the `passwordMatchValidator`.
+	 * @returns {string} Empty when there is nothing to say.
+	 */
+	public confirmMessageOf(form: AbstractControl): string {
+		const confirmPassword: AbstractControl | null = form.get('confirmPassword')
+		if (!confirmPassword?.touched) return ''
+
+		return this.messageOf(confirmPassword, 'confirmPassword') || this.messageOf(form, 'confirmPassword')
 	}
 
 	/**
