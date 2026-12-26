@@ -1,6 +1,3 @@
-// -Type's Imports
-import { taccountType } from '@shared/types/global/accountType/accountType'
-
 // -Model's Imports
 import { transaction } from '@shared/models/transaction/transaction'
 
@@ -36,5 +33,5 @@ export interface tableTransaction extends Omit<transaction, keyof transaction> {
 	bankCreatedAt: dataRow<Date, Date>
 	bankUpdatedAt: dataRow<Date, Date>
 	nameBank: dataRow<string, string>
-	accountType: dataRow<taccountType, taccountType>
+	accountType: dataRow<string, string>
 }
