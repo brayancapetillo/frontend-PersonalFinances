@@ -161,26 +161,26 @@
 											<div class="flex items-end justify-between gap-3 px-1">
 												@if (isCreditAccount(account)) {
 													<div class="flex min-w-0 flex-col">
-														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Usado</span>
+														<span class="mp-overline">Usado</span>
 														<span class="truncate text-lg font-semibold text-base-color">
 															{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 														</span>
 													</div>
 													<div class="flex shrink-0 flex-col text-right">
-														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Línea</span>
+														<span class="mp-overline">Línea</span>
 														<span class="font-semibold text-base-color-secundary">
 															{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 														</span>
 													</div>
 												} @else {
 													<div class="flex min-w-0 flex-col">
-														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo</span>
+														<span class="mp-overline">Saldo</span>
 														<span class="truncate text-lg font-semibold text-base-color">
 															{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 														</span>
 													</div>
 													<div class="flex shrink-0 flex-col text-right">
-														<span class="text-xs uppercase tracking-wide text-base-color-secundary">Banco</span>
+														<span class="mp-overline">Banco</span>
 														<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
 													</div>
 												}
@@ -192,7 +192,7 @@
 						}
 
 						<a
-							routerLink="/dashboard/cards"
+							[routerLink]="routes.cards"
 							class="mt-4 flex items-center justify-end gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 						>
 							Administrar cuentas <fa-icon [icon]="icons.goTo" />
@@ -274,7 +274,7 @@
 											</div>
 
 											<div class="flex flex-col rounded-lg px-3 py-3 shadow-np-input-sm-focus-invert">
-												<span class="text-xs uppercase tracking-wide text-base-color-secundary">Saldo actual</span>
+												<span class="mp-overline">Saldo actual</span>
 												<span class="text-2xl font-semibold leading-tight text-base-color">
 													{{ card.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 												</span>
@@ -341,7 +341,7 @@
 					</div>
 
 					<a
-						routerLink="/dashboard/transactions"
+						[routerLink]="routes.transactions"
 						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 					>
 						Ver todos <fa-icon [icon]="icons.goTo" />
