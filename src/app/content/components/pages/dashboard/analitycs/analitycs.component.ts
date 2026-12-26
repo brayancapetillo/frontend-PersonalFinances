@@ -36,6 +36,7 @@ import { TableSimpleComponent } from '@shared/components/data/table-simple/table
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
 import { SummaryService } from '@core/services/api/summary/summary.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { TableGeneratorService } from '@shared/services/data/table-generator.service'
@@ -112,6 +113,7 @@ const SAVINGS_NEGATIVE_COLOR: colorsChart = '#ff8787'
 export class AnalitycsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly summaryService: SummaryService = inject(SummaryService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
@@ -204,6 +206,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: analyticsPayload) => this.applyPeriod(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -632,6 +635,18 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
 
 		return { from: from, to: to, label: from.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
+	}
+
+	/**
+	 * Reloads the period on screen after a change.
+	 *
+	 * @private
+	 * @returns {void}
+	 */
+	private reload(): void {
+		if (this.idUser === 0) return
+
+		this.subscriptions.add(this.requestPeriod().subscribe((result: analyticsPayload) => this.applyPeriod(result)))
 	}
 
 	/**
