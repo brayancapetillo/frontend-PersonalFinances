@@ -33,6 +33,10 @@ import { CreditCardComponent } from '@shared/components/media/credit-card/credit
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
+// - Util's Imports
+import { formatMoney } from '@shared/utils/format/money'
+import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
+
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
@@ -62,10 +66,9 @@ import { tableTransaction } from '@shared/interfaces/components/data/table/table
 import { dataColumn } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
 // - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
 
 /** Rows shown in the last movements table. */
 const LAST_MOVEMENTS: number = 5
@@ -110,6 +113,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	public readonly routes = APP_ROUTES
 
 	public readonly icons = {
 		previous: faAngleLeft,
@@ -179,7 +184,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
 	//&==================== LIFECYCLE =====================&\\
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -568,7 +573,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 				icon: faArrowTrendDown,
 				label: 'Gastos del periodo',
 				amount: this.summary?.totals.expense ?? 0,
-				caption: this.summary !== null ? `Te quedan ${this.money(this.summary.totals.net)} del periodo` : undefined,
+				caption: this.summary !== null ? `Te quedan ${formatMoney(this.summary.totals.net)} del periodo` : undefined,
 				percent: this.percentChange(this.summary?.totals.expense, this.summary?.totals.previousExpense),
 				inverse: true
 			},
@@ -577,7 +582,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 				icon: faCreditCard,
 				label: 'Deuda en tarjetas',
 				amount: debt,
-				caption: `${this.money(available)} de línea disponible`,
+				caption: `${formatMoney(available)} de línea disponible`,
 				percent: null,
 				inverse: true
 			}
@@ -599,45 +604,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 			title: '',
 			showLegend: true,
 			data: {
-				labels: summary.flow.map((point: monthlyFlowPoint) => this.monthLabel(point.month)),
+				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
 				barSerie: { title: 'Gastos', data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
 				lineSerie: { title: 'Ingresos', data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
 			}
-		}
-	}
-
-	/**
-	 * Turns the API's YYYY-MM key into a short month name. The API stays
-	 * locale agnostic on purpose, so the formatting belongs here.
-	 *
-	 * @private
-	 * @param {string} month - Month key, as YYYY-MM.
-	 * @returns {string}
-	 */
-	private monthLabel(month: string): string {
-		const [year, monthNumber] = month.split('-').map(Number)
-
-		return new Date(year, monthNumber - 1, 1).toLocaleDateString('es-MX', { month: 'short' })
-	}
-
-	/**
-	 * Builds the range for the month a date falls in.
-	 *
-	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
-	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
-
-		return {
-			from: from,
-			to: to,
-			label: from.toLocaleDateString('es-MX', {
-				month: 'long',
-				year: 'numeric'
-			})
 		}
 	}
 
@@ -649,7 +619,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	private shiftPeriod(months: number): void {
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.loadPeriodData()
 	}
 
@@ -665,23 +635,5 @@ export class HomeComponent implements OnInit, OnDestroy {
 		if (current === undefined || previous === undefined || previous === 0) return null
 
 		return Math.round(((current - previous) / previous) * 1000) / 10
-	}
-
-	/**
-	 * Formats an amount the same way the template's currency pipe does, for the
-	 * places where the figure is embedded in a sentence.
-	 *
-	 * @private
-	 * @param {number} value - Amount to format.
-	 * @returns {string}
-	 */
-	private money(value: number): string {
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: CURRENCY_CODE,
-			currencyDisplay: 'narrowSymbol',
-			minimumFractionDigits: 2,
-			maximumFractionDigits: 2
-		}).format(value)
 	}
 }
