@@ -30,7 +30,11 @@ import { ToastModule } from 'primeng/toast'
 import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
+// - Util's Imports
+import { toInputDate } from '@shared/utils/date/date'
+
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { SessionService } from '@core/services/auth/session/session.service'
 import { AppearanceService } from '@core/services/auth/theme/appearance.service'
@@ -43,20 +47,15 @@ import { sexOption, userProfile } from '@shared/interfaces/dtos/user/profile.dto
 import { accentName, appearance } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 
 // - Validator's Imports
-import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
+import { passwordMatchValidator, passwordRule, passwordRules, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 /** The sections of the screen, one visible at a time. */
 type settingsSection = 'profile' | 'security' | 'appearance' | 'jobs'
-
-/** One requirement of the new password and whether what is typed meets it. */
-interface passwordRule {
-	label: string
-	isMet: boolean
-}
 
 /** One entry of the section menu. */
 interface settingsMenuItem {
@@ -97,6 +96,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly router: Router = inject(Router)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly profileService: ProfileService = inject(ProfileService)
 	private readonly sessionService: SessionService = inject(SessionService)
@@ -106,6 +106,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
+	public readonly limits = FIELD_LIMITS
+
 	public readonly icons = {
 		signOut: faRightFromBracket,
 		camera: faCamera,
@@ -129,20 +131,20 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	public readonly fontSizeMax: number = FONT_SIZE_MAX
 
 	/** Latest birthday the date input offers: today. */
-	public readonly today: string = this.toInputDate(new Date())
+	public readonly today: string = toInputDate(new Date())
 
 	//+====================== FORMS =======================+\\
 	public readonly profileForm = this.formBuilder.nonNullable.group({
-		name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
-		lastName: ['', [Validators.minLength(3), Validators.maxLength(255)]],
+		name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(FIELD_LIMITS.personName)]],
+		lastName: ['', [Validators.minLength(3), Validators.maxLength(FIELD_LIMITS.personName)]],
 		phone: ['', Validators.pattern(/^\d{10}$/)],
 		birthday: [''],
 		idSex: [0],
-		street: ['', Validators.maxLength(150)],
-		neighborhood: ['', Validators.maxLength(100)],
+		street: ['', Validators.maxLength(FIELD_LIMITS.street)],
+		neighborhood: ['', Validators.maxLength(FIELD_LIMITS.place)],
 		zipCode: ['', Validators.pattern(/^\d{5}$/)],
-		city: ['', Validators.maxLength(100)],
-		state: ['', Validators.maxLength(100)]
+		city: ['', Validators.maxLength(FIELD_LIMITS.place)],
+		state: ['', Validators.maxLength(FIELD_LIMITS.place)]
 	})
 
 	public readonly passwordForm = this.formBuilder.nonNullable.group(
@@ -182,6 +184,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		this.unsavedChanges.watch(() => this.profileForm.dirty)
+		this.unsavedChanges.watch(() => this.passwordForm.dirty)
+	}
+
 	/**
 	 * Follows the profile, which the dashboard layout loads, and the two
 	 * appearance preferences, which the navbar can also change.
@@ -387,22 +394,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * What the new password must have, checked against what is typed. Together
-	 * they say the same as `passwordValidator`, one piece at a time.
+	 * What the new password must have, checked against what is typed.
 	 *
 	 * @public
 	 * @returns {passwordRule[]}
 	 */
 	public get passwordRules(): passwordRule[] {
-		const password: string = this.passwordForm.controls.password.value
-
-		return [
-			{ label: 'Al menos 8 caracteres', isMet: password.length >= 8 },
-			{ label: 'Una mayúscula y una minúscula', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-			{ label: 'Un número', isMet: /\d/.test(password) },
-			{ label: 'Un símbolo, como # ! . o -', isMet: /[@$!%*?&^#_+=~.-]/.test(password) },
-			{ label: 'Sin espacios, acentos ni ñ', isMet: /^[A-Za-z\d@$!%*?&^#_+=~.-]+$/.test(password) }
-		]
+		return passwordRules(this.passwordForm.controls.password.value)
 	}
 
 	/**
@@ -538,19 +536,5 @@ export class SettingsComponent implements OnInit, OnDestroy {
 				if (done) this.toastMessage.add('success', message, 'Ya se ve en toda la aplicación.')
 			})
 		)
-	}
-
-	/**
-	 * A date as a `yyyy-MM-dd` value for a native date input, in local time.
-	 *
-	 * @private
-	 * @param {Date} date - Date to format.
-	 * @returns {string}
-	 */
-	private toInputDate(date: Date): string {
-		const month: string = String(date.getMonth() + 1).padStart(2, '0')
-		const day: string = String(date.getDate()).padStart(2, '0')
-
-		return `${date.getFullYear()}-${month}-${day}`
 	}
 }
