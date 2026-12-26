@@ -30,6 +30,10 @@ import { CardComponent } from '@shared/components/panel/card/card.component'
 import { FullCalendarComponent } from '@shared/components/data/full-calendar/full-calendar.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
+// - Util's Imports
+import { roundMoney } from '@shared/utils/format/money'
+import { buildMonthPeriod } from '@shared/utils/date/date'
+
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
@@ -52,10 +56,9 @@ import { tableTransaction } from '@shared/interfaces/components/data/table/table
 import { dataColumn, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
 // - Constant's Imports
+import { APP_LOCALE, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MAX_PAGE_SIZE } from '@shared/constants/global/api/pagination'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
 
 /**
  * Column widths for this screen, in rem. The shared ones add up to more than
@@ -68,9 +71,6 @@ const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 	nameAccount: 7,
 	amount: 7
 }
-
-/** Ceiling the API applies to a single page of transactions. */
-const PAGE_SIZE: number = 500
 
 /**
  * Transactions screen: the ledger.
@@ -168,7 +168,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 		this.subscriptions.add(this.route.queryParamMap.subscribe((params: ParamMap) => this.applyParams(params)))
 
 		this.subscriptions.add(
@@ -259,7 +259,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	public get dayLabel(): string {
 		if (this.filters.day === null) return ''
 
-		return this.filters.day.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
+		return this.filters.day.toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })
 	}
 
 	/**
@@ -350,7 +350,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 			direction: 'all',
 			day: null
 		}
-		this.period = this.buildPeriod(this.readMonth(params.get('month')))
+		this.period = buildMonthPeriod(this.readMonth(params.get('month')))
 
 		this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true })
 		this.reload()
@@ -384,7 +384,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		this.isLoading = true
 
 		return forkJoin({
-			movements: this.transactionService.getTransactions(this.period, PAGE_SIZE),
+			movements: this.transactionService.getTransactions(this.period, MAX_PAGE_SIZE),
 			accounts: this.userApiService.getAccountsUser(this.idUser),
 			categories: this.categoryService.getCategories()
 		})
@@ -439,10 +439,10 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {ledgerTotals}
 	 */
 	private totalsOf(items: transactionListItem[]): ledgerTotals {
-		const income: number = this.round(items.filter((item) => item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
-		const expense: number = this.round(items.filter((item) => !item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
+		const income: number = roundMoney(items.filter((item) => item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
+		const expense: number = roundMoney(items.filter((item) => !item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
 
-		return { income: income, expense: expense, net: this.round(income - expense), count: items.length }
+		return { income: income, expense: expense, net: roundMoney(income - expense), count: items.length }
 	}
 
 	/**
@@ -491,25 +491,11 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		}
 
 		return Array.from(perDay.entries()).map(([day, net]: [string, number]) => ({
-			title: this.money(net),
+			title: this.compactAmount(net),
 			start: day,
 			allDay: true,
 			className: net >= 0 ? 'dot-event' : 'dot-event other'
 		}))
-	}
-
-	/**
-	 * Builds the range for the month a date falls in.
-	 *
-	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
-	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
-
-		return { from: from, to: to, label: from.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
 	}
 
 	/**
@@ -535,7 +521,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	private shiftPeriod(months: number): void {
 		if (this.idUser === 0) return
 
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.filters.day = null
 
 		this.subscriptions.add(this.request().subscribe((result: ledgerPayload) => this.apply(result)))
@@ -569,25 +555,16 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
-	}
-
-	/**
 	 * Compact amount for a calendar marker (20K, -1.5K). A day cell is about
 	 * thirty pixels wide: the full figure was cut, and $20,000 read as $20.
+	 *
+	 * Not in `APP_LOCALE`, which writes 20 k: the space does not fit in the cell.
 	 *
 	 * @private
 	 * @param {number} value - Amount to format.
 	 * @returns {string}
 	 */
-	private money(value: number): string {
+	private compactAmount(value: number): string {
 		return new Intl.NumberFormat('en-US', {
 			notation: 'compact',
 			maximumSignificantDigits: 2
