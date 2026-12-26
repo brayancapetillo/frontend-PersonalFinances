@@ -30,11 +30,21 @@ import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { TransactionTypeService } from '@core/services/api/transactionType/transaction-type.service'
 import { ValidateFormService } from '@shared/services/forms/validate-form.service'
 import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/createTransactionDTO'
-import { successResponse } from '@shared/interfaces/api/successResponse'
+import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { transaction } from '@shared/models/transaction/transaction'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
-import { DynamicDialogRef } from 'primeng/dynamicdialog'
+import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
+import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
 
+/**
+ * Form of a transaction. It registers a new one, or edits the one its dialog
+ * was opened with.
+ *
+ * @component
+ * @example
+ * dialogService.open(TransactionFormComponent, { data: { transaction } })
+ */
 @Component({
 	selector: 'app-transaction-form',
 	standalone: true,
@@ -47,6 +57,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
 	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
+	private readonly dialogConfig: DynamicDialogConfig<{ transaction?: transactionListItem }> = inject(DynamicDialogConfig)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 
@@ -59,7 +70,11 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	//+============== FORMS ===============+\\
 	public formTransaction = this.formBuilder.nonNullable.group({
-		amount: this.formBuilder.control<number | null>(null, [Validators.required, Validators.min(0)]),
+		amount: this.formBuilder.control<number | null>(null, [
+			Validators.required,
+			Validators.min(FIELD_LIMITS.minAmount),
+			Validators.max(FIELD_LIMITS.amount)
+		]),
 		categoryType: this.formBuilder.control<categoryType | null>(null, Validators.required),
 		category: this.formBuilder.control<category | null>(null, Validators.required),
 		account: this.formBuilder.control<Account | null>(null, Validators.required),
@@ -97,11 +112,20 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	//+============== THIRD PARTIES ================+\\
 	public thirdParties: { value: boolean; name: string }[] = [
-		{ value: true, name: 'true' },
-		{ value: false, name: 'false' }
+		{ value: true, name: 'Sí' },
+		{ value: false, name: 'No' }
 	]
 	//+============ TRANSACTION TYPES ==============+\\
 	public transactionType: transactionType[] = []
+
+	//+================== STATE ====================+\\
+	/** Transaction being edited, if any. */
+	public readonly editing: transactionListItem | undefined = this.dialogConfig.data?.transaction
+
+	/** End of today: the balance changes right away, so what has not happened yet is a scheduled movement. */
+	public readonly lastDay: Date = new Date(new Date().setHours(23, 59, 59, 999))
+
+	public isSaving: boolean = false
 
 	//+============= DATA USER ACTIVE ===============+\\
 	private userData!: signInSummary
@@ -119,9 +143,30 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			this.getUserData()
 			this.initFormSubscriptions()
 			await Promise.all([this.loadCategories(), this.loadCategoriesType(), this.loadTransactionsType(), this.loadAccountsUser()])
+			if (this.editing !== undefined) this.fillForm(this.editing)
 		} catch (error: unknown) {
 			this.messagePNG.add('warn', 'Ocurrió un error al cargar el componente.', 'Intente nuevamente más tarde.')
 		}
+	}
+
+	/**
+	 * Fills the form with an existing transaction. The selects hold whole
+	 * objects, so it needs the lists already loaded.
+	 *
+	 * @private
+	 * @param {transactionListItem} item - Transaction to edit.
+	 * @returns {void}
+	 */
+	private fillForm(item: transactionListItem): void {
+		this.formTransaction.patchValue({
+			amount: item.amount,
+			category: this.categoryCopy.find((option: category) => option.id === item.idCategory) ?? null,
+			account: this.accountsUser.find((option: Account) => option.id === item.idAccount) ?? null,
+			transactionDate: new Date(item.transactionDate),
+			TransactionType: this.transactionType.find((option: transactionType) => option.id === item.idTransactionType) ?? null,
+			thirdParties: this.thirdParties.find((option: { value: boolean; name: string }) => option.value === item.thirdParties) ?? null,
+			description: item.description
+		})
 	}
 
 	private getUserData(): void {
@@ -145,7 +190,10 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	}
 
 	private async loadTransactionsType(): Promise<void> {
-		this.transactionType = await firstValueFrom(this.transactionTypeService.getTransactionsType())
+		const types: transactionType[] = await firstValueFrom(this.transactionTypeService.getTransactionsType())
+
+		// They are seeded in English
+		this.transactionType = types.map((type: transactionType) => ({ ...type, name: TRANSACTION_TYPE_LABELS[type.name] ?? type.name }))
 	}
 
 	private async loadAccountsUser(): Promise<void> {
@@ -183,7 +231,15 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		this.formTransaction.controls.category.patchValue(categoryToPatch)
 	}
 
-	public async registerTransaction(): Promise<void> {
+	/**
+	 * Registers the transaction, or saves the changes of the one being edited.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async saveTransaction(): Promise<void> {
+		if (this.isSaving) return
+
 		if (this.formTransaction.invalid) {
 			this.validateRegisterTransactionForm()
 			return
@@ -191,28 +247,28 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 		const { amount, category, account, transactionDate, TransactionType, thirdParties, description } = this.formTransaction.controls
 
-		try {
-			const registerTransaction: createTransactionPFDTO = {
-				amount: amount.value ?? 0,
-				transactionDate: transactionDate.value ?? new Date(),
-				thirdParties: thirdParties.value?.value ?? false,
-				description: description.value ?? '',
-				idCategory: category.value?.id ?? 0,
-				idAccount: account.value?.id ?? 0,
-				idTransactionType: TransactionType.value?.id ?? 0
-			}
-
-			const resRegisterTransaction: successResponse<transaction> = await firstValueFrom(
-				this.transactionService.registerTransaction(registerTransaction)
-			)
-
-			if (resRegisterTransaction.success) {
-				this.messagePNG.add('success', 'transaccion registrada', 'La transaccion se ha registrado con exito.')
-				this.refDinamicDialog.close({ register: true })
-			}
-		} catch (error) {
-			this.messagePNG.add('warn', 'Ocurrió un error al crear la transaccion.', 'Intente nuevamente más tarde.')
+		const values: createTransactionPFDTO = {
+			amount: amount.value ?? 0,
+			transactionDate: transactionDate.value ?? new Date(),
+			thirdParties: thirdParties.value?.value ?? false,
+			description: description.value ?? '',
+			idCategory: category.value?.id ?? 0,
+			idAccount: account.value?.id ?? 0,
+			idTransactionType: TransactionType.value?.id ?? 0
 		}
+
+		this.isSaving = true
+		const saved: transaction | null = await firstValueFrom(this.transactionService.save(values, this.editing?.id ?? null))
+		this.isSaving = false
+
+		if (saved === null) return
+
+		if (this.editing === undefined) {
+			this.messagePNG.add('success', 'Transacción registrada', `El saldo de ${account.value?.name} ya la incluye.`)
+		} else {
+			this.messagePNG.add('success', 'Transacción actualizada', 'Los cambios se guardaron.')
+		}
+		this.refDinamicDialog.close({ register: true })
 	}
 
 	private validateRegisterTransactionForm(): void {
