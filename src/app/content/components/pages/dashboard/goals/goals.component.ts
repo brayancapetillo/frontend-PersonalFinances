@@ -27,7 +27,17 @@ import { TooltipModule } from 'primeng/tooltip'
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
+// - Util's Imports
+import { formatMoney, roundMoney } from '@shared/utils/format/money'
+import { toInputDate } from '@shared/utils/date/date'
+
+// - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MS_PER_DAY } from '@shared/constants/global/date/date'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
+
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { GoalService } from '@core/services/api/goal/goal.service'
@@ -36,12 +46,6 @@ import { ToastMessageService } from '@core/services/messageService/toast-message
 // - Interface's Imports
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { goalCard, goalItem, goalsSummary, goalState } from '@shared/interfaces/dtos/goal/goal'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
-
-/** Milliseconds in a day, for the date arithmetic. */
-const MS_PER_DAY: number = 86400000
 
 /** Average days in a month, used to turn a deadline into monthly instalments. */
 const DAYS_PER_MONTH: number = 30.44
@@ -83,11 +87,13 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly goalService: GoalService = inject(GoalService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+	public readonly limits = FIELD_LIMITS
 
 	public readonly icons = {
 		add: faPlus,
@@ -138,6 +144,10 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		this.unsavedChanges.watch(() => this.hasChanges)
+	}
+
 	/**
 	 * Resolves the signed in user, then loads the goals.
 	 *
@@ -230,7 +240,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 		if (card.daysLeft === 0) return 'Vence hoy'
 		if (card.daysLeft <= Math.round(DAYS_PER_MONTH)) return 'Último mes para completarla'
 
-		return `Aparta ${this.money(card.requiredMonthly)} al mes para llegar`
+		return `Aparta ${formatMoney(card.requiredMonthly, 0)} al mes para llegar`
 	}
 
 	//&====================== ACTIONS ======================&\\
@@ -247,7 +257,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 		this.formName = ''
 		this.formTarget = null
 		this.formCurrent = null
-		this.formDate = this.toInputDate(new Date(Date.now() + 365 * MS_PER_DAY))
+		this.formDate = this.defaultDeadline
 	}
 
 	/**
@@ -351,7 +361,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 				if (!done) return
 
 				const verb: string = amount > 0 ? 'Abono registrado' : 'Retiro registrado'
-				this.toastMessage.add('success', verb, `${this.money(Math.abs(amount))} en ${card.name}.`)
+				this.toastMessage.add('success', verb, `${formatMoney(Math.abs(amount), 0)} en ${card.name}.`)
 				this.cancelContribution()
 				this.dataEvents.notify()
 			})
@@ -371,7 +381,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 		this.editingId = card.id
 		this.editName = card.name
 		this.editTarget = card.targetAmount
-		this.editDate = this.toInputDate(card.targetDate)
+		this.editDate = toInputDate(card.targetDate)
 	}
 
 	/**
@@ -478,6 +488,37 @@ export class GoalsComponent implements OnInit, OnDestroy {
 
 	//&====================== PRIVATE ======================&\\
 	/**
+	 * Deadline the form starts with: a year from today.
+	 *
+	 * @private
+	 * @returns {string}
+	 */
+	private get defaultDeadline(): string {
+		return toInputDate(new Date(Date.now() + 365 * MS_PER_DAY))
+	}
+
+	/**
+	 * Whether something typed, in the form or in any row, is not saved yet.
+	 *
+	 * @private
+	 * @returns {boolean}
+	 */
+	private get hasChanges(): boolean {
+		if (this.contributionAmount !== null) return true
+		if (
+			this.isFormOpen &&
+			(this.formName !== '' || this.formTarget !== null || this.formCurrent !== null || this.formDate !== this.defaultDeadline)
+		) {
+			return true
+		}
+
+		const edited: goalCard | undefined = this.cards.find((card: goalCard) => card.id === this.editingId)
+		if (edited === undefined) return false
+
+		return this.editName !== edited.name || this.editTarget !== edited.targetAmount || this.editDate !== toInputDate(edited.targetDate)
+	}
+
+	/**
 	 * Requests the goals.
 	 *
 	 * @private
@@ -557,12 +598,12 @@ export class GoalsComponent implements OnInit, OnDestroy {
 					name: goal.name,
 					targetAmount: goal.targetAmount,
 					currentAmount: goal.currentAmount,
-					remaining: this.round(remaining),
+					remaining: roundMoney(remaining),
 					progress: Math.round(progress),
 					elapsed: Math.round(elapsed),
 					daysLeft: daysLeft,
 					daysOverdue: daysOverdue,
-					requiredMonthly: this.round(remaining / monthsLeft),
+					requiredMonthly: roundMoney(remaining / monthsLeft),
 					state: this.stateOf(remaining, progress, elapsed, daysOverdue),
 					targetDate: targetDate
 				}
@@ -589,15 +630,15 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	private toSummary(cards: goalCard[]): goalsSummary {
 		const open: goalCard[] = cards.filter((card: goalCard) => card.state !== 'achieved')
 
-		const saved: number = this.round(open.reduce((sum: number, card: goalCard) => sum + card.currentAmount, 0))
-		const target: number = this.round(open.reduce((sum: number, card: goalCard) => sum + card.targetAmount, 0))
+		const saved: number = roundMoney(open.reduce((sum: number, card: goalCard) => sum + card.currentAmount, 0))
+		const target: number = roundMoney(open.reduce((sum: number, card: goalCard) => sum + card.targetAmount, 0))
 
 		return {
 			saved: saved,
-			remaining: this.round(target - saved),
+			remaining: roundMoney(target - saved),
 			target: target,
 			progress: target > 0 ? Math.round((saved / target) * 100) : 0,
-			requiredMonthly: this.round(open.reduce((sum: number, card: goalCard) => sum + card.requiredMonthly, 0)),
+			requiredMonthly: roundMoney(open.reduce((sum: number, card: goalCard) => sum + card.requiredMonthly, 0)),
 			active: open.length,
 			achieved: cards.length - open.length,
 			atRisk: cards.filter((card: goalCard) => card.state === 'atRisk' || card.state === 'overdue').length
@@ -658,23 +699,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * A date as a `yyyy-MM-dd` value for a native date input.
-	 *
-	 * Built by hand rather than with toISOString, which would shift the day for
-	 * anyone behind UTC.
-	 *
-	 * @private
-	 * @param {Date} date - Date to format.
-	 * @returns {string}
-	 */
-	private toInputDate(date: Date): string {
-		const month: string = String(date.getMonth() + 1).padStart(2, '0')
-		const day: string = String(date.getDate()).padStart(2, '0')
-
-		return `${date.getFullYear()}-${month}-${day}`
-	}
-
-	/**
 	 * A `yyyy-MM-dd` input value as a local date at the end of that day.
 	 *
 	 * The end of the day rather than the start: a deadline of the 31st means
@@ -698,32 +722,5 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	 */
 	private emptySummary(): goalsSummary {
 		return { saved: 0, remaining: 0, target: 0, progress: 0, requiredMonthly: 0, active: 0, achieved: 0, atRisk: 0 }
-	}
-
-	/**
-	 * An amount as text, for the messages that are built in code.
-	 *
-	 * @private
-	 * @param {number} value - Amount to format.
-	 * @returns {string}
-	 */
-	private money(value: number): string {
-		return new Intl.NumberFormat('es-MX', {
-			style: 'currency',
-			currency: CURRENCY_CODE,
-			currencyDisplay: 'narrowSymbol',
-			maximumFractionDigits: 0
-		}).format(value)
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
 	}
 }
