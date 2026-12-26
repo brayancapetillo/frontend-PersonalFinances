@@ -1,0 +1,54 @@
+<p-toast />
+
+@if (isExpired) {
+	<app-message-page
+		heading="Vuelve a iniciar sesión"
+		detail="Pasó demasiado tiempo desde que escribiste tu contraseña. Escríbela otra vez y te pediremos un código nuevo."
+		[icon]="icons.expired"
+	>
+		<a class="mp-button" queryParamsHandling="preserve" [routerLink]="routes.login">Iniciar sesión</a>
+	</app-message-page>
+} @else {
+	<app-message-page
+		heading="Verificación en dos pasos"
+		[detail]="
+			isRecovery
+				? 'Escribe uno de los códigos de respaldo que guardaste al activar la verificación. Cada uno sirve una sola vez.'
+				: 'Escribe el código de 6 números que muestra tu aplicación de autenticación.'
+		"
+		[icon]="icons.ask"
+	>
+		<form class="flex w-full flex-col gap-6" [formGroup]="form" (ngSubmit)="send()">
+			<div class="flex flex-col gap-2 text-left">
+				<label class="mp-label" for="two-factor-code">{{ isRecovery ? 'Código de respaldo' : 'Código' }}</label>
+				<input
+					id="two-factor-code"
+					type="text"
+					class="mp-field text-center !text-xl tracking-widest"
+					autocapitalize="off"
+					spellcheck="false"
+					maxlength="20"
+					[attr.autocomplete]="isRecovery ? 'off' : 'one-time-code'"
+					[attr.inputmode]="isRecovery ? 'text' : 'numeric'"
+					formControlName="code"
+				/>
+				@if (message) {
+					<span class="text-xs text-danger" role="alert">{{ message }}</span>
+				}
+			</div>
+			<div class="flex flex-wrap justify-center gap-4">
+				<a class="mp-button mp-button-secondary" queryParamsHandling="preserve" [routerLink]="routes.login">Volver</a>
+				<button type="submit" class="mp-button disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSending">
+					{{ isSending ? 'Comprobando…' : 'Entrar' }}
+				</button>
+			</div>
+			<button
+				type="button"
+				class="cursor-pointer self-center text-sm text-base-color-secundary transition-colors duration-300 hover:text-primary-400 focus-visible:text-primary-400"
+				(click)="toggleRecovery()"
+			>
+				{{ isRecovery ? 'Usar mi aplicación de autenticación' : 'No tengo mi teléfono: usar un código de respaldo' }}
+			</button>
+		</form>
+	</app-message-page>
+}
