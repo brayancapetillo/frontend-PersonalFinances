@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { VerifyEmailComponent } from './verify-email.component'
+import { provideTesting } from '@testing/provideTesting'
 
 describe('VerifyEmailComponent', () => {
 	let component: VerifyEmailComponent
@@ -8,7 +9,8 @@ describe('VerifyEmailComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [VerifyEmailComponent]
+			imports: [VerifyEmailComponent],
+			providers: provideTesting()
 		}).compileComponents()
 
 		fixture = TestBed.createComponent(VerifyEmailComponent)
