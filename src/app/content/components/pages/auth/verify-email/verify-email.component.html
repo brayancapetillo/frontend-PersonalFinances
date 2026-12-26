@@ -1,1 +1,14 @@
-<app-information-card [information]="information"></app-information-card>
+<p-toast />
+
+<app-information-card [information]="information">
+	@if (email && !isDone) {
+		<button
+			type="button"
+			class="mp-button mp-button-secondary disabled:cursor-not-allowed disabled:opacity-40"
+			[disabled]="secondsLeft > 0"
+			(click)="resend()"
+		>
+			{{ secondsLeft > 0 ? 'Reenviar en ' + secondsLeft + ' s' : 'Reenviar correo' }}
+		</button>
+	}
+</app-information-card>
