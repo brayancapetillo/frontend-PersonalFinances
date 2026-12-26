@@ -9,6 +9,7 @@ import { dataAccountCard } from '@shared/interfaces/dtos/account/dataAccountCard
 import { creditCardStatus, creditUrgency } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 
 // - Constant's Imports
+import { MS_PER_DAY } from '@shared/constants/global/date/date'
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
 import { AccountTypeDetails } from '@shared/constants/global/account/accountDetails'
 
@@ -17,9 +18,6 @@ import { AccountDetails } from '@shared/types/global/account/accountTypeType'
 
 /** Payment is treated as urgent from this many days out. */
 const DUE_SOON_DAYS: number = 5
-
-/** Milliseconds in a day, for the day countdown. */
-const MS_PER_DAY: number = 1000 * 60 * 60 * 24
 
 /**
  * Turns a list of accounts into the figures the dashboard shows: liquid
