@@ -2,6 +2,11 @@
 	@apply w-full rounded-md border-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm outline-0 transition-all duration-300 hover:shadow-np-input-sm-hover;
 }
 
+/* Pressed in on focus, like the text fields */
+.p-dropdown.p-focus {
+	@apply shadow-np-input-sm-focus;
+}
+
 .p-dropdown .p-inputtext {
 	@apply rounded-br-none rounded-tr-none border-none bg-transparent shadow-none;
 }
