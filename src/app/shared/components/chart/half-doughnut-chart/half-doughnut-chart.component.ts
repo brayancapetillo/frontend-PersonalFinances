@@ -11,13 +11,14 @@ import { PieChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
 
 // - Constant's Imports
-import * as themeColors from '@shared/constants/colors/themeColors'
+import { GRAY_SCALE } from '@shared/constants/colors/themeColors'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataChartPie, dataHalfDoughnutChart, typeHalfDough } from '@shared/interfaces/components/charts/dataHalfDoughnutChart'
 
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
 /**
  * Component for displaying a half doughnut chart using ECharts.
@@ -45,7 +46,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 	@Input({ required: true }) optionHalfDoughnut!: dataHalfDoughnutChart
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== CHARTS ======================+\\
 	private myChart!: echarts.EChartsType
@@ -54,7 +55,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	private colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -162,7 +163,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 				shadowBlur: 16,
 				shadowOffsetX: 10,
 				shadowOffsetY: 10,
-				shadowColor: this.darkTheme ? themeColors.shadowColorInsetDark : themeColors.shadowColorInset
+				shadowColor: this.colors.shadowInset
 			},
 			data: [{ value: 1 }]
 		}
@@ -190,12 +191,12 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 				shadowBlur: 16,
 				shadowOffsetX: -10,
 				shadowOffsetY: -10,
-				shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor
+				shadowColor: this.colors.shadow
 			},
 			data: [
 				{
 					value: 1,
-					itemStyle: { color: this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround, borderRadius: [0, 10, 0, 10] }
+					itemStyle: { color: this.colors.surface, borderRadius: [0, 10, 0, 10] }
 				}
 			]
 		}
@@ -233,12 +234,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 			value: item.value,
 			name: item.name,
 			itemStyle: {
-				color:
-					item.type === typeHalfDough.expenditure
-						? (themeColors.themeColorsGrayScale[5] ?? '#6c758b')
-						: this.darkTheme
-							? themeColors.mySurfaceGroundDark
-							: themeColors.mySurfaceGround,
+				color: item.type === typeHalfDough.expenditure ? GRAY_SCALE[5] : this.colors.surface,
 				borderRadius: item.type === typeHalfDough.expenditure ? [10, 10, 10, 10] : [0, 10, 0, 10]
 			}
 		}))
@@ -274,14 +270,14 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}
