@@ -23,11 +23,13 @@ import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 	imports: [MessagePageComponent, RouterLink],
 	template: `
 		<app-message-page
+			i18n-heading
 			heading="Tu sesión expiró"
+			i18n-detail
 			detail="Por seguridad la cerramos después de un tiempo sin usarla. Inicia sesión y te llevamos a donde estabas."
 			[icon]="icon"
 		>
-			<a class="mp-button" queryParamsHandling="preserve" [routerLink]="routes.login">Iniciar sesión</a>
+			<a i18n class="mp-button" queryParamsHandling="preserve" [routerLink]="routes.login">Iniciar sesión</a>
 		</app-message-page>
 	`
 })
