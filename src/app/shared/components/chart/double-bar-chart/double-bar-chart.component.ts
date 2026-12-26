@@ -161,7 +161,7 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 				backgroundColor: this.colors.surface,
 				borderColor: this.colors.surface,
 				textStyle: {
-					color: this.colors.axis
+					color: this.colors.textSecondary
 				},
 				extraCssText: TOOLTIP_SHADOW
 			},
@@ -169,24 +169,27 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 				show: this.optionChartBar.showLegend,
 				left: 'right',
 				textStyle: {
-					color: this.colors.axis
+					color: this.colors.textSecondary
 				}
 			},
 
 			grid: {
-				bottom: '10%'
+				left: 8,
+				right: 8,
+				bottom: 8,
+				containLabel: true
 			},
 			calculable: true,
 			xAxis: [
 				{
 					type: 'category',
 					axisLabel: {
-						color: this.colors.axis
+						color: this.colors.textSecondary
 					},
 					axisLine: {
 						show: true,
 						lineStyle: {
-							color: this.colors.axis
+							color: this.colors.textSecondary
 						}
 					},
 					data: this.generateXdataChart()
