@@ -48,8 +48,8 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 
 	//+============== GLOBAL ==============+\\
 	public information: IinformationCard = this.card(
-		'Verificación de correo electrónico',
-		'Te enviamos un enlace al registrarte. Ábrelo para confirmar tu correo y poder entrar.'
+		$localize`Verificación de correo electrónico`,
+		$localize`Te enviamos un enlace al registrarte. Ábrelo para confirmar tu correo y poder entrar.`
 	)
 
 	/** Address to send the email to again; empty when this page does not know it. */
@@ -74,7 +74,7 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 			return
 		}
 
-		const { email, isSent }: Partial<verifyEmailState> = history.state
+		const { email, isSent }: Partial<verifyEmailState> = history.state ?? {}
 		if (!email) return
 
 		this.email = email
@@ -82,12 +82,12 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 
 		this.information = isSent
 			? this.card(
-					'Verificación de correo electrónico',
-					`¡Todo está casi listo! Enviamos un correo a ${this.codifyEmail(email)}. Abre el enlace que trae para confirmar que es tuyo y poder entrar. Si no lo ves, busca en tu carpeta de spam.`
+					$localize`Verificación de correo electrónico`,
+					$localize`¡Todo está casi listo! Enviamos un correo a ${this.codifyEmail(email)}. Abre el enlace que trae para confirmar que es tuyo y poder entrar. Si no lo ves, busca en tu carpeta de spam.`
 				)
 			: this.card(
-					'No pudimos enviarte el correo',
-					`Tu cuenta ya existe, pero falló el envío a ${this.codifyEmail(email)}. Espera un momento y vuelve a intentarlo.`
+					$localize`No pudimos enviarte el correo`,
+					$localize`Tu cuenta ya existe, pero falló el envío a ${this.codifyEmail(email)}. Espera un momento y vuelve a intentarlo.`
 				)
 	}
 
@@ -106,7 +106,8 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 
 		this.subscriptions.add(
 			this.authService.resendVerification(this.email).subscribe({
-				next: () => this.toastMessage.add('success', 'Correo en camino', 'Puede tardar unos minutos. Solo funciona el último enlace.'),
+				next: () =>
+					this.toastMessage.add('success', $localize`Correo en camino`, $localize`Puede tardar unos minutos. Solo funciona el último enlace.`),
 				error: (error: unknown) => this.errorHandler.errorHandleHttp('warn', error, 'sendAccountLink')
 			})
 		)
@@ -120,24 +121,27 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	private verify(token: string): void {
-		this.information = this.card('Confirmando tu correo…', 'Solo toma un momento.')
+		this.information = this.card($localize`Confirmando tu correo…`, $localize`Solo toma un momento.`)
 
 		this.subscriptions.add(
 			this.authService.verifyEmail(token).subscribe({
 				next: () => {
 					this.isDone = true
-					this.information = this.card('¡Correo confirmado!', 'Tu cuenta está lista. Inicia sesión para empezar.')
+					this.information = this.card($localize`¡Correo confirmado!`, $localize`Tu cuenta está lista. Inicia sesión para empezar.`)
 				},
 				error: (error: unknown) => {
 					if (error instanceof HttpErrorResponse && error.status === clientErrorStatusCodes.BAD_REQUEST) {
 						this.information = this.card(
-							'Este enlace ya no funciona',
-							'Venció o te enviamos otro después. Inicia sesión con tu correo y tu contraseña, y te mandaremos uno nuevo.'
+							$localize`Este enlace ya no funciona`,
+							$localize`Venció o te enviamos otro después. Inicia sesión con tu correo y tu contraseña, y te mandaremos uno nuevo.`
 						)
 						return
 					}
 
-					this.information = this.card('No pudimos confirmar tu correo', 'El enlace sigue siendo válido. Recarga la página en unos minutos.')
+					this.information = this.card(
+						$localize`No pudimos confirmar tu correo`,
+						$localize`El enlace sigue siendo válido. Recarga la página en unos minutos.`
+					)
 					this.errorHandler.errorHandleHttp('warn', error, 'verifyEmail')
 				}
 			})
@@ -167,7 +171,7 @@ export class VerifyEmailComponent implements OnInit, OnDestroy {
 	 * @returns {IinformationCard}
 	 */
 	private card(title: string, description: string): IinformationCard {
-		return { title, description, img: 'mail.png', textButton: 'Iniciar sesión', link: APP_ROUTES.login }
+		return { title, description, img: 'mail.png', textButton: $localize`Iniciar sesión`, link: APP_ROUTES.login }
 	}
 
 	/**
