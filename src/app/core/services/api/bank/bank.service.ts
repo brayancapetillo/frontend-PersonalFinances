@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
-import { environment } from '../../../../../environments/environment.development'
+import { environment } from '../../../../../environments/environment'
 import { catchError, map, Observable, of } from 'rxjs'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { Bank } from '@shared/models/bank/bank'
