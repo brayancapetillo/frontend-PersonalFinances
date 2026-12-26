@@ -30,6 +30,7 @@ import { Model3dComponent } from '@shared/components/models/model3d/model3d.comp
 
 // -Constant's imports
 import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
+import { APP_REGION, LANGUAGES } from '@shared/constants/global/locale/locale'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 
 // -Util's imports
@@ -51,6 +52,7 @@ import { signUpDTO, signUpResultDTO } from '@shared/interfaces/dtos/auth/signUp.
 // -Service's imports
 import { ErrorHandlerService } from '@core/services/api/http/error/error-handler.service'
 import { ValidateFormService } from '@shared/services/forms/validate-form.service'
+import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { AuthService } from '@core/services/api/auth/auth.service'
@@ -86,6 +88,7 @@ export class LoginComponent {
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly libraryIcons: FaIconLibrary = inject(FaIconLibrary)
 	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
+	private readonly appearanceService: AppearanceService = inject(AppearanceService)
 	private readonly authService: AuthService = inject(AuthService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly userService: UserService = inject(UserService)
@@ -97,6 +100,12 @@ export class LoginComponent {
 	public isLogin = false
 	public readonly routes = APP_ROUTES
 	public readonly limits = FIELD_LIMITS
+
+	/** Whether there is room for the 3D model, which the design shows from the `lg` breakpoint. */
+	public readonly isWide: boolean = window.matchMedia('(min-width: 1024px)').matches
+
+	/** The particles never rest, so they are left out for whoever asked for less movement. */
+	public readonly hasParticles: boolean = !this.appearanceService.current.reduceMotion
 
 	/** Whether a form is on its way, so it is not sent twice. */
 	public isSending: boolean = false
@@ -128,7 +137,7 @@ export class LoginComponent {
 
 		// The 300 of the palette
 		this.themeColorsService.colors.pipe(take(1)).subscribe((colors: themeColors) => {
-			this.particlesOptions = particlesOptions(colors.primary[3])
+			this.particlesOptions = particlesOptions(colors.primary[3], !this.isWide)
 		})
 	}
 
@@ -286,7 +295,7 @@ export class LoginComponent {
 			email,
 			password,
 			birthday: null,
-			idLenguage: 1,
+			idLenguage: LANGUAGES[APP_REGION.language].id,
 			idSex: 1,
 			lastName: null,
 			phone: null
