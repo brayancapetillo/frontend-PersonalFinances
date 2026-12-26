@@ -8,7 +8,11 @@
 			[disabled]="secondsLeft > 0"
 			(click)="resend()"
 		>
-			{{ secondsLeft > 0 ? 'Reenviar en ' + secondsLeft + ' s' : 'Reenviar correo' }}
+			@if (secondsLeft > 0) {
+				<ng-container i18n>Reenviar en {{ secondsLeft }} s</ng-container>
+			} @else {
+				<ng-container i18n>Reenviar correo</ng-container>
+			}
 		</button>
 	}
 </app-information-card>
