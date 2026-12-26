@@ -26,12 +26,19 @@ import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MS_PER_DAY } from '@shared/constants/global/date/date'
 import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
 
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
+// - Util's Imports
+import { roundMoney } from '@shared/utils/format/money'
+import { buildMonthPeriod } from '@shared/utils/date/date'
+
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { BudgetService } from '@core/services/api/budget/budget.service'
@@ -56,9 +63,6 @@ import {
 
 // - Constant's Imports
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
 
 /**
  * How far the spending may run ahead of the elapsed time, in percentage
@@ -94,6 +98,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly budgetService: BudgetService = inject(BudgetService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
@@ -150,6 +155,10 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		this.unsavedChanges.watch(() => this.hasChanges)
+	}
+
 	/**
 	 * Resolves the signed in user, then loads the current month.
 	 *
@@ -157,7 +166,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -453,6 +462,21 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 
 	//&====================== PRIVATE ======================&\\
 	/**
+	 * Whether something typed, in the form or in the row being edited, is not
+	 * saved yet.
+	 *
+	 * @private
+	 * @returns {boolean}
+	 */
+	private get hasChanges(): boolean {
+		if (this.isFormOpen && (this.formCategory !== null || this.formAmount !== null)) return true
+
+		const edited: budgetCard | undefined = this.cards.find((card: budgetCard) => card.id === this.editingId)
+
+		return edited !== undefined && this.editAmount !== edited.amount
+	}
+
+	/**
 	 * Requests the overview plus the category catalogue.
 	 *
 	 * @private
@@ -550,12 +574,12 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 					categoryName: budget.categoryName,
 					amount: budget.amount,
 					spent: budget.spent,
-					remaining: this.round(remaining),
-					overspent: this.round(Math.max(budget.spent - budget.amount, 0)),
+					remaining: roundMoney(remaining),
+					overspent: roundMoney(Math.max(budget.spent - budget.amount, 0)),
 					usage: Math.round(usage),
 					usageBar: Math.min(Math.round(usage), 100),
 					state: this.stateOf(usage),
-					dailyAllowance: daysLeft > 0 ? this.round(remaining / daysLeft) : 0
+					dailyAllowance: daysLeft > 0 ? roundMoney(remaining / daysLeft) : 0
 				}
 			})
 			.sort((first: budgetCard, second: budgetCard) => {
@@ -575,9 +599,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {budgetPace}
 	 */
 	private toPace(budgets: budgetListItem[]): budgetPace {
-		const budgeted: number = this.round(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.amount, 0))
-		const spent: number = this.round(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.spent, 0))
-		const available: number = this.round(budgeted - spent)
+		const budgeted: number = roundMoney(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.amount, 0))
+		const spent: number = roundMoney(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.spent, 0))
+		const available: number = roundMoney(budgeted - spent)
 
 		const usage: number = budgeted > 0 ? (spent / budgeted) * 100 : 0
 		const elapsed: number = this.elapsedShare()
@@ -591,7 +615,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 			usageBar: Math.min(Math.round(usage), 100),
 			elapsed: Math.round(elapsed),
 			daysLeft: daysLeft,
-			dailyAllowance: available > 0 && daysLeft > 0 ? this.round(available / daysLeft) : 0,
+			dailyAllowance: available > 0 && daysLeft > 0 ? roundMoney(available / daysLeft) : 0,
 			verdict: this.verdictOf(budgeted, usage, elapsed)
 		}
 	}
@@ -679,23 +703,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 		const start: Date = this.period.from > startOfToday ? this.period.from : startOfToday
 		const endOfDay: Date = new Date(end.getFullYear(), end.getMonth(), end.getDate())
 
-		const days: number = Math.round((endOfDay.getTime() - start.getTime()) / 86400000) + 1
+		const days: number = Math.round((endOfDay.getTime() - start.getTime()) / MS_PER_DAY) + 1
 
 		return Math.max(days, 0)
-	}
-
-	/**
-	 * Builds the range for the month a date falls in.
-	 *
-	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
-	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
-
-		return { from: from, to: to, label: from.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
 	}
 
 	/**
@@ -708,7 +718,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private shiftPeriod(months: number): void {
 		if (this.idUser === 0) return
 
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.closeForm()
 		this.cancelEdit()
 		this.cancelRemove()
@@ -734,16 +744,5 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 			dailyAllowance: 0,
 			verdict: 'noPlan'
 		}
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
 	}
 }
