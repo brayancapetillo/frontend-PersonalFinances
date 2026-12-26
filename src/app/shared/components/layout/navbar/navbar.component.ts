@@ -12,6 +12,7 @@ import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-a
 // -FontAwesome imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import {
+	faArrowRightArrowLeft,
 	faBarsStaggered,
 	faBell,
 	faCalendarCheck,
@@ -85,6 +86,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 		search: faMagnifyingGlass,
 		add: faPlus,
 		transaction: faReceipt,
+		transfer: faArrowRightArrowLeft,
 		account: faWallet,
 		light: faSun,
 		dark: faMoon,
@@ -290,6 +292,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Opens the transfer form.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addTransfer(): void {
+		this.openMenu = null
+		this.quickActions.addTransfer()
+	}
+
+	/**
 	 * Opens the account form.
 	 *
 	 * @public
@@ -356,6 +369,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	private sectionOf(url: string): string {
 		const path: string = url.split(/[?#]/)[0]
 
-		return DASHBOARD_SECTIONS.find((section: sidebarRoute) => path === `/dashboard/${section.routeLink}`)?.name ?? ''
+		return DASHBOARD_SECTIONS.find((section: sidebarRoute) => path === `${APP_ROUTES.dashboard}/${section.routeLink}`)?.name ?? ''
 	}
 }
