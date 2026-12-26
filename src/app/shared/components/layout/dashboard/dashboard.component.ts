@@ -7,14 +7,14 @@ import { Subscription } from 'rxjs'
 import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.component'
 import { NavbarComponent } from '@shared/components/layout/navbar/navbar.component'
 
+// - Constant's Imports
+import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboardSections'
+
 // - Interface's Imports
 import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 
 // - Service's Imports
 import { ProfileService } from '@core/services/api/user/profile.service'
-
-// -FontAwesome imports
-import { faHouse, faChartSimple, faGears, faCreditCard, faCoins, faBullseye, faHandHoldingDollar } from '@fortawesome/free-solid-svg-icons'
 
 /**
  * Dashboard component of the application.
@@ -46,15 +46,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 *
 	 * @type {sidebarRoute[]}
 	 */
-	public sidebarRoute: sidebarRoute[] = [
-		{ icon: faHouse, name: 'home', routeLink: 'home' },
-		{ icon: faChartSimple, name: 'analitycs', routeLink: 'analitycs' },
-		{ icon: faCreditCard, name: 'cards', routeLink: 'cards' },
-		{ icon: faCoins, name: 'transactions', routeLink: 'transactions' },
-		{ icon: faHandHoldingDollar, name: 'budgets', routeLink: 'budgets' },
-		{ icon: faBullseye, name: 'goals', routeLink: 'goals' },
-		{ icon: faGears, name: 'settings', routeLink: 'settings' }
-	]
+	public sidebarRoute: sidebarRoute[] = [...DASHBOARD_SECTIONS]
 
 	/**
 	 * Loads the profile once for the whole section: the navbar, the sidebar and
