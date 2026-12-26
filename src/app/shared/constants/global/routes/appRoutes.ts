@@ -4,6 +4,7 @@ export const APP_ROUTES = {
 	login: '/auth/login',
 	sessionExpired: '/auth/sessionExpired',
 	verifyEmail: '/auth/verifyEmail',
+	twoFactor: '/auth/twoFactor',
 	forgotPassword: '/auth/forgotPassword',
 	dashboard: '/dashboard',
 	home: '/dashboard/home',
