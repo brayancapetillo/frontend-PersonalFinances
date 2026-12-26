@@ -112,8 +112,8 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	//+============== THIRD PARTIES ================+\\
 	public thirdParties: { value: boolean; name: string }[] = [
-		{ value: true, name: 'Sí' },
-		{ value: false, name: 'No' }
+		{ value: true, name: $localize`Sí` },
+		{ value: false, name: $localize`No` }
 	]
 	//+============ TRANSACTION TYPES ==============+\\
 	public transactionType: transactionType[] = []
@@ -145,7 +145,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			await Promise.all([this.loadCategories(), this.loadCategoriesType(), this.loadTransactionsType(), this.loadAccountsUser()])
 			if (this.editing !== undefined) this.fillForm(this.editing)
 		} catch (error: unknown) {
-			this.messagePNG.add('warn', 'Ocurrió un error al cargar el componente.', 'Intente nuevamente más tarde.')
+			this.messagePNG.add('warn', $localize`No se pudo cargar el formulario.`, $localize`Inténtalo de nuevo más tarde.`)
 		}
 	}
 
@@ -175,7 +175,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 				this.userData = userData
 			},
 			error: () => {
-				this.messagePNG.add('error', 'No se pudo obtener los datos del usuario.', 'Intente nuevamente más tarde.')
+				this.messagePNG.add('error', $localize`No se pudieron obtener tus datos.`, $localize`Inténtalo de nuevo más tarde.`)
 			}
 		})
 	}
@@ -264,9 +264,9 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		if (saved === null) return
 
 		if (this.editing === undefined) {
-			this.messagePNG.add('success', 'Transacción registrada', `El saldo de ${account.value?.name} ya la incluye.`)
+			this.messagePNG.add('success', $localize`Transacción registrada`, $localize`El saldo de ${account.value?.name} ya la incluye.`)
 		} else {
-			this.messagePNG.add('success', 'Transacción actualizada', 'Los cambios se guardaron.')
+			this.messagePNG.add('success', $localize`Transacción actualizada`, $localize`Los cambios se guardaron.`)
 		}
 		this.refDinamicDialog.close({ register: true })
 	}
