@@ -38,16 +38,20 @@ import { toInputDate } from '@shared/utils/date/date'
 import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { SessionService } from '@core/services/auth/session/session.service'
+import { RegionService } from '@core/services/auth/theme/region.service'
 import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 import { ThemeService } from '@core/services/auth/theme/theme.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { ImageService } from '@shared/services/files/image.service'
 
 // - Interface's Imports
+import { region } from '@shared/interfaces/region/region'
 import { sexOption, userProfile } from '@shared/interfaces/dtos/user/profile.dto'
 import { accentName, appearance } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
+import { APP_REGION } from '@shared/constants/global/locale/locale'
+import { CURRENCY_OPTIONS, LANGUAGE_OPTIONS } from '@shared/constants/global/locale/regionOptions'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
@@ -104,12 +108,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	private readonly profileService: ProfileService = inject(ProfileService)
 	private readonly sessionService: SessionService = inject(SessionService)
 	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly regionService: RegionService = inject(RegionService)
 	private readonly appearanceService: AppearanceService = inject(AppearanceService)
 	private readonly imageService: ImageService = inject(ImageService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly limits = FIELD_LIMITS
+
+	public readonly region: region = APP_REGION
+	public readonly languages = LANGUAGE_OPTIONS
+	public readonly currencies = CURRENCY_OPTIONS
 
 	public readonly icons = {
 		signOut: faRightFromBracket,
@@ -122,10 +131,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
 	/** The section menu, in reading order. */
 	public readonly sections: readonly settingsMenuItem[] = [
-		{ id: 'profile', name: 'Perfil', icon: faUser },
-		{ id: 'security', name: 'Seguridad', icon: faLock },
-		{ id: 'appearance', name: 'Apariencia', icon: faPalette },
-		{ id: 'jobs', name: 'Programados', icon: faCalendarCheck }
+		{ id: 'profile', name: $localize`Perfil`, icon: faUser },
+		{ id: 'security', name: $localize`Seguridad`, icon: faLock },
+		{ id: 'appearance', name: $localize`Apariencia`, icon: faPalette },
+		{ id: 'jobs', name: $localize`Programados`, icon: faCalendarCheck }
 	]
 
 	public readonly accents = ACCENTS
@@ -311,7 +320,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 				})
 				.subscribe((done: boolean) => {
 					this.isSavingProfile = false
-					if (done) this.toastMessage.add('success', 'Perfil actualizado', 'Tus datos se guardaron correctamente.')
+					if (done) this.toastMessage.add('success', $localize`Perfil actualizado`, $localize`Tus datos se guardaron correctamente.`)
 				})
 		)
 	}
@@ -344,9 +353,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		if (file === undefined || this.isSavingPhoto) return
 
 		try {
-			this.savePhoto(await this.imageService.toProfilePhoto(file), 'Foto actualizada')
+			this.savePhoto(await this.imageService.toProfilePhoto(file), $localize`Foto actualizada`)
 		} catch {
-			this.toastMessage.add('error', 'No se pudo leer la imagen', 'Prueba con una foto en formato JPG, PNG o WebP.')
+			this.toastMessage.add('error', $localize`No se pudo leer la imagen`, $localize`Prueba con una foto en formato JPG, PNG o WebP.`)
 		}
 	}
 
@@ -357,7 +366,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public removePhoto(): void {
-		this.savePhoto(null, 'Foto eliminada')
+		this.savePhoto(null, $localize`Foto eliminada`)
 	}
 
 	//&===================== SECURITY ======================&\\
@@ -380,7 +389,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
 				this.passwordForm.reset()
 				this.arePasswordsVisible = false
-				this.toastMessage.add('success', 'Contraseña actualizada', 'Úsala la próxima vez que inicies sesión.')
+				this.toastMessage.add('success', $localize`Contraseña actualizada`, $localize`Úsala la próxima vez que inicies sesión.`)
 			})
 		)
 	}
@@ -463,6 +472,28 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Makes the texts and the colours easier to read, or goes back.
+	 *
+	 * @public
+	 * @param {boolean} highContrast - True to turn it on.
+	 * @returns {void}
+	 */
+	public setHighContrast(highContrast: boolean): void {
+		this.appearanceService.update({ highContrast: highContrast })
+	}
+
+	/**
+	 * Changes the language or the currency, which loads the page again.
+	 *
+	 * @public
+	 * @param {Partial<region>} changes - What to change.
+	 * @returns {void}
+	 */
+	public setRegion(changes: Partial<region>): void {
+		this.regionService.update(changes)
+	}
+
+	/**
 	 * Goes back to the original look.
 	 *
 	 * @public
@@ -525,7 +556,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		this.subscriptions.add(
 			this.profileService.updatePhoto(photo).subscribe((done: boolean) => {
 				this.isSavingPhoto = false
-				if (done) this.toastMessage.add('success', message, 'Ya se ve en toda la aplicación.')
+				if (done) this.toastMessage.add('success', message, $localize`Ya se ve en toda la aplicación.`)
 			})
 		)
 	}
