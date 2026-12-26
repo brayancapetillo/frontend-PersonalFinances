@@ -1,4 +1,12 @@
-<aside [ngClass]="{ '!w-24': isToggleBar }" class="flex h-dvh w-72 flex-col bg-surface-ground px-8 py-4 shadow-np-3xl transition-all duration-300">
+<!-- On a phone the menu opens over the page, so there is something to press to close it -->
+@if (!isToggleBar) {
+	<div class="fixed inset-0 z-40 bg-black/30 md:hidden" aria-hidden="true" (click)="close()"></div>
+}
+
+<aside
+	[ngClass]="{ '!w-24 max-md:invisible max-md:-translate-x-full': isToggleBar }"
+	class="flex h-dvh w-72 flex-col bg-surface-ground px-8 py-4 shadow-np-3xl transition-all duration-300 max-md:fixed max-md:left-0 max-md:top-0 max-md:z-50"
+>
 	<div class="flex items-center gap-4">
 		<img class="w-8" src="/assets/images/logo.png" alt="" />
 		<div
@@ -86,7 +94,7 @@
 					class="flex origin-left text-nowrap font-semibold text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
 					routerLinkActive="text-primary-400"
 				>
-					Log out
+					Cerrar sesión
 				</div>
 			</div>
 		</button>
