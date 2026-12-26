@@ -26,4 +26,7 @@ export class MessagePageComponent {
 	@Input({ required: true }) heading!: string
 	@Input({ required: true }) detail!: string
 	@Input({ required: true }) icon!: IconDefinition
+
+	/** Turn off inside the dashboard, which already has its `main`. */
+	@Input() isWholePage: boolean = true
 }
