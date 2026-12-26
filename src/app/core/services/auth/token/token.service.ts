@@ -6,24 +6,34 @@ import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { cookies } from '@shared/constants/cookies/cookies'
 
 // - Interface's Imports
-import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 
 // - Service's Imports
-import { CookieOptions, CookieService } from 'ngx-cookie-service'
+import { CookieService } from 'ngx-cookie-service'
 
 // - Dependency's Imports
 import { jwtDecode, JwtPayload } from 'jwt-decode'
 
-/**
- * Path a token could have been stored under by an older version, which wrote
- * them without one. A cookie can only be deleted from the path it was written
- * on, and while it is there it hides the one at the root.
- */
-const OLD_PATH: string = APP_ROUTES.dashboard
+/** What the application remembers of a session. None of it opens anything. */
+interface sessionInfo extends signInSummary {
+	/** ISO string */
+	expiresAt: string
+	/** Whether it outlives the browser, because the user asked for it */
+	isRemembered: boolean
+}
+
+/** Cookies where older versions kept the tokens, within reach of any script, and the paths they used. */
+const OLD_COOKIES: readonly string[] = ['token', 'refreshToken', 'rememberSession']
+const OLD_PATHS: readonly string[] = ['/', APP_ROUTES.dashboard]
 
 /**
- * The tokens of the session, as the browser keeps them. Nobody else reads or
- * writes their cookies.
+ * The session, as this side knows it.
+ *
+ * The access token lives only in memory, and what renews it is in a cookie that
+ * only the API reads: a script that slipped into a page finds nothing to take
+ * away. What stays in a readable cookie is who the user is and until when, so a
+ * page that just loaded knows whether there is a session to renew.
  */
 @Injectable({
 	providedIn: 'root'
@@ -32,24 +42,22 @@ export class TokenService {
 	//+===================== SERVICES =====================+\\
 	private readonly cookieService: CookieService = inject(CookieService)
 
+	/** Gone when the page reloads; the session gets another one. */
+	private token: string = ''
+
+	constructor() {
+		for (const path of OLD_PATHS) for (const name of OLD_COOKIES) this.cookieService.delete(name, path)
+	}
+
 	/**
-	 * Token that signs the requests. It lasts a few minutes.
+	 * Token that signs the requests. It lasts a few minutes, and it is no longer
+	 * used once the session ends, even if that was in another tab.
 	 *
 	 * @public
 	 * @returns {string} Empty when there is none.
 	 */
 	public get accessToken(): string {
-		return this.cookieService.get(cookies.token)
-	}
-
-	/**
-	 * Token that gets a new access token. It lasts a few days.
-	 *
-	 * @public
-	 * @returns {string} Empty when there is none.
-	 */
-	public get refreshToken(): string {
-		return this.cookieService.get(cookies.refreshToken)
+		return this.hasTokens ? this.token : ''
 	}
 
 	/**
@@ -63,82 +71,90 @@ export class TokenService {
 	}
 
 	/**
-	 * Whether there is a session: the access token is in force, or there is a
-	 * refresh token in force to get another one.
+	 * Whether there is a session: the access token is in force, or the session
+	 * can still be renewed to get another one.
 	 *
 	 * @public
 	 * @returns {boolean}
 	 */
 	public get hasSession(): boolean {
-		return this.hasAccess || this.isInForce(this.refreshToken)
+		return this.hasAccess || Date.parse(this.info?.expiresAt ?? '') > Date.now()
 	}
 
 	/**
-	 * Whether there is any token, in force or not. It tells a session that ended
-	 * from a visitor who never had one.
+	 * Whether there was a session, in force or not. It tells one that ended from
+	 * a visitor who never had one.
 	 *
 	 * @public
 	 * @returns {boolean}
 	 */
 	public get hasTokens(): boolean {
-		return this.accessToken !== '' || this.refreshToken !== ''
+		return this.cookieService.check(cookies.sessionInfo)
 	}
 
 	/**
-	 * Whether the session outlives the browser, because the user asked for it.
+	 * Whose session it is.
 	 *
 	 * @public
-	 * @returns {boolean}
+	 * @returns {signInSummary | null} Null when there is none.
 	 */
-	public get isRemembered(): boolean {
-		return this.cookieService.check(cookies.rememberSession)
+	public get user(): signInSummary | null {
+		const info: sessionInfo | null = this.info
+
+		return info !== null ? { id: info.id, name: info.name } : null
 	}
 
 	/**
-	 * Stores the tokens of a session.
+	 * Keeps a session that was opened or renewed.
 	 *
-	 * A session that is remembered is kept for as long as its refresh token is
-	 * good, and every renewal extends it. Without an expiry date the browser
-	 * drops the cookies when it closes.
+	 * One that is remembered is kept for as long as it can be renewed, and every
+	 * renewal extends it. Without an expiry date the browser drops the cookie
+	 * when it closes, the same as the one of the API.
 	 *
 	 * @public
-	 * @param {tokenSummary} tokens - Tokens to store.
+	 * @param {sessionDTO} session - What the API answered.
 	 * @param {boolean} isRemembered - Whether it outlives the browser. A renewal leaves it as it was.
 	 * @returns {void}
 	 */
-	public save(tokens: tokenSummary, isRemembered: boolean = this.isRemembered): void {
-		this.delete(OLD_PATH)
+	public save({ accessToken, expiresAt }: sessionDTO, isRemembered: boolean = this.info?.isRemembered ?? false): void {
+		const { id, name }: signInSummary = jwtDecode<signInSummary>(accessToken)
+		const info: sessionInfo = { id, name, expiresAt, isRemembered }
 
-		// On a server with HTTPS they never travel without it
-		const secure: boolean = location.protocol === 'https:'
-
-		const options: CookieOptions = {
+		this.token = accessToken
+		this.cookieService.set(cookies.sessionInfo, JSON.stringify(info), {
 			path: '/',
 			sameSite: 'Lax',
-			secure,
-			expires: isRemembered ? this.expiryOf(tokens.refreshToken) : undefined
-		}
-
-		this.cookieService.set(cookies.token, tokens.accessToken, options)
-		this.cookieService.set(cookies.refreshToken, tokens.refreshToken, options)
-
-		if (isRemembered) this.cookieService.set(cookies.rememberSession, '1', options)
-		else this.cookieService.delete(cookies.rememberSession, '/')
+			secure: location.protocol === 'https:',
+			expires: isRemembered ? new Date(expiresAt) : undefined
+		})
 	}
 
 	/**
-	 * Drops the tokens.
+	 * Forgets the session on this side.
 	 *
 	 * @public
 	 * @returns {void}
 	 */
 	public clear(): void {
-		this.delete(OLD_PATH)
-		this.delete('/')
-		this.cookieService.delete(cookies.rememberSession, '/')
+		this.token = ''
+		this.cookieService.delete(cookies.sessionInfo, '/')
 	}
 
 	//&===================== PRIVATE ======================&\\
+	/**
+	 * What is remembered of the session.
+	 *
+	 * @private
+	 * @returns {sessionInfo | null} Null when there is nothing, or it cannot be read.
+	 */
+	private get info(): sessionInfo | null {
+		try {
+			return JSON.parse(this.cookieService.get(cookies.sessionInfo) || 'null')
+		} catch {
+			return null
+		}
+	}
+
 	/**
 	 * Whether a token can be read and has not expired. Only the server can tell
 	 * whether it is authentic, and it does so on every request.
@@ -148,37 +164,12 @@ export class TokenService {
 	 * @returns {boolean}
 	 */
 	private isInForce(token: string): boolean {
-		const expiry: Date | undefined = this.expiryOf(token)
-
-		return expiry !== undefined && expiry.getTime() > Date.now()
-	}
-
-	/**
-	 * When a token expires.
-	 *
-	 * @private
-	 * @param {string} token - Token to read.
-	 * @returns {Date | undefined} Undefined when it cannot be read or does not say.
-	 */
-	private expiryOf(token: string): Date | undefined {
 		try {
 			const { exp }: JwtPayload = jwtDecode<JwtPayload>(token)
 
-			return exp !== undefined ? new Date(exp * 1000) : undefined
+			return exp !== undefined && exp * 1000 > Date.now()
 		} catch {
-			return undefined
+			return false
 		}
-	}
-
-	/**
-	 * Deletes the cookies of the tokens from a path.
-	 *
-	 * @private
-	 * @param {string} path - Path they were written on.
-	 * @returns {void}
-	 */
-	private delete(path: string): void {
-		this.cookieService.delete(cookies.token, path)
-		this.cookieService.delete(cookies.refreshToken, path)
 	}
 }
