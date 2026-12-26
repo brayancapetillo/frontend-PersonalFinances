@@ -27,6 +27,34 @@ const TOO_MANY_ATTEMPTS: customHttpErrorResponse = {
 	}
 }
 
+/** Asked for before touching how the account is protected. */
+const WRONG_PASSWORD: customHttpErrorResponse = {
+	customTitle: 'Contraseña actual incorrecta',
+	customMessage: 'La contraseña actual no coincide. Revísala e inténtalo de nuevo.',
+	status: clientErrorStatusCodes.BAD_REQUEST,
+	error: {
+		message: 'current password is incorrect',
+		error: {
+			status: clientErrorStatusCodes.BAD_REQUEST,
+			name: 'HttpError'
+		}
+	}
+}
+
+/**
+ * A code of the two-step verification that is wrong. The API answers with one
+ * status when signing in and with another one inside the application.
+ *
+ * @param {number} status - Status it comes with.
+ * @returns {customHttpErrorResponse}
+ */
+const wrongCode = (status: number): customHttpErrorResponse => ({
+	customTitle: 'Código incorrecto',
+	customMessage: 'Cada código sirve una vez y cambia cada 30 segundos. Escribe el que se ve ahora en tu aplicación.',
+	status,
+	error: { message: 'incorrect code', error: { status, name: 'HttpError' } }
+})
+
 @Injectable({
 	providedIn: 'root'
 })
@@ -86,6 +114,14 @@ export class ErrorHandlerService {
 				},
 				TOO_MANY_ATTEMPTS
 			]
+		},
+		signInTwoFactor: {
+			title: 'Error al comprobar el código',
+			errors: [wrongCode(clientErrorStatusCodes.FORBIDDEN), TOO_MANY_ATTEMPTS]
+		},
+		twoFactor: {
+			title: 'Error en la verificación en dos pasos',
+			errors: [WRONG_PASSWORD, wrongCode(clientErrorStatusCodes.BAD_REQUEST), TOO_MANY_ATTEMPTS]
 		},
 		sendAccountLink: {
 			title: 'Error al enviar el correo',
@@ -498,18 +534,7 @@ export class ErrorHandlerService {
 		changePassword: {
 			title: 'Error al cambiar la contraseña',
 			errors: [
-				{
-					customTitle: 'Contraseña actual incorrecta',
-					customMessage: 'La contraseña actual no coincide. Revísala e inténtalo de nuevo.',
-					status: clientErrorStatusCodes.BAD_REQUEST,
-					error: {
-						message: 'current password is incorrect',
-						error: {
-							status: clientErrorStatusCodes.BAD_REQUEST,
-							name: 'HttpError'
-						}
-					}
-				},
+				WRONG_PASSWORD,
 				{
 					customTitle: 'Es la misma contraseña',
 					customMessage: 'La contraseña nueva tiene que ser distinta de la actual.',
