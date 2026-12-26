@@ -51,7 +51,7 @@
 		<app-card [customClasses]="'px-6 py-6'">
 			<div class="flex flex-wrap items-end justify-between gap-6">
 				<div class="flex min-w-0 flex-col gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Gastado del plan</span>
+					<span class="mp-overline">Gastado del plan</span>
 					<div class="flex flex-wrap items-baseline gap-2">
 						<span class="text-3xl font-semibold text-base-color">{{ pace.spent | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 						<span class="text-base text-base-color-secundary"> de {{ pace.budgeted | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} </span>
@@ -60,7 +60,7 @@
 				</div>
 
 				<div class="flex flex-col items-end gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Disponible</span>
+					<span class="mp-overline">Disponible</span>
 					<span class="text-2xl font-semibold" [ngClass]="pace.available < 0 ? 'text-danger' : 'text-success'">
 						{{ pace.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 					</span>
@@ -92,7 +92,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Presupuestado</span>
+						<span class="mp-overline">Presupuestado</span>
 						<span class="text-xl font-semibold text-base-color">{{ pace.budgeted | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 					</div>
 					<fa-icon class="text-base-color-secundary" [icon]="icons.plan" />
@@ -102,7 +102,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Categorías excedidas</span>
+						<span class="mp-overline">Categorías excedidas</span>
 						<span class="text-xl font-semibold" [ngClass]="exceededCount > 0 ? 'text-danger' : 'text-base-color'">{{ exceededCount }}</span>
 					</div>
 					<fa-icon [ngClass]="exceededCount > 0 ? 'text-danger' : 'text-base-color-secundary'" [icon]="icons.exceeded" />
@@ -112,7 +112,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Sin presupuesto</span>
+						<span class="mp-overline">Sin presupuesto</span>
 						<span class="text-xl font-semibold" [ngClass]="unbudgeted.length > 0 ? 'text-warning' : 'text-base-color'">
 							{{ unbudgeted.length }}
 						</span>
@@ -132,7 +132,7 @@
 
 				<div class="flex flex-wrap items-end gap-4">
 					<div class="flex min-w-0 flex-1 basis-64 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="budget-category">Categoría</label>
+						<label class="mp-overline" for="budget-category">Categoría</label>
 						<select id="budget-category" class="mp-field mp-field-select" [(ngModel)]="formCategory">
 							<option [ngValue]="null">Selecciona una categoría</option>
 							@for (item of availableCategories; track item.id) {
@@ -142,7 +142,7 @@
 					</div>
 
 					<div class="flex basis-48 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="budget-amount">Monto</label>
+						<label class="mp-overline" for="budget-amount">Monto</label>
 						<input id="budget-amount" type="number" min="1" step="1" class="mp-field" placeholder="0" [(ngModel)]="formAmount" />
 					</div>
 
