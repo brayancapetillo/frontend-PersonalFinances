@@ -30,6 +30,7 @@ import { InputComponent } from '@shared/components/form/input/input.component'
 // -Model's imports
 import { AccountType } from '@shared/models/accountType/accountType'
 import { Bank } from '@shared/models/bank/bank'
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { BankService } from '@core/services/api/bank/bank.service'
 import { firstValueFrom, Subscription } from 'rxjs'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
@@ -67,6 +68,7 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 
 	private readonly accountTypeService: AccountTypeService = inject(AccountTypeService)
 	private readonly accountService: AccountService = inject(AccountService)
@@ -105,6 +107,10 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 
 	//+=============== ACCOUNT TYPES ================+\\
 	public accountsType: AccountType[] = []
+
+	constructor() {
+		this.unsavedChanges.watch(() => this.formCard.dirty, 'dialog')
+	}
 
 	async ngOnInit(): Promise<void> {
 		await this.loadComponent()
