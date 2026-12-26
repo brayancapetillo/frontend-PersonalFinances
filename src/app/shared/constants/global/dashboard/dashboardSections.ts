@@ -9,13 +9,13 @@ import { faBullseye, faChartSimple, faCoins, faCreditCard, faGears, faHandHoldin
  * navbar, the search and the browser tab all take the name from here.
  */
 export const DASHBOARD_SECTIONS: readonly sidebarRoute[] = [
-	{ icon: faHouse, name: 'Inicio', routeLink: 'home' },
-	{ icon: faChartSimple, name: 'Análisis', routeLink: 'analitycs' },
-	{ icon: faCreditCard, name: 'Cuentas', routeLink: 'cards' },
-	{ icon: faCoins, name: 'Transacciones', routeLink: 'transactions' },
-	{ icon: faHandHoldingDollar, name: 'Presupuestos', routeLink: 'budgets' },
-	{ icon: faBullseye, name: 'Metas', routeLink: 'goals' },
-	{ icon: faGears, name: 'Configuración', routeLink: 'settings' }
+	{ icon: faHouse, name: $localize`Inicio`, routeLink: 'home' },
+	{ icon: faChartSimple, name: $localize`Análisis`, routeLink: 'analitycs' },
+	{ icon: faCreditCard, name: $localize`Cuentas`, routeLink: 'cards' },
+	{ icon: faCoins, name: $localize`Transacciones`, routeLink: 'transactions' },
+	{ icon: faHandHoldingDollar, name: $localize`Presupuestos`, routeLink: 'budgets' },
+	{ icon: faBullseye, name: $localize`Metas`, routeLink: 'goals' },
+	{ icon: faGears, name: $localize`Configuración`, routeLink: 'settings' }
 ]
 
 /**
