@@ -1,6 +1,6 @@
 // - Angular Imports
 import { RouterOutlet } from '@angular/router'
-import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { Subscription } from 'rxjs'
 
 // - Component's Imports
@@ -39,6 +39,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly profileService: ProfileService = inject(ProfileService)
 
+	@ViewChild('content', { static: true }) private readonly content!: ElementRef<HTMLElement>
+
 	private readonly subscriptions: Subscription = new Subscription()
 
 	/**
@@ -58,6 +60,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.subscriptions.add(this.profileService.load().subscribe())
+	}
+
+	/**
+	 * Takes whoever uses the keyboard past the menu and the bar. The address
+	 * does not change: it belongs to the router.
+	 *
+	 * @public
+	 * @param {Event} event - Click or key on the link.
+	 * @returns {void}
+	 */
+	public skipToContent(event: Event): void {
+		event.preventDefault()
+		this.content.nativeElement.focus()
 	}
 
 	/**
