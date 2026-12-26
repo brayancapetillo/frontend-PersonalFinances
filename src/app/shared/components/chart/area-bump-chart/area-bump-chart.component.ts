@@ -153,7 +153,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 				backgroundColor: this.colors.surface,
 				borderColor: this.colors.surface,
 				textStyle: {
-					color: this.colors.axis
+					color: this.colors.textSecondary
 				},
 				extraCssText: TOOLTIP_SHADOW
 			},
@@ -168,12 +168,12 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 					type: 'category',
 					boundaryGap: false,
 					axisLabel: {
-						color: this.colors.axis
+						color: this.colors.textSecondary
 					},
 					axisLine: {
 						show: true,
 						lineStyle: {
-							color: this.colors.axis
+							color: this.colors.textSecondary
 						}
 					},
 					data: this.generateXdataChart()
