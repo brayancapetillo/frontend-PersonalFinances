@@ -11,7 +11,7 @@
 
 <section class="flex flex-col gap-6 pb-12">
 	<!--
-		HEADER — period on the left, the one primary action on the right.
+		HEADER — period on the left, the actions on the right.
 	-->
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex items-center gap-3">
@@ -36,10 +36,16 @@
 			</button>
 		</div>
 
-		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransaction()">
-			<fa-icon [icon]="icons.add" />
-			<span>Nueva transacción</span>
-		</button>
+		<div class="flex flex-wrap items-center gap-3">
+			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransfer()">
+				<fa-icon [icon]="icons.transfer" />
+				<span>Transferir</span>
+			</button>
+			<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransaction()">
+				<fa-icon [icon]="icons.add" />
+				<span>Nueva transacción</span>
+			</button>
+		</div>
 	</header>
 
 	<!--
@@ -141,6 +147,7 @@
 				<button type="button" [ngClass]="directionClass('all')" (click)="setDirection('all')">Todo</button>
 				<button type="button" [ngClass]="directionClass('income')" (click)="setDirection('income')">Ingresos</button>
 				<button type="button" [ngClass]="directionClass('expense')" (click)="setDirection('expense')">Gastos</button>
+				<button type="button" [ngClass]="directionClass('transfer')" (click)="setDirection('transfer')">Transferencias</button>
 			</div>
 
 			@if (hasFilters) {
@@ -173,8 +180,8 @@
 		what stops the table's own width from pushing the calendar out of the
 		container once the gap is added.
 	-->
-	<div class="flex flex-col gap-6 xl:flex-row">
-		<div class="flex min-w-0 flex-col xl:flex-[2_1_0%]">
+	<div class="flex flex-col gap-6 2xl:flex-row">
+		<div class="flex min-w-0 flex-col 2xl:flex-[2_1_0%]">
 			<app-card class="h-full" [customClasses]="'px-6 py-5'">
 				@if (isLoading) {
 					<div class="flex flex-col gap-3">
@@ -183,7 +190,59 @@
 						}
 					</div>
 				} @else if (visible.length > 0) {
-					<app-table-simple [dataTable]="dataTable" [columns]="columnTable" [currencyCode]="currencyCode" class="w-full" />
+					<app-table-simple [dataTable]="dataTable" [columns]="columnTable" [currencyCode]="currencyCode" [actions]="rowActions" class="w-full" />
+
+					<ng-template #rowActions let-index>
+						@if (visible[index]; as entry) {
+							<div class="flex justify-end gap-2">
+								@if (pendingRemoval === entry) {
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										aria-label="No, conservarlo"
+										pTooltip="Conservar"
+										tooltipPosition="bottom"
+										(click)="askRemove(null)"
+									>
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+										aria-label="Sí, eliminarlo"
+										pTooltip="Sí, eliminar"
+										tooltipPosition="bottom"
+										(click)="confirmRemove(entry)"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								} @else {
+									@if (entry.kind === 'transaction') {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											aria-label="Editar"
+											pTooltip="Editar"
+											tooltipPosition="bottom"
+											(click)="edit(entry.item)"
+										>
+											<fa-icon [icon]="icons.edit" />
+										</button>
+									}
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										aria-label="Eliminar"
+										pTooltip="Eliminar"
+										tooltipPosition="bottom"
+										(click)="askRemove(entry)"
+									>
+										<fa-icon [icon]="icons.remove" />
+									</button>
+								}
+							</div>
+						}
+					</ng-template>
 				} @else {
 					<!--
 						Two different empty states: an untouched month that simply has
@@ -205,7 +264,7 @@
 			</app-card>
 		</div>
 
-		<div class="flex min-w-0 flex-col xl:flex-1">
+		<div class="flex min-w-0 flex-col 2xl:flex-1">
 			<app-card class="h-full" [customClasses]="'px-6 py-5'">
 				<h5 class="mb-4 dark:!text-base-color-secundary">Actividad del mes</h5>
 
