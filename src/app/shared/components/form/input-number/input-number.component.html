@@ -6,6 +6,14 @@
 		<fa-icon [icon]="icon"></fa-icon>
 	</div>
 	<div class="w-[calc(100%-2.5rem)]">
-		<p-inputNumber [formControl]="control" [placeholder]="placeHolder" mode="currency" currency="USD" locale="en-US" />
+		<p-inputNumber
+			[ariaLabel]="label"
+			[formControl]="control"
+			[placeholder]="placeHolder"
+			mode="currency"
+			[currency]="currencyCode"
+			[locale]="locale"
+			currencyDisplay="narrowSymbol"
+		/>
 	</div>
 </div>
