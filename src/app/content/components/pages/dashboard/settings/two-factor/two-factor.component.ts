@@ -167,7 +167,7 @@ export class TwoFactorComponent implements OnDestroy {
 				if (!done) return
 
 				this.close()
-				this.toastMessage.add('success', 'Verificación desactivada', 'Para entrar solo te pediremos tu contraseña.')
+				this.toastMessage.add('success', $localize`Verificación desactivada`, $localize`Para entrar solo te pediremos tu contraseña.`)
 			})
 		)
 	}
@@ -181,9 +181,9 @@ export class TwoFactorComponent implements OnDestroy {
 	public async copyCodes(): Promise<void> {
 		try {
 			await navigator.clipboard.writeText(this.recoveryCodes.join('\n'))
-			this.toastMessage.add('success', 'Códigos copiados', 'Pégalos en un lugar seguro.')
+			this.toastMessage.add('success', $localize`Códigos copiados`, $localize`Pégalos en un lugar seguro.`)
 		} catch {
-			this.toastMessage.add('error', 'No se pudieron copiar', 'Descárgalos o anótalos a mano.')
+			this.toastMessage.add('error', $localize`No se pudieron copiar`, $localize`Descárgalos o anótalos a mano.`)
 		}
 	}
 
