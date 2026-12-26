@@ -91,7 +91,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	public readonly form = this.formBuilder.nonNullable.group({
 		isIncome: [true],
 		name: ['', [Validators.required, Validators.maxLength(FIELD_LIMITS.name), Validators.pattern(/\S/)]],
-		amount: [0, [Validators.required, Validators.min(0.01), Validators.max(FIELD_LIMITS.amount)]],
+		amount: [0, [Validators.required, Validators.min(FIELD_LIMITS.minAmount), Validators.max(FIELD_LIMITS.amount)]],
 		idAccount: [0, Validators.min(1)],
 		idCategory: [0, Validators.min(1)],
 		idTransactionType: [0, Validators.min(1)],
