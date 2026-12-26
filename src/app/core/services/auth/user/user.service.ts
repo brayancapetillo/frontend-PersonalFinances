@@ -6,11 +6,8 @@ import { BehaviorSubject, Observable } from 'rxjs'
 import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 
-// - Constant's Imports
-import { cookies } from '@shared/constants/cookies/cookies'
-
 // - Service's Imports
-import { CookieService } from 'ngx-cookie-service'
+import { TokenService } from '@core/services/auth/token/token.service'
 
 // - Dependency's Imports
 import { jwtDecode } from 'jwt-decode'
@@ -19,15 +16,13 @@ import { jwtDecode } from 'jwt-decode'
 	providedIn: 'root'
 })
 export class UserService {
-	private readonly cookieService: CookieService = inject(CookieService)
-	private readonly token: string = this.cookieService.get(cookies.token)
-	private readonly refreshToken: string = this.cookieService.get(cookies.refreshToken)
+	private readonly tokenService: TokenService = inject(TokenService)
 
 	private $dataUser: BehaviorSubject<signInSummary> = new BehaviorSubject<signInSummary>({ id: 0, name: '' })
 	constructor() {
-		if (this.token && this.refreshToken) {
-			this.setUserByToken({ accessToken: this.token, refreshToken: this.refreshToken })
-		}
+		const { accessToken, refreshToken }: tokenSummary = this.tokenService
+
+		if (accessToken && refreshToken) this.setUserByToken({ accessToken, refreshToken })
 	}
 
 	get getUser(): Observable<signInSummary> {
@@ -38,10 +33,17 @@ export class UserService {
 		this.$dataUser.next(user)
 	}
 
-	public async setUserByToken(tokens: tokenSummary): Promise<void> {
+	/**
+	 * Opens or renews the session with the tokens of the API.
+	 *
+	 * @public
+	 * @param {tokenSummary} tokens - Tokens of the session.
+	 * @param {boolean} isRemembered - Whether it outlives the browser. Left out, it stays as it was.
+	 * @returns {Promise<void>}
+	 */
+	public async setUserByToken(tokens: tokenSummary, isRemembered?: boolean): Promise<void> {
 		try {
-			this.cookieService.set(cookies.token, tokens.accessToken, { path: '/' })
-			this.cookieService.set(cookies.refreshToken, tokens.refreshToken, { path: '/' })
+			this.tokenService.save(tokens, isRemembered)
 
 			const decodeToken = jwtDecode(tokens.accessToken) as signInSummary
 			const { id, name } = decodeToken
