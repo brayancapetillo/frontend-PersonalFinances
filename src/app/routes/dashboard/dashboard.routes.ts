@@ -36,5 +36,5 @@ export default [
 		runGuardsAndResolvers: 'paramsOrQueryParamsChange'
 	},
 	{ path: '', pathMatch: 'full', redirectTo: 'home' },
-	{ path: '**', component: NotFoundComponent, title: 'Página no encontrada | Personal Finances' }
+	{ path: '**', component: NotFoundComponent, data: { isInsideDashboard: true }, title: $localize`Página no encontrada | Personal Finances` }
 ] as Routes
