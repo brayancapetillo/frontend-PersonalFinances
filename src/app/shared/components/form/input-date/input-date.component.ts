@@ -19,4 +19,6 @@ export class InputDateComponent {
 	@Input({ required: false }) appendTo: string | 'body' | 'ng-container' | 'target' = 'target'
 	@Input({ required: false }) showTime!: boolean
 	@Input({ required: false }) hourFormat!: string
+	/** Last day that can be chosen. */
+	@Input({ required: false }) maxDate!: Date
 }
