@@ -1,0 +1,89 @@
+@if (isLoading) {
+	<p-skeleton height="16rem" borderRadius="1rem" />
+} @else if (accounts.length < 2) {
+	<div class="flex flex-col items-center gap-2 py-12 text-center">
+		<h5 class="dark:!text-base-color">Necesitas dos cuentas</h5>
+		<p class="max-w-md text-sm text-base-color-secundary">Una transferencia mueve dinero entre tus cuentas. Agrega otra y vuelve a intentarlo.</p>
+	</div>
+} @else {
+	<form class="flex flex-col gap-6 pb-6" [formGroup]="form" (ngSubmit)="save()">
+		<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
+			<div class="flex flex-col gap-2">
+				<label class="mp-label" for="transfer-from">Desde</label>
+				<select id="transfer-from" class="mp-field mp-field-select" formControlName="idFromAccount">
+					<option [ngValue]="0" disabled>Elige una cuenta</option>
+					@for (account of accounts; track account.id) {
+						<option [ngValue]="account.id">{{ account.name }}</option>
+					}
+				</select>
+				@if (form.controls.idFromAccount.touched && form.controls.idFromAccount.invalid) {
+					<span class="text-xs text-danger">Elige de dónde sale el dinero.</span>
+				}
+			</div>
+			<div class="flex flex-col gap-2">
+				<label class="mp-label" for="transfer-to">Hacia</label>
+				<select id="transfer-to" class="mp-field mp-field-select" formControlName="idToAccount">
+					<option [ngValue]="0" disabled>Elige una cuenta</option>
+					@for (account of destinations; track account.id) {
+						<option [ngValue]="account.id">{{ account.name }}</option>
+					}
+				</select>
+				@if (form.controls.idToAccount.touched && form.controls.idToAccount.invalid) {
+					<span class="text-xs text-danger">Elige a dónde llega el dinero.</span>
+				}
+			</div>
+			<div class="flex flex-col gap-2">
+				<label class="mp-label" for="transfer-amount">Monto</label>
+				<input
+					id="transfer-amount"
+					type="number"
+					inputmode="decimal"
+					step="0.01"
+					min="0"
+					class="mp-field"
+					placeholder="0.00"
+					formControlName="amount"
+				/>
+				@if (form.controls.amount.touched && form.controls.amount.invalid) {
+					<span class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
+				}
+				@if (debt > 0) {
+					<button type="button" class="mp-button mp-button-secondary self-start px-4 py-2 text-xs" (click)="payAll()">
+						Pagar todo: {{ debtLabel }}
+					</button>
+				}
+			</div>
+			<div class="flex flex-col gap-2">
+				<label class="mp-label" for="transfer-date">Fecha</label>
+				<input id="transfer-date" type="date" class="mp-field" [max]="today" formControlName="transferDate" />
+				@if (form.controls.transferDate.touched && form.controls.transferDate.invalid) {
+					<span class="text-xs text-danger">Elige una fecha.</span>
+				}
+			</div>
+			<div class="col-span-full flex flex-col gap-2">
+				<label class="mp-label" for="transfer-description">Descripción</label>
+				<input
+					id="transfer-description"
+					type="text"
+					class="mp-field"
+					[attr.maxlength]="limits.name"
+					placeholder="Opcional"
+					formControlName="description"
+				/>
+			</div>
+		</div>
+
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<div class="flex flex-col text-sm text-base-color-secundary" aria-live="polite">
+				@for (line of outcome; track $index) {
+					<span>{{ line }}</span>
+				} @empty {
+					<span>No cuenta como ingreso ni como gasto.</span>
+				}
+			</div>
+			<button type="submit" class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+				{{ debt > 0 ? 'Registrar pago' : 'Transferir' }}
+			</button>
+		</div>
+	</form>
+}
