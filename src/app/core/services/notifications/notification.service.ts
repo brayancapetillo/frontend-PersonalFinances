@@ -1,13 +1,17 @@
 // - Angular Imports
 import { inject, Injectable } from '@angular/core'
-import { CurrencyPipe } from '@angular/common'
 import { BehaviorSubject, forkJoin, map, Observable, Subscription } from 'rxjs'
 
 // -FontAwesome imports
 import { faBullseye, faCalendarCheck, faCreditCard, faHandHoldingDollar } from '@fortawesome/free-solid-svg-icons'
 
 // - Constant's Imports
+import { MS_PER_DAY } from '@shared/constants/global/date/date'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
+
+// - Util's Imports
+import { formatMoney } from '@shared/utils/format/money'
 
 // - Interface's Imports
 import { appNotification } from '@shared/interfaces/components/navbar/navbar'
@@ -32,12 +36,6 @@ const GOAL_SOON_DAYS: number = 15
 /** How many days a movement that registered itself stays announced. */
 const JOB_NEWS_DAYS: number = 3
 
-/** Milliseconds in a day, for the day countdown. */
-const MS_PER_DAY: number = 86400000
-
-/** Currency of the amounts in the notices. */
-const CURRENCY_CODE: string = 'MXN'
-
 /** The most pressing first. */
 const SEVERITY_ORDER: Record<appNotification['severity'], number> = { danger: 0, warning: 1, info: 2 }
 
@@ -60,8 +58,6 @@ export class NotificationService {
 	private readonly goalService: GoalService = inject(GoalService)
 	private readonly scheduledJobService: ScheduledJobService = inject(ScheduledJobService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
-
-	private readonly currencyPipe: CurrencyPipe = new CurrencyPipe('es-MX')
 
 	//+===================== SUBJECTS =====================+\\
 	private readonly notifications$: BehaviorSubject<appNotification[]> = new BehaviorSubject<appNotification[]>([])
@@ -161,8 +157,8 @@ export class NotificationService {
 				icon: faCreditCard,
 				severity: card.urgency === 'overdue' ? 'danger' : 'warning',
 				title: card.urgency === 'overdue' ? `Pago vencido de ${card.name}` : `Pago próximo de ${card.name}`,
-				detail: `Debes ${this.money(card.used)} · ${this.dueLabel(card.daysToDue ?? 0)}`,
-				link: '/dashboard/cards',
+				detail: `Debes ${formatMoney(card.used)} · ${this.dueLabel(card.daysToDue ?? 0)}`,
+				link: APP_ROUTES.cards,
 				isRead: false
 			}))
 	}
@@ -185,8 +181,8 @@ export class NotificationService {
 					icon: faHandHoldingDollar,
 					severity: isExceeded ? 'danger' : 'warning',
 					title: isExceeded ? `Te pasaste en ${budget.categoryName}` : `${budget.categoryName} está cerca del límite`,
-					detail: `Llevas ${this.money(budget.spent)} de ${this.money(budget.amount)}`,
-					link: '/dashboard/budgets',
+					detail: `Llevas ${formatMoney(budget.spent)} de ${formatMoney(budget.amount)}`,
+					link: APP_ROUTES.budgets,
 					isRead: false
 				}
 			})
@@ -208,8 +204,8 @@ export class NotificationService {
 				icon: faBullseye,
 				severity: days < 0 ? 'danger' : 'info',
 				title: days < 0 ? `Venció tu meta ${goal.name}` : `Tu meta ${goal.name} está por vencer`,
-				detail: `Faltan ${this.money(goal.targetAmount - goal.currentAmount)} · ${this.dueLabel(days)}`,
-				link: '/dashboard/goals',
+				detail: `Faltan ${formatMoney(goal.targetAmount - goal.currentAmount)} · ${this.dueLabel(days)}`,
+				link: APP_ROUTES.goals,
 				isRead: false
 			}))
 	}
@@ -231,8 +227,8 @@ export class NotificationService {
 				icon: faCalendarCheck,
 				severity: 'info',
 				title: `Se registró ${job.name}`,
-				detail: `${this.money(job.isIncome ? job.amount : -job.amount)} · ${days <= 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}`,
-				link: '/dashboard/transactions',
+				detail: `${formatMoney(job.isIncome ? job.amount : -job.amount)} · ${days <= 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}`,
+				link: APP_ROUTES.transactions,
 				isRead: false
 			}))
 	}
@@ -335,16 +331,5 @@ export class NotificationService {
 		if (days === -1) return 'venció ayer'
 
 		return days > 0 ? `vence en ${days} días` : `venció hace ${Math.abs(days)} días`
-	}
-
-	/**
-	 * An amount of money, written the way the screens write it.
-	 *
-	 * @private
-	 * @param {number} value - Amount to format.
-	 * @returns {string}
-	 */
-	private money(value: number): string {
-		return this.currencyPipe.transform(value, CURRENCY_CODE, 'symbol-narrow', '1.2-2') ?? ''
 	}
 }
