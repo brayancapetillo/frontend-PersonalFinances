@@ -16,4 +16,6 @@ export interface appearance {
 	/** Base text size in pixels: everything is measured in rem, so all of it scales */
 	fontSize: number
 	reduceMotion: boolean
+	/** Darker texts and colours on the light theme, brighter on the dark one */
+	highContrast: boolean
 }
