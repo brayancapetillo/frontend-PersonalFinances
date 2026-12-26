@@ -4,7 +4,16 @@
 	<!-- +============= HEADER: PERIOD =============+ -->
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex items-center gap-3">
-			<button type="button" (click)="previousPeriod()" pTooltip="Mes anterior" tooltipPosition="bottom" class="mp-icon-button">
+			<button
+				type="button"
+				(click)="previousPeriod()"
+				i18n-pTooltip
+				pTooltip="Mes anterior"
+				i18n-aria-label
+				aria-label="Mes anterior"
+				tooltipPosition="bottom"
+				class="mp-icon-button"
+			>
 				<fa-icon [icon]="icons.previous" />
 			</button>
 
@@ -17,7 +26,10 @@
 				type="button"
 				(click)="nextPeriod()"
 				[disabled]="isCurrentPeriod"
+				i18n-pTooltip
 				pTooltip="Mes siguiente"
+				i18n-aria-label
+				aria-label="Mes siguiente"
 				tooltipPosition="bottom"
 				class="mp-icon-button"
 			>
@@ -29,7 +41,7 @@
 			[routerLink]="routes.transactions"
 			class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 		>
-			Ver todos los movimientos <fa-icon [icon]="icons.goTo" />
+			<ng-container i18n>Ver todos los movimientos</ng-container> <fa-icon [icon]="icons.goTo" />
 		</a>
 	</header>
 
@@ -53,10 +65,10 @@
 							>
 								<fa-icon [icon]="tile.icon" />
 							</div>
-							<h5 class="!text-base-color-secundary">{{ tile.label }}</h5>
+							<h2 class="!text-base !text-base-color-secundary">{{ tile.label }}</h2>
 						</div>
 
-						<h3 class="mt-4 !text-base-color">{{ tile.value }}</h3>
+						<p class="mt-4 text-2xl font-semibold text-base-color">{{ tile.value }}</p>
 
 						<!-- the caption carries the figure behind the headline, so the number
 						     above never has to be taken on trust -->
@@ -76,12 +88,12 @@
 				<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
 					<fa-icon [icon]="icons.chart" />
 				</div>
-				<h3 class="!text-base-color">Sin movimientos en {{ period.label }}</h3>
-				<p class="text-base-color-secundary">
+				<h3 i18n aria-level="2" class="!text-base-color">Sin movimientos en {{ period.label }}</h3>
+				<p i18n class="text-base-color-secundary">
 					Este análisis se arma con tus movimientos del periodo. Registra algunos, o muévete a otro mes con las flechas de arriba.
 				</p>
 				<a [routerLink]="routes.transactions" class="mp-button mt-2 flex items-center gap-2 font-semibold">
-					Ir a movimientos <fa-icon [icon]="icons.goTo" />
+					<ng-container i18n>Ir a movimientos</ng-container> <fa-icon [icon]="icons.goTo" />
 				</a>
 			</div>
 		</app-card>
@@ -94,8 +106,8 @@
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
 					<fa-icon class="text-base-color-secundary" [icon]="icons.income" />
-					<h4 class="!text-base-color-secundary">Ingresos vs gastos</h4>
-					<span class="text-sm text-base-color-secundary">· últimos 6 meses</span>
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Ingresos vs gastos</h4>
+					<span i18n class="text-sm text-base-color-secundary">· últimos 6 meses</span>
 				</div>
 
 				<div class="mt-4 h-80">
@@ -111,7 +123,7 @@
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
 					<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
-					<h4 class="!text-base-color-secundary">Del ingreso del mes</h4>
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Del ingreso del mes</h4>
 				</div>
 
 				<div class="mt-4 h-52">
@@ -125,13 +137,13 @@
 				<!-- the dial prints only a percentage, so the amounts go underneath -->
 				<div class="mt-2 flex justify-between gap-2 text-sm">
 					<div class="flex flex-col">
-						<span class="mp-overline">Gastado</span>
+						<span i18n class="mp-overline">Gastado</span>
 						<span class="font-semibold text-base-color">{{
 							dataHalfDoughnut.data[0].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
 						}}</span>
 					</div>
 					<div class="flex flex-col text-right">
-						<span class="mp-overline">Disponible</span>
+						<span i18n class="mp-overline">Disponible</span>
 						<span class="font-semibold text-base-color">{{
 							dataHalfDoughnut.data[1].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
 						}}</span>
@@ -146,8 +158,8 @@
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
 					<fa-icon class="text-base-color-secundary" [icon]="icons.category" />
-					<h4 class="!text-base-color-secundary">Gasto por categoría</h4>
-					<span class="text-sm text-base-color-secundary">· contra el mes anterior</span>
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gasto por categoría</h4>
+					<span i18n class="text-sm text-base-color-secundary">· contra el mes anterior</span>
 				</div>
 
 				<div class="mt-4 h-80">
@@ -163,7 +175,7 @@
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
 					<fa-icon class="text-base-color-secundary" [icon]="icons.savings" />
-					<h4 class="!text-base-color-secundary">Tasa de ahorro</h4>
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Tasa de ahorro</h4>
 				</div>
 
 				<div class="mt-4 h-52">
@@ -174,7 +186,7 @@
 					}
 				</div>
 
-				<div class="mt-2 text-center text-sm text-base-color-secundary">
+				<div i18n class="mt-2 text-center text-sm text-base-color-secundary">
 					{{ dataSavingsGauge.value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} de
 					{{ dataSavingsGauge.maxvalue | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 				</div>
@@ -185,7 +197,7 @@
 		<app-card [customClasses]="'px-6 py-4'">
 			<div class="flex items-center gap-2">
 				<fa-icon class="text-base-color-secundary" [icon]="icons.daily" />
-				<h4 class="!text-base-color-secundary">Actividad de gasto por día</h4>
+				<h4 i18n aria-level="2" class="!text-base-color-secundary">Actividad de gasto por día</h4>
 			</div>
 
 			<div class="mt-4 h-56">
@@ -204,14 +216,14 @@
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="flex items-center gap-2">
 						<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
-						<h4 class="!text-base-color-secundary">Gastos más grandes del periodo</h4>
+						<h4 i18n aria-level="2" class="!text-base-color-secundary">Gastos más grandes del periodo</h4>
 					</div>
 
 					<a
 						[routerLink]="routes.transactions"
 						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 					>
-						Ver todos <fa-icon [icon]="icons.goTo" />
+						<ng-container i18n>Ver todos</ng-container> <fa-icon [icon]="icons.goTo" />
 					</a>
 				</div>
 
@@ -221,7 +233,7 @@
 					} @else if (dataTable.length > 0) {
 						<app-table-simple [dataTable]="dataTable" [columns]="columnTable" class="w-full" />
 					} @else {
-						<p class="py-10 text-center text-base-color-secundary">No hay gastos que listar en {{ period.label }}.</p>
+						<p i18n class="py-10 text-center text-base-color-secundary">No hay gastos que listar en {{ period.label }}.</p>
 					}
 				</div>
 			</app-card>
@@ -230,7 +242,7 @@
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
 					<fa-icon class="text-base-color-secundary" [icon]="icons.account" />
-					<h4 class="!text-base-color-secundary">Gasto por cuenta</h4>
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gasto por cuenta</h4>
 				</div>
 
 				<div class="mt-6 flex flex-col gap-5">
@@ -247,6 +259,7 @@
 										<span class="font-semibold text-base-color">{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 										@if (changeLabel(row)) {
 											<span
+												i18n-pTooltip
 												pTooltip="Contra el mes anterior"
 												tooltipPosition="left"
 												class="mp-chip {{ isGoodChange(row) ? 'text-success' : 'text-danger' }}"
@@ -260,10 +273,10 @@
 									<div class="mp-meter-value bg-primary-400" [style.width.%]="row.share"></div>
 								</div>
 
-								<span class="text-xs text-base-color-secundary">{{ row.share }}% del gasto del periodo</span>
+								<span i18n class="text-xs text-base-color-secundary">{{ row.share }}% del gasto del periodo</span>
 							</div>
 						} @empty {
-							<p class="py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+							<p i18n class="py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
 						}
 					}
 				</div>
