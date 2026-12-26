@@ -1,8 +1,8 @@
 // - Angular Imports
 import { Component, inject, Input, OnChanges, OnDestroy } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { RouterModule } from '@angular/router'
-import { Observable, Subscription } from 'rxjs'
+import { NavigationEnd, Router, RouterModule } from '@angular/router'
+import { filter, Observable, Subscription } from 'rxjs'
 
 // - Component's Imports
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
@@ -39,6 +39,7 @@ import { ThemeService } from '@core/services/auth/theme/theme.service'
 })
 export class SidebarComponent implements OnChanges, OnDestroy {
 	//+===================== SERVICES =====================+\\
+	private readonly router: Router = inject(Router)
 	private readonly libraryIcons: FaIconLibrary = inject(FaIconLibrary)
 	private readonly themeService: ThemeService = inject(ThemeService)
 	private readonly sessionService: SessionService = inject(SessionService)
@@ -59,6 +60,9 @@ export class SidebarComponent implements OnChanges, OnDestroy {
 	public isToggleBar: boolean = true
 	private themeSubscription!: Subscription
 
+	/** Matches on a phone, where the menu covers the page instead of sitting beside it. */
+	private readonly phone: MediaQueryList = window.matchMedia('(max-width: 767px)')
+
 	/**
 	 * Constructor of the component.
 	 *
@@ -72,6 +76,15 @@ export class SidebarComponent implements OnChanges, OnDestroy {
 		this.themeSubscription = this.themeService.toggleBar.subscribe((state: boolean) => {
 			this.isToggleBar = state
 		})
+
+		// On a phone it starts closed, and choosing a section closes it again
+		if (this.phone.matches) this.close()
+
+		this.themeSubscription.add(
+			this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+				if (this.phone.matches) this.close()
+			})
+		)
 	}
 
 	/**
@@ -85,6 +98,15 @@ export class SidebarComponent implements OnChanges, OnDestroy {
 		for (const route of this.routesApp) {
 			this.libraryIcons.addIcons(route.icon)
 		}
+	}
+
+	/**
+	 * Collapses the menu; on a phone that hides it.
+	 * @public
+	 * @returns {void}
+	 */
+	public close(): void {
+		this.themeService.toggleBar = true
 	}
 
 	/**
