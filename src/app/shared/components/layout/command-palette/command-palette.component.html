@@ -7,6 +7,7 @@
 		class="mp-popover relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden"
 		role="dialog"
 		aria-modal="true"
+		i18n-aria-label
 		aria-label="Buscar en la aplicación"
 		(mousedown)="$event.stopPropagation()"
 	>
@@ -16,20 +17,32 @@
 				#searchInput
 				type="text"
 				class="w-full bg-transparent text-base text-base-color outline-none placeholder:text-base-color-secundary"
+				i18n-placeholder
 				placeholder="Busca una pantalla, cuenta o movimiento"
 				autocomplete="off"
 				role="combobox"
 				aria-expanded="true"
 				aria-controls="search-results"
+				i18n-aria-label
 				aria-label="Buscar"
 				[attr.aria-activedescendant]="activeId || null"
 				[(ngModel)]="query"
 				(ngModelChange)="search()"
 			/>
-			<button type="button" class="mp-key shrink-0 cursor-pointer" tabindex="-1" aria-label="Cerrar la búsqueda" (click)="closed.emit()">Esc</button>
+			<button
+				i18n
+				type="button"
+				class="mp-key shrink-0 cursor-pointer"
+				tabindex="-1"
+				i18n-aria-label
+				aria-label="Cerrar la búsqueda"
+				(click)="closed.emit()"
+			>
+				Esc
+			</button>
 		</div>
 
-		<div id="search-results" class="overflow-y-auto px-5 py-3" role="listbox" aria-label="Resultados">
+		<div id="search-results" class="overflow-y-auto px-5 py-3" role="listbox" i18n-aria-label aria-label="Resultados">
 			@for (group of groups; track group.name) {
 				<div role="group" [attr.aria-label]="group.name">
 					<p class="px-3 pb-2 pt-3 text-xs font-semibold uppercase tracking-wide text-base-color-secundary">{{ group.name }}</p>
@@ -57,14 +70,18 @@
 				</div>
 			} @empty {
 				<p class="px-3 py-8 text-center text-sm text-base-color-secundary">
-					{{ isLoading ? 'Buscando…' : 'No encontramos nada con "' + query + '"' }}
+					@if (isLoading) {
+						<ng-container i18n>Buscando…</ng-container>
+					} @else {
+						<ng-container i18n>No encontramos nada con "{{ query }}"</ng-container>
+					}
 				</p>
 			}
 		</div>
 
 		<div class="flex gap-6 px-6 pb-5 pt-4 text-xs text-base-color-secundary max-sm:hidden">
-			<span><kbd class="mp-key">↑</kbd> <kbd class="mp-key">↓</kbd> moverte</span>
-			<span><kbd class="mp-key">Enter</kbd> elegir</span>
+			<span><kbd class="mp-key">↑</kbd> <kbd class="mp-key">↓</kbd> <ng-container i18n>moverte</ng-container></span>
+			<span i18n><kbd class="mp-key">Enter</kbd> elegir</span>
 		</div>
 	</div>
 </div>
