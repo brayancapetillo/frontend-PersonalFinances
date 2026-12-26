@@ -24,7 +24,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { DialogService } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
@@ -35,10 +34,11 @@ import { CreditCardComponent } from '@shared/components/media/credit-card/credit
 import { AreaBumpChartComponent } from '@shared/components/chart/area-bump-chart/area-bump-chart.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { HalfDoughnutChartComponent } from '@shared/components/chart/half-doughnut-chart/half-doughnut-chart.component'
-import { AccountFormComponent } from '@shared/components/form-templates/account/account-form/account-form.component'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { AccountService } from '@core/services/api/account/account.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
@@ -107,12 +107,13 @@ const TOP_ACCOUNT_SERIES: number = 4
 export class CardsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly accountService: AccountService = inject(AccountService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly toastMessageService: ToastMessageService = inject(ToastMessageService)
-	private readonly dialogService: DialogService = inject(DialogService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
@@ -207,6 +208,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: accountsPayload) => this.apply(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -251,17 +253,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addAccount(): void {
-		const reference = this.dialogService.open(AccountFormComponent, {
-			header: 'Nueva cuenta',
-			contentStyle: { height: '100%', overflow: 'auto' },
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addAccount()
 	}
 
 	/**
@@ -309,7 +301,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 				if (!removed) return
 
 				this.toastMessageService.add('success', 'Cuenta eliminada', `Se eliminó ${account.name}`)
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
