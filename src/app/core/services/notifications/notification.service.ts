@@ -156,8 +156,8 @@ export class NotificationService {
 				id: `card-${card.account.id}-${card.paymentDueDate?.toISOString().slice(0, 10)}-${card.urgency}`,
 				icon: faCreditCard,
 				severity: card.urgency === 'overdue' ? 'danger' : 'warning',
-				title: card.urgency === 'overdue' ? `Pago vencido de ${card.name}` : `Pago próximo de ${card.name}`,
-				detail: `Debes ${formatMoney(card.used)} · ${this.dueLabel(card.daysToDue ?? 0)}`,
+				title: card.urgency === 'overdue' ? $localize`Pago vencido de ${card.name}` : $localize`Pago próximo de ${card.name}`,
+				detail: $localize`Debes ${formatMoney(card.used)} · ${this.dueLabel(card.daysToDue ?? 0)}`,
 				link: APP_ROUTES.cards,
 				isRead: false
 			}))
@@ -180,8 +180,8 @@ export class NotificationService {
 					id: `budget-${budget.id}-${isExceeded ? 'exceeded' : 'warning'}`,
 					icon: faHandHoldingDollar,
 					severity: isExceeded ? 'danger' : 'warning',
-					title: isExceeded ? `Te pasaste en ${budget.categoryName}` : `${budget.categoryName} está cerca del límite`,
-					detail: `Llevas ${formatMoney(budget.spent)} de ${formatMoney(budget.amount)}`,
+					title: isExceeded ? $localize`Te pasaste en ${budget.categoryName}` : $localize`${budget.categoryName} está cerca del límite`,
+					detail: $localize`Llevas ${formatMoney(budget.spent)} de ${formatMoney(budget.amount)}`,
 					link: APP_ROUTES.budgets,
 					isRead: false
 				}
@@ -203,8 +203,8 @@ export class NotificationService {
 				id: `goal-${goal.id}-${goal.targetDate.slice(0, 10)}-${days < 0 ? 'overdue' : 'soon'}`,
 				icon: faBullseye,
 				severity: days < 0 ? 'danger' : 'info',
-				title: days < 0 ? `Venció tu meta ${goal.name}` : `Tu meta ${goal.name} está por vencer`,
-				detail: `Faltan ${formatMoney(goal.targetAmount - goal.currentAmount)} · ${this.dueLabel(days)}`,
+				title: days < 0 ? $localize`Venció tu meta ${goal.name}` : $localize`Tu meta ${goal.name} está por vencer`,
+				detail: $localize`Faltan ${formatMoney(goal.targetAmount - goal.currentAmount)} · ${this.dueLabel(days)}`,
 				link: APP_ROUTES.goals,
 				isRead: false
 			}))
@@ -226,8 +226,8 @@ export class NotificationService {
 				id: `job-${job.id}-${job.lastRunDate}`,
 				icon: faCalendarCheck,
 				severity: 'info',
-				title: `Se registró ${job.name}`,
-				detail: `${formatMoney(job.isIncome ? job.amount : -job.amount)} · ${days <= 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}`,
+				title: $localize`Se registró ${job.name}`,
+				detail: $localize`${formatMoney(job.isIncome ? job.amount : -job.amount)} · ${days <= 0 ? $localize`hoy` : days === 1 ? $localize`ayer` : $localize`hace ${days} días`}`,
 				link: APP_ROUTES.transactions,
 				isRead: false
 			}))
@@ -326,10 +326,10 @@ export class NotificationService {
 	 * @returns {string}
 	 */
 	private dueLabel(days: number): string {
-		if (days === 0) return 'vence hoy'
-		if (days === 1) return 'vence mañana'
-		if (days === -1) return 'venció ayer'
+		if (days === 0) return $localize`vence hoy`
+		if (days === 1) return $localize`vence mañana`
+		if (days === -1) return $localize`venció ayer`
 
-		return days > 0 ? `vence en ${days} días` : `venció hace ${Math.abs(days)} días`
+		return days > 0 ? $localize`vence en ${days} días` : $localize`venció hace ${Math.abs(days)} días`
 	}
 }
