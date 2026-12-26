@@ -1,0 +1,28 @@
+<div class="flex items-center justify-between gap-4 px-6 pt-5">
+	<h5 class="!text-base-color">Avisos</h5>
+	@if (hasUnread) {
+		<button type="button" class="text-xs font-semibold text-primary-400 hover:underline" (click)="readAll.emit()">Marcar como leídos</button>
+	}
+</div>
+
+<ul class="flex max-h-96 flex-col gap-2 overflow-y-auto p-4">
+	@for (item of notifications; track item.id) {
+		<li>
+			<button type="button" class="mp-popover-item" (click)="chosen.emit(item)">
+				<fa-icon class="mp-popover-icon" [ngClass]="severityClass(item.severity)" [icon]="item.icon"></fa-icon>
+				<span class="min-w-0 flex-1" [ngClass]="{ 'opacity-60': item.isRead }">
+					<span class="block text-base-color">{{ item.title }}</span>
+					<span class="block text-xs font-normal text-base-color-secundary">{{ item.detail }}</span>
+				</span>
+				@if (!item.isRead) {
+					<span class="h-2 w-2 shrink-0 rounded-full bg-primary-400"><span class="sr-only">Sin leer</span></span>
+				}
+			</button>
+		</li>
+	} @empty {
+		<li class="flex flex-col items-center gap-3 px-3 py-8 text-center text-sm text-base-color-secundary">
+			<fa-icon class="flex text-2xl text-success" [icon]="emptyIcon"></fa-icon>
+			Estás al día. Aquí verás pagos próximos, presupuestos por agotarse y metas por vencer.
+		</li>
+	}
+</ul>
