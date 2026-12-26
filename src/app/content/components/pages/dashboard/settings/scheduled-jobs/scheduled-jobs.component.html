@@ -1,0 +1,246 @@
+<div class="flex flex-col gap-6">
+	<div class="flex flex-col gap-1">
+		<h3 class="dark:!text-base-color">Programados</h3>
+		<span class="text-sm text-base-color-secundary">Ingresos y gastos que se registran solos en su día.</span>
+	</div>
+
+	@if (isLoading) {
+		<p-skeleton height="12rem" borderRadius="1rem" />
+	} @else if (hasFailed) {
+		<div class="mp-panel items-center py-12 text-center" role="alert">
+			<h5 class="dark:!text-base-color">No pudimos cargar tus programados</h5>
+			<p class="max-w-md text-sm text-base-color-secundary">
+				El servidor no respondió como esperábamos. Revisa que el backend esté encendido y con la base de datos actualizada.
+			</p>
+			<button type="button" class="mp-button px-5 py-2 text-sm" (click)="load()">Reintentar</button>
+		</div>
+	} @else {
+		<!-- FORM -->
+		@if (isFormOpen) {
+			<form class="mp-panel" [formGroup]="form" (ngSubmit)="save()">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<h5 class="dark:!text-base-color">{{ editingId === null ? 'Nuevo programado' : 'Editar programado' }}</h5>
+					<div class="mp-segment" role="group" aria-label="Tipo de movimiento">
+						<button
+							type="button"
+							class="mp-segment-option"
+							[ngClass]="{ 'mp-segment-option-active': form.controls.isIncome.value }"
+							[attr.aria-pressed]="form.controls.isIncome.value"
+							(click)="setDirection(true)"
+						>
+							Ingreso
+						</button>
+						<button
+							type="button"
+							class="mp-segment-option"
+							[ngClass]="{ 'mp-segment-option-active': !form.controls.isIncome.value }"
+							[attr.aria-pressed]="!form.controls.isIncome.value"
+							(click)="setDirection(false)"
+						>
+							Gasto
+						</button>
+					</div>
+				</div>
+
+				<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-name">Nombre</label>
+						<input id="job-name" type="text" class="mp-field" maxlength="100" placeholder="Nómina, renta, Netflix…" formControlName="name" />
+						@if (form.controls.name.touched && form.controls.name.invalid) {
+							<span class="text-xs text-danger">Ponle un nombre para reconocerlo.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-amount">Monto</label>
+						<input id="job-amount" type="number" inputmode="decimal" step="0.01" min="0" class="mp-field" formControlName="amount" />
+						@if (form.controls.amount.touched && form.controls.amount.invalid) {
+							<span class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-account">Cuenta</label>
+						<select id="job-account" class="mp-field mp-field-select" formControlName="idAccount">
+							@for (account of accounts; track account.id) {
+								<option [value]="account.id">{{ account.name }}</option>
+							}
+						</select>
+					</div>
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-category">Categoría</label>
+						<select id="job-category" class="mp-field mp-field-select" formControlName="idCategory">
+							<option [value]="0" disabled>Elige una categoría</option>
+							@for (item of visibleCategories; track item.id) {
+								<option [value]="item.id">{{ item.name }}</option>
+							}
+						</select>
+						@if (form.controls.idCategory.touched && form.controls.idCategory.invalid) {
+							<span class="text-xs text-danger">Elige una categoría.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-frequency">Se repite</label>
+						<select id="job-frequency" class="mp-field mp-field-select" formControlName="frequency">
+							@for (item of frequencies; track item.value) {
+								<option [value]="item.value">{{ item.label }}</option>
+							}
+						</select>
+					</div>
+					@if (form.controls.frequency.value === 'monthly') {
+						<div class="flex flex-col gap-2">
+							<label class="text-xs font-semibold text-base-color-secundary" for="job-day">Día del mes</label>
+							<select id="job-day" class="mp-field mp-field-select" formControlName="dayOfMonth">
+								@for (day of monthDays; track day) {
+									<option [value]="day">{{ day === 31 ? '31 (o el último día)' : day }}</option>
+								}
+							</select>
+						</div>
+					}
+					<div class="flex flex-col gap-2">
+						<label class="text-xs font-semibold text-base-color-secundary" for="job-start">Empieza el</label>
+						<input id="job-start" type="date" class="mp-field" [min]="editingId === null ? today : ''" formControlName="startDate" />
+						@if (!canAdvanceWeekend) {
+							<span class="text-xs text-base-color-secundary">Se repite contando desde este día.</span>
+						}
+					</div>
+					@if (!form.controls.isIncome.value) {
+						<div class="flex flex-col gap-2">
+							<label class="text-xs font-semibold text-base-color-secundary" for="job-type">Qué tan necesario es</label>
+							<select id="job-type" class="mp-field mp-field-select" formControlName="idTransactionType">
+								@for (type of types; track type.id) {
+									<option [value]="type.id">{{ typeLabel(type) }}</option>
+								}
+							</select>
+						</div>
+					}
+				</div>
+
+				@if (canAdvanceWeekend) {
+					<div class="flex items-center justify-between gap-4">
+						<div class="flex flex-col">
+							<span id="weekend-label" class="text-sm font-semibold text-base-color">Adelantar al viernes</span>
+							<span class="text-xs text-base-color-secundary">Si el día cae en sábado o domingo, como se paga una nómina.</span>
+						</div>
+						<button
+							type="button"
+							role="switch"
+							class="mp-switch"
+							aria-labelledby="weekend-label"
+							[attr.aria-checked]="form.controls.advanceWeekend.value"
+							(click)="form.controls.advanceWeekend.setValue(!form.controls.advanceWeekend.value)"
+						>
+							<span class="mp-switch-thumb"></span>
+						</button>
+					</div>
+				}
+
+				<div class="flex flex-wrap justify-end gap-3">
+					<button type="button" class="mp-button mp-button-secondary px-5 py-2 text-sm" (click)="closeForm()">Cancelar</button>
+					<button type="submit" class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+						{{ editingId === null ? 'Programar' : 'Guardar cambios' }}
+					</button>
+				</div>
+			</form>
+		}
+
+		<!-- LIST -->
+		@if (accounts.length === 0) {
+			<div class="mp-panel items-center py-12 text-center">
+				<h5 class="dark:!text-base-color">Primero agrega una cuenta</h5>
+				<p class="max-w-md text-sm text-base-color-secundary">Un movimiento programado necesita saber a qué cuenta entra o de cuál sale el dinero.</p>
+				<button type="button" class="mp-button px-5 py-2 text-sm" (click)="addAccount()">Agregar cuenta</button>
+			</div>
+		} @else if (jobs.length === 0 && !isFormOpen) {
+			<div class="mp-panel items-center py-12 text-center">
+				<h5 class="dark:!text-base-color">Aún no programas nada</h5>
+				<p class="max-w-md text-sm text-base-color-secundary">
+					Empieza por tu nómina: se registrará el 15 y el último día de cada mes sin que tengas que capturarla.
+				</p>
+				<div class="flex flex-wrap justify-center gap-3">
+					<button type="button" class="mp-button px-5 py-2 text-sm" (click)="openForm(true)">Programar mi nómina</button>
+					<button type="button" class="mp-button mp-button-secondary px-5 py-2 text-sm" (click)="openForm()">Otro movimiento</button>
+				</div>
+			</div>
+		} @else {
+			<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-6">
+				@for (job of jobs; track job.id) {
+					<li class="mp-panel">
+						<div class="flex items-start gap-3" [ngClass]="{ 'opacity-60': !job.isActive }">
+							<span class="mp-popover-icon" [ngClass]="job.isIncome ? 'text-success' : 'text-danger'">
+								<fa-icon class="flex" [icon]="job.isIncome ? icons.income : icons.expense" />
+							</span>
+							<div class="flex min-w-0 flex-1 flex-col">
+								<h5 class="truncate dark:!text-base-color">{{ job.name }}</h5>
+								<span class="truncate text-xs text-base-color-secundary">{{ job.accountName }} · {{ job.categoryName }}</span>
+							</div>
+							<span class="shrink-0 text-lg font-semibold" [ngClass]="job.isIncome ? 'text-success' : 'text-danger'">
+								{{ (job.isIncome ? job.amount : -job.amount) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+							</span>
+						</div>
+
+						<p class="text-sm text-base-color-secundary">{{ frequencyLabel(job) }}.</p>
+
+						@if (job.isActive) {
+							<div class="flex flex-wrap items-center gap-2" aria-label="Próximas fechas">
+								@for (day of job.upcoming; track day; let isFirst = $first) {
+									<span class="mp-chip" [ngClass]="isFirst ? 'text-primary-400' : 'text-base-color-secundary'">{{
+										toDate(day) | date: 'd MMM'
+									}}</span>
+								}
+							</div>
+						} @else {
+							<div><span class="mp-chip text-base-color-secundary">En pausa</span></div>
+						}
+
+						<div class="mt-auto flex min-h-8 items-center justify-between gap-3">
+							@if (pendingRemoval === job.id) {
+								<span class="text-sm font-semibold text-base-color">¿Eliminar este programado?</span>
+								<div class="flex gap-3">
+									<button type="button" class="mp-icon-button mp-icon-button-sm" aria-label="No, conservarlo" (click)="askRemove(null)">
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+										aria-label="Sí, eliminarlo"
+										(click)="confirmRemove(job)"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								</div>
+							} @else {
+								<div class="flex items-center gap-3">
+									<button
+										type="button"
+										role="switch"
+										class="mp-switch"
+										[attr.aria-label]="'Registrar ' + job.name + ' automáticamente'"
+										[attr.aria-checked]="job.isActive"
+										(click)="toggle(job)"
+									>
+										<span class="mp-switch-thumb"></span>
+									</button>
+									@if (job.lastRunDate !== null) {
+										<span class="text-xs text-base-color-secundary">Último: {{ toDate(job.lastRunDate) | date: 'd MMM y' }}</span>
+									}
+								</div>
+								<div class="flex gap-3">
+									<button type="button" class="mp-icon-button mp-icon-button-sm" [attr.aria-label]="'Editar ' + job.name" (click)="edit(job)">
+										<fa-icon [icon]="icons.edit" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										[attr.aria-label]="'Eliminar ' + job.name"
+										(click)="askRemove(job.id)"
+									>
+										<fa-icon [icon]="icons.remove" />
+									</button>
+								</div>
+							}
+						</div>
+					</li>
+				}
+			</ul>
+		}
+	}
+</div>
