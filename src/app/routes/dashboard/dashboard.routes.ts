@@ -5,6 +5,7 @@ import { Routes } from '@angular/router'
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard'
 
 // - component's Imports
+import { NotFoundComponent } from '@content/components/pages/not-found/not-found.component'
 import { AnalitycsComponent } from '@content/components/pages/dashboard/analitycs/analitycs.component'
 import { BudgetsComponent } from '@content/components/pages/dashboard/budgets/budgets.component'
 import { CardsComponent } from '@content/components/pages/dashboard/cards/cards.component'
@@ -34,5 +35,6 @@ export default [
 		canDeactivate,
 		runGuardsAndResolvers: 'paramsOrQueryParamsChange'
 	},
-	{ path: '**', redirectTo: 'home' }
+	{ path: '', pathMatch: 'full', redirectTo: 'home' },
+	{ path: '**', component: NotFoundComponent, title: 'Página no encontrada | Personal Finances' }
 ] as Routes
