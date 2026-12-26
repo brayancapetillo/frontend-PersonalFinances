@@ -11,13 +11,14 @@ import { CanvasRenderer } from 'echarts/renderers'
 import * as echarts from 'echarts/core'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataArea, dataAreaBumpChart } from '@shared/interfaces/components/charts/dataAreaBump'
 
 // - Constant's Imports
-import * as themeConstants from '@shared/constants/colors/themeColors'
+import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
 @Component({
 	selector: 'app-area-bump-chart',
@@ -35,7 +36,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	@Input({ required: true }) optionAreaBumChart!: dataAreaBumpChart
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== CHARTS ======================+\\
 	private myChart!: echarts.EChartsType
@@ -44,7 +45,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	private colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -138,7 +139,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 				left: '0%',
 				text: this.optionAreaBumChart.title,
 				textStyle: {
-					color: this.darkTheme ? themeConstants.myTextColorSecondaryDark : themeConstants.myTextColorSecondary
+					color: this.colors.textSecondary
 				}
 			},
 			tooltip: {
@@ -146,15 +147,15 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 				axisPointer: {
 					type: 'cross',
 					label: {
-						backgroundColor: '#6a7985'
+						backgroundColor: GRAY_SCALE[5]
 					}
 				},
-				backgroundColor: this.darkTheme ? themeConstants.mySurfaceGroundDark : themeConstants.mySurfaceGround,
-				borderColor: this.darkTheme ? themeConstants.mySurfaceGroundDark : themeConstants.mySurfaceGround,
+				backgroundColor: this.colors.surface,
+				borderColor: this.colors.surface,
 				textStyle: {
-					color: themeConstants.myTextColorSecondary
+					color: this.colors.axis
 				},
-				extraCssText: `box-shadow: ${this.darkTheme ? themeConstants.shadownpDark : themeConstants.shadownp}`
+				extraCssText: TOOLTIP_SHADOW
 			},
 			grid: {
 				left: '1%',
@@ -167,12 +168,12 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 					type: 'category',
 					boundaryGap: false,
 					axisLabel: {
-						color: themeConstants.myTextColorSecondary
+						color: this.colors.axis
 					},
 					axisLine: {
 						show: true,
 						lineStyle: {
-							color: themeConstants.myTextColorSecondary
+							color: this.colors.axis
 						}
 					},
 					data: this.generateXdataChart()
@@ -183,7 +184,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 					type: 'value',
 					splitLine: {
 						lineStyle: {
-							width: this.darkTheme ? 0 : 0.5
+							width: this.colors.isDark ? 0 : 0.5
 						}
 					}
 				}
@@ -241,7 +242,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 * @returns {Array<{ offset: number, color: string }>} - The linear gradient color stops.
 	 */
 	private createLinearGradientBar(index: number) {
-		const colorBarOne: string = themeConstants.themeColors[(index + 1) % themeConstants.themeColors.length]
+		const colorBarOne: string = this.colors.primary[(index + 1) % this.colors.primary.length]
 
 		return [
 			{ offset: 0, color: colorBarOne },
@@ -257,7 +258,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 * @returns {string} - The color for the given index.
 	 */
 	private colorPerIndex(index: number): string {
-		return themeConstants.themeColors[(index + 1) % themeConstants.themeColors.length]
+		return this.colors.primary[(index + 1) % this.colors.primary.length]
 	}
 
 	/**
@@ -268,7 +269,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 * @returns {Array<{ offset: number, color: string }>} - The linear gradient color stops.
 	 */
 	private createLinearGradientBarGray(index: number) {
-		const colorBarOne: string = themeConstants.themeColorsGrayScale[(index + 1) % themeConstants.themeColorsGrayScale.length]
+		const colorBarOne: string = GRAY_SCALE[(index + 1) % GRAY_SCALE.length]
 
 		return [
 			{ offset: 0, color: colorBarOne },
@@ -284,7 +285,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 * @returns {string} - The gray color for the given index.
 	 */
 	private colorPerIndexGray(index: number): string {
-		return themeConstants.themeColorsGrayScale[(index + 1) % themeConstants.themeColorsGrayScale.length]
+		return GRAY_SCALE[(index + 1) % GRAY_SCALE.length]
 	}
 
 	/**
@@ -311,14 +312,14 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}
