@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
 
 // - Interface's Imports
-import { errorHttp, errorSelector } from '@shared/types/api/error/errorHttp'
+import { customHttpErrorResponse, errorHttp, errorSelector } from '@shared/types/api/error/errorHttp'
 import { typeToastMessage } from '@shared/types/toastMessage/toastMessage'
 
 // - Constant's Imports
@@ -12,6 +12,20 @@ import { serverErrorStatusCodes } from '@shared/constants/http/serverStatusCode'
 
 // - Service's Imports
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+
+/** The API stops answering for a while to whoever tries too many times. */
+const TOO_MANY_ATTEMPTS: customHttpErrorResponse = {
+	customTitle: 'Demasiados intentos',
+	customMessage: 'Por seguridad, espera 15 minutos antes de volver a intentarlo.',
+	status: clientErrorStatusCodes.TOO_MANY_REQUESTS,
+	error: {
+		message: 'too many attempts',
+		error: {
+			status: clientErrorStatusCodes.TOO_MANY_REQUESTS,
+			name: 'HttpError'
+		}
+	}
+}
 
 @Injectable({
 	providedIn: 'root'
@@ -51,37 +65,39 @@ export class ErrorHandlerService {
 							name: 'HttpError'
 						}
 					}
-				}
+				},
+				TOO_MANY_ATTEMPTS
 			]
 		},
 		signIn: {
 			title: 'Errores al iniciar sesión',
 			errors: [
 				{
-					customTitle: 'Usuario no registrado',
-					customMessage: 'Aún no estás registrado en el sistema, por favor regístrate.',
+					customTitle: 'Correo o contraseña incorrectos',
+					customMessage: 'Revísalos e inténtalo de nuevo. Si no recuerdas tu contraseña, puedes recuperarla.',
 					status: clientErrorStatusCodes.FORBIDDEN,
 					error: {
-						message: 'user not found',
+						message: 'incorrect email or password',
 						error: {
 							status: clientErrorStatusCodes.FORBIDDEN,
 							name: 'HttpError'
 						}
 					}
 				},
-				{
-					customTitle: 'Contraseña incorrecta',
-					customMessage: 'La contraseña es incorrecta, por favor inténtalo nuevamente.',
-					status: clientErrorStatusCodes.FORBIDDEN,
-					error: {
-						message: 'incorrect password',
-						error: {
-							status: clientErrorStatusCodes.FORBIDDEN,
-							name: 'HttpError'
-						}
-					}
-				}
+				TOO_MANY_ATTEMPTS
 			]
+		},
+		sendAccountLink: {
+			title: 'Error al enviar el correo',
+			errors: [TOO_MANY_ATTEMPTS]
+		},
+		verifyEmail: {
+			title: 'Error al confirmar el correo',
+			errors: [TOO_MANY_ATTEMPTS]
+		},
+		resetPassword: {
+			title: 'Error al cambiar la contraseña',
+			errors: [TOO_MANY_ATTEMPTS]
 		},
 		getBank: {
 			title: 'Error en bancos',
@@ -147,6 +163,114 @@ export class ErrorHandlerService {
 		getTransactions: {
 			title: 'Error al obtener los movimientos',
 			errors: []
+		},
+		saveTransaction: {
+			title: 'Error al guardar el movimiento',
+			errors: [
+				{
+					customTitle: 'La cuenta ya no existe',
+					customMessage: 'Elige otra cuenta para este movimiento.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'account not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: 'Este movimiento ya no existe',
+					customMessage: 'Es posible que lo hayas cambiado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transaction not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: 'Este movimiento cambió',
+					customMessage: 'Es posible que lo hayas cambiado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.CONFLICT,
+					error: {
+						message: 'the transaction was changed by another request',
+						error: {
+							status: clientErrorStatusCodes.CONFLICT,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteTransaction: {
+			title: 'Error al eliminar el movimiento',
+			errors: [
+				{
+					customTitle: 'Este movimiento ya no existe',
+					customMessage: 'Es posible que lo hayas cambiado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transaction not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: 'Este movimiento cambió',
+					customMessage: 'Es posible que lo hayas cambiado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.CONFLICT,
+					error: {
+						message: 'the transaction was changed by another request',
+						error: {
+							status: clientErrorStatusCodes.CONFLICT,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		getTransfers: {
+			title: 'Error al obtener las transferencias',
+			errors: []
+		},
+		createTransfer: {
+			title: 'Error al guardar la transferencia',
+			errors: [
+				{
+					customTitle: 'La cuenta ya no existe',
+					customMessage: 'Elige otra cuenta para este movimiento.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'account not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteTransfer: {
+			title: 'Error al eliminar la transferencia',
+			errors: [
+				{
+					customTitle: 'Esta transferencia ya no existe',
+					customMessage: 'Es posible que lo hayas cambiado desde otra ventana. Recarga la página.',
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transfer not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
 		},
 		deleteAccount: {
 			title: 'Error al eliminar la cuenta',
@@ -417,7 +541,7 @@ export class ErrorHandlerService {
 			}
 
 			for (const localError of this.errorsHttp[errorSelector].errors) {
-				if (localError.status === error.status && localError.error.message.toLocaleUpperCase() === error.error.message.toLocaleUpperCase()) {
+				if (localError.status === error.status && localError.error.message.toLocaleUpperCase() === error.error?.message?.toLocaleUpperCase()) {
 					this.messagePNG.add(severity, localError.customTitle, localError.customMessage)
 					break
 				}
