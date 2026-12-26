@@ -5,6 +5,8 @@ import { Tag, TagModule } from 'primeng/tag'
 import { DateFormatPipe } from '@shared/pipes/dates/date-format.pipe'
 import { CommonModule } from '@angular/common'
 import { transactionTypeDetail, TransactionTypeDetails } from '@shared/constants/global/transaction/transaction'
+// - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 
 @Component({
 	selector: 'app-table-simple',
@@ -18,7 +20,7 @@ export class TableSimpleComponent<T, R> {
 	@Input({ required: true }) columns: dataColumn<R>[] = []
 
 	/** Currency used by the BALANCE rows. */
-	@Input() currencyCode: string = 'MXN'
+	@Input() currencyCode: string = CURRENCY_CODE
 
 	public typeRow = typeRow
 
