@@ -67,3 +67,22 @@ export const toInputDate = (date: Date): string => {
 
 	return `${date.getFullYear()}-${month}-${day}`
 }
+
+/**
+ * Names of the days of the week, from Sunday.
+ *
+ * @param {'long' | 'short' | 'narrow'} width - How much of each name.
+ * @returns {string[]}
+ */
+export const weekdayNames = (width: 'long' | 'short' | 'narrow'): string[] =>
+	// The first of February of 2026 is a Sunday
+	Array.from({ length: 7 }, (_: unknown, day: number) => new Date(2026, 1, day + 1).toLocaleDateString(APP_LOCALE, { weekday: width }))
+
+/**
+ * Names of the months, from January.
+ *
+ * @param {'long' | 'short'} width - How much of each name.
+ * @returns {string[]}
+ */
+export const monthNames = (width: 'long' | 'short'): string[] =>
+	Array.from({ length: 12 }, (_: unknown, month: number) => new Date(2026, month, 1).toLocaleDateString(APP_LOCALE, { month: width }))
