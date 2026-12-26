@@ -118,6 +118,19 @@ export class UnsavedChangesService {
 		this.answer$.next(isLeaving)
 	}
 
+	/**
+	 * Gives up on every change without asking, for when there is no way left to
+	 * save them.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public discard(): void {
+		if (this.isAsking$.value) this.answer(true)
+
+		this.discarded$.next()
+	}
+
 	//&===================== PRIVATE ======================&\\
 	/**
 	 * Whether leaving something would lose changes. Leaving the page takes
