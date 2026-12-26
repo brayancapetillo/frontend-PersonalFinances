@@ -10,14 +10,19 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import {
 	faAngleLeft,
 	faAngleRight,
+	faArrowRightArrowLeft,
 	faArrowTrendDown,
 	faArrowTrendUp,
 	faCalendarDay,
+	faCheck,
 	faFilterCircleXmark,
 	faMagnifyingGlass,
+	faPen,
 	faPlus,
 	faReceipt,
-	faScaleBalanced
+	faScaleBalanced,
+	faTrash,
+	faXmark
 } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
@@ -40,6 +45,8 @@ import { DataEventsService } from '@core/services/events/data-events.service'
 import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
+import { TransferService } from '@core/services/api/transfer/transfer.service'
+import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { TableGeneratorService } from '@shared/services/data/table-generator.service'
 
@@ -51,7 +58,8 @@ import { category } from '@shared/models/category/category'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
-import { ledgerFilters, ledgerPayload, ledgerTotals, transactionDirection } from '@shared/interfaces/dtos/transaction/ledger'
+import { transferListItem } from '@shared/interfaces/dtos/transfer/transfer'
+import { ledgerEntry, ledgerFilters, ledgerPayload, ledgerTotals, transactionDirection } from '@shared/interfaces/dtos/transaction/ledger'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
 import { dataColumn, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
@@ -65,11 +73,11 @@ import { TableTransactionColumns, typetableTransaction } from '@shared/constants
  * the space left beside the calendar and pushed the amount out of sight.
  */
 const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
-	transactionDate: 9,
-	description: 9,
-	nameCategory: 7,
+	transactionDate: 8,
+	description: 7,
+	nameCategory: 6,
 	nameAccount: 7,
-	amount: 7
+	amount: 6
 }
 
 /**
@@ -109,7 +117,9 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
+	private readonly transferService: TransferService = inject(TransferService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
+	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
@@ -126,7 +136,12 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		expense: faArrowTrendDown,
 		net: faScaleBalanced,
 		movements: faReceipt,
-		calendar: faCalendarDay
+		calendar: faCalendarDay,
+		transfer: faArrowRightArrowLeft,
+		edit: faPen,
+		remove: faTrash,
+		confirm: faCheck,
+		cancel: faXmark
 	}
 
 	/** Fixed length list so the template can repeat a skeleton. */
@@ -138,11 +153,14 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	/** Month the screen is scoped to. */
 	public period!: periodRange
 
-	/** Everything the API returned for the period. */
-	public movements: transactionListItem[] = []
+	/** Everything the API returned for the period, newest first. */
+	public entries: ledgerEntry[] = []
 
 	/** What survives the filters, newest first. */
-	public visible: transactionListItem[] = []
+	public visible: ledgerEntry[] = []
+
+	/** Row waiting for its delete to be confirmed, if any. */
+	public pendingRemoval: ledgerEntry | null = null
 
 	public totals: ledgerTotals = { income: 0, expense: 0, net: 0, count: 0 }
 
@@ -269,7 +287,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public applyFilters(): void {
-		this.visible = this.movements.filter((item: transactionListItem) => this.matches(item))
+		this.pendingRemoval = null
+		this.visible = this.entries.filter((entry: ledgerEntry) => this.matches(entry))
 		this.totals = this.totalsOf(this.visible)
 		this.buildTable(this.visible)
 	}
@@ -286,7 +305,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Switches the income / expense toggle.
+	 * Switches the income / expense / transfer toggle.
 	 *
 	 * @public
 	 * @param {transactionDirection} direction - Direction to show.
@@ -314,7 +333,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 	//&================= TEMPLATE HELPERS =================&\\
 	/**
-	 * Classes for one of the three direction buttons, so the active one reads
+	 * Classes for one of the direction buttons, so the active one reads
 	 * as pressed in rather than merely coloured.
 	 *
 	 * @public
@@ -385,6 +404,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 		return forkJoin({
 			movements: this.transactionService.getTransactions(this.period, MAX_PAGE_SIZE),
+			transfers: this.transferService.getTransfers(this.period, MAX_PAGE_SIZE),
 			accounts: this.userApiService.getAccountsUser(this.idUser),
 			categories: this.categoryService.getCategories()
 		})
@@ -394,11 +414,11 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * Stores the responses and recomputes everything derived from them.
 	 *
 	 * @private
-	 * @param {ledgerPayload} result - The three responses.
+	 * @param {ledgerPayload} result - The responses.
 	 * @returns {void}
 	 */
 	private apply(result: ledgerPayload): void {
-		this.movements = result.movements
+		this.entries = this.toEntries(result.movements, result.transfers)
 		this.accountOptions = result.accounts.map((account: Account) => ({ label: account.name, value: account.id }))
 		this.categoryOptions = result.categories.map((item: category) => ({ label: item.name, value: item.id }))
 		this.calendarEvents = this.buildCalendarEvents(result.movements)
@@ -408,62 +428,115 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Whether a movement survives the current filters.
+	 * Transactions and transfers as a single list, newest first.
 	 *
 	 * @private
-	 * @param {transactionListItem} item - Movement to test.
+	 * @param {transactionListItem[]} movements - Transactions of the period.
+	 * @param {transferListItem[]} transfers - Transfers of the period.
+	 * @returns {ledgerEntry[]}
+	 */
+	private toEntries(movements: transactionListItem[], transfers: transferListItem[]): ledgerEntry[] {
+		const entries: ledgerEntry[] = [
+			...movements.map((item: transactionListItem): ledgerEntry => ({ kind: 'transaction', item, date: new Date(item.transactionDate) })),
+			...transfers.map((item: transferListItem): ledgerEntry => ({ kind: 'transfer', item, date: new Date(item.transferDate) }))
+		]
+
+		return entries.sort((first: ledgerEntry, second: ledgerEntry) => second.date.getTime() - first.date.getTime())
+	}
+
+	/**
+	 * What the text columns say about a row. The search looks in the same words.
+	 *
+	 * @private
+	 * @param {ledgerEntry} entry - Row to describe.
+	 * @returns {{ description: string, category: string, account: string }}
+	 */
+	private textsOf(entry: ledgerEntry): { description: string; category: string; account: string } {
+		if (entry.kind === 'transaction') {
+			return { description: entry.item.description, category: entry.item.categoryName, account: entry.item.accountName }
+		}
+
+		return {
+			description: entry.item.description === '' ? '—' : entry.item.description,
+			category: entry.item.isCardPayment ? 'Pago de tarjeta' : 'Transferencia',
+			account: `${entry.item.fromAccountName} → ${entry.item.toAccountName}`
+		}
+	}
+
+	/**
+	 * Whether a row survives the current filters.
+	 *
+	 * @private
+	 * @param {ledgerEntry} entry - Row to test.
 	 * @returns {boolean}
 	 */
-	private matches(item: transactionListItem): boolean {
+	private matches(entry: ledgerEntry): boolean {
 		const search: string = this.filters.search.trim().toLowerCase()
 
 		if (search !== '') {
-			const haystack: string = `${item.description} ${item.categoryName} ${item.accountName}`.toLowerCase()
+			const haystack: string = Object.values(this.textsOf(entry)).join(' ').toLowerCase()
 			if (!haystack.includes(search)) return false
 		}
 
-		if (this.filters.idAccount !== null && item.idAccount !== this.filters.idAccount) return false
-		if (this.filters.idCategory !== null && item.idCategory !== this.filters.idCategory) return false
-		if (this.filters.direction === 'income' && !item.isIncome) return false
-		if (this.filters.direction === 'expense' && item.isIncome) return false
-		if (this.filters.day !== null && !this.isSameDay(new Date(item.transactionDate), this.filters.day)) return false
+		if (this.filters.day !== null && !this.isSameDay(entry.date, this.filters.day)) return false
 
-		return true
+		const { idAccount, idCategory, direction } = this.filters
+
+		if (entry.kind === 'transfer') {
+			// It has no category, and it belongs to both of its accounts
+			if (idCategory !== null || direction === 'income' || direction === 'expense') return false
+
+			return idAccount === null || entry.item.idFromAccount === idAccount || entry.item.idToAccount === idAccount
+		}
+
+		if (idAccount !== null && entry.item.idAccount !== idAccount) return false
+		if (idCategory !== null && entry.item.idCategory !== idCategory) return false
+
+		return direction === 'all' || direction === (entry.item.isIncome ? 'income' : 'expense')
 	}
 
 	/**
-	 * Income, expense, net and count over a set of movements.
+	 * Income, expense, net and count over a set of rows. A transfer is counted,
+	 * but it is neither income nor expense.
 	 *
 	 * @private
-	 * @param {transactionListItem[]} items - Movements to add up.
+	 * @param {ledgerEntry[]} entries - Rows to add up.
 	 * @returns {ledgerTotals}
 	 */
-	private totalsOf(items: transactionListItem[]): ledgerTotals {
+	private totalsOf(entries: ledgerEntry[]): ledgerTotals {
+		const items: transactionListItem[] = entries.flatMap((entry: ledgerEntry) => (entry.kind === 'transaction' ? [entry.item] : []))
 		const income: number = roundMoney(items.filter((item) => item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
 		const expense: number = roundMoney(items.filter((item) => !item.isIncome).reduce((sum: number, item) => sum + item.amount, 0))
 
-		return { income: income, expense: expense, net: roundMoney(income - expense), count: items.length }
+		return { income: income, expense: expense, net: roundMoney(income - expense), count: entries.length }
 	}
 
 	/**
-	 * Fills the table from the visible movements.
+	 * Fills the table from the visible rows.
 	 *
 	 * Only these five keys are produced: the shared table derives its columns
 	 * from the keys present in the first row, so this is what decides which
 	 * columns the ledger shows.
 	 *
 	 * @private
-	 * @param {transactionListItem[]} items - Movements to render.
+	 * @param {ledgerEntry[]} entries - Rows to render.
 	 * @returns {void}
 	 */
-	private buildTable(items: transactionListItem[]): void {
-		const rows: Partial<tableTransaction>[] = items.map((item: transactionListItem) => ({
-			transactionDate: { value: new Date(item.transactionDate), typeRow: typeRow.DATE },
-			description: { value: item.description, typeRow: typeRow.STRING },
-			nameCategory: { value: item.categoryName, typeRow: typeRow.STRING },
-			nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
-			amount: { value: item.isIncome ? item.amount : -item.amount, typeRow: typeRow.BALANCE }
-		}))
+	private buildTable(entries: ledgerEntry[]): void {
+		const rows: Partial<tableTransaction>[] = entries.map((entry: ledgerEntry) => {
+			const texts = this.textsOf(entry)
+
+			return {
+				transactionDate: { value: entry.date, typeRow: typeRow.DATE },
+				description: { value: texts.description, typeRow: typeRow.STRING },
+				nameCategory: { value: texts.category, typeRow: typeRow.STRING },
+				nameAccount: { value: texts.account, typeRow: typeRow.STRING },
+				amount:
+					entry.kind === 'transfer'
+						? { value: entry.item.amount, typeRow: typeRow.MONEY }
+						: { value: entry.item.isIncome ? entry.item.amount : -entry.item.amount, typeRow: typeRow.BALANCE }
+			}
+		})
 
 		this.dataTable = rows
 		this.columnTable = this.tableGeneratorService
@@ -580,5 +653,77 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	public addTransaction(): void {
 		this.quickActions.addTransaction()
+	}
+
+	/**
+	 * Opens the transfer form.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addTransfer(): void {
+		this.quickActions.addTransfer()
+	}
+
+	/**
+	 * Opens the form with a transaction of the table.
+	 *
+	 * @public
+	 * @param {transactionListItem} item - Transaction to edit.
+	 * @returns {void}
+	 */
+	public edit(item: transactionListItem): void {
+		this.quickActions.editTransaction(item)
+	}
+
+	/**
+	 * Asks to confirm a delete, or takes the question back.
+	 *
+	 * @public
+	 * @param {ledgerEntry | null} entry - Row to delete; null to keep it.
+	 * @returns {void}
+	 */
+	public askRemove(entry: ledgerEntry | null): void {
+		this.pendingRemoval = entry
+	}
+
+	/**
+	 * Deletes a transaction or a transfer, and gives the accounts back what it
+	 * moved.
+	 *
+	 * @public
+	 * @param {ledgerEntry} entry - Row to delete.
+	 * @returns {void}
+	 */
+	public confirmRemove(entry: ledgerEntry): void {
+		this.pendingRemoval = null
+
+		const isTransfer: boolean = entry.kind === 'transfer'
+		const request: Observable<boolean> = isTransfer
+			? this.transferService.deleteTransfer(entry.item.id)
+			: this.transactionService.deleteTransaction(entry.item.id)
+
+		this.subscriptions.add(
+			request.subscribe((done: boolean) => {
+				if (!done) return
+
+				this.toastMessage.add('success', isTransfer ? 'Transferencia eliminada' : 'Transacción eliminada', this.removalDetail(entry))
+				this.dataEvents.notify()
+			})
+		)
+	}
+
+	/**
+	 * What a delete did to the balances.
+	 *
+	 * @private
+	 * @param {ledgerEntry} entry - Row that was deleted.
+	 * @returns {string}
+	 */
+	private removalDetail(entry: ledgerEntry): string {
+		if (entry.kind === 'transfer') return `Los saldos de ${entry.item.fromAccountName} y ${entry.item.toAccountName} se corrigieron.`
+		if (!entry.item.movesBalance) return 'Era anterior a los saldos automáticos, así que el saldo de la cuenta no cambió.'
+
+		return `El saldo de ${entry.item.accountName} se corrigió.`
 	}
 }
