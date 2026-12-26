@@ -494,6 +494,9 @@
 						</div>
 					</div>
 				}
+				@case ('jobs') {
+					<app-scheduled-jobs />
+				}
 			}
 		</div>
 
@@ -553,6 +556,10 @@
 						Restablecer
 					</button>
 					<span class="text-xs text-base-color-secundary">Se aplica al momento y se guarda en este navegador.</span>
+				}
+				@case ('jobs') {
+					<span class="text-xs text-base-color-secundary">Se registran solos aunque no tengas la aplicación abierta.</span>
+					<button type="button" class="mp-button px-5 py-2 text-sm" (click)="addJob()">Nuevo programado</button>
 				}
 			}
 		</footer>
