@@ -2,25 +2,25 @@
 
 @if (isExpired) {
 	<app-message-page
+		i18n-heading
 		heading="Vuelve a iniciar sesión"
+		i18n-detail
 		detail="Pasó demasiado tiempo desde que escribiste tu contraseña. Escríbela otra vez y te pediremos un código nuevo."
 		[icon]="icons.expired"
 	>
-		<a class="mp-button" queryParamsHandling="preserve" [routerLink]="routes.login">Iniciar sesión</a>
+		<a i18n class="mp-button" queryParamsHandling="preserve" [routerLink]="routes.login">Iniciar sesión</a>
 	</app-message-page>
 } @else {
-	<app-message-page
-		heading="Verificación en dos pasos"
-		[detail]="
-			isRecovery
-				? 'Escribe uno de los códigos de respaldo que guardaste al activar la verificación. Cada uno sirve una sola vez.'
-				: 'Escribe el código de 6 números que muestra tu aplicación de autenticación.'
-		"
-		[icon]="icons.ask"
-	>
+	<app-message-page i18n-heading heading="Verificación en dos pasos" [detail]="isRecovery ? details.recovery : details.app" [icon]="icons.ask">
 		<form class="flex w-full flex-col gap-6" [formGroup]="form" (ngSubmit)="send()">
 			<div class="flex flex-col gap-2 text-left">
-				<label class="mp-label" for="two-factor-code">{{ isRecovery ? 'Código de respaldo' : 'Código' }}</label>
+				<label class="mp-label" for="two-factor-code">
+					@if (isRecovery) {
+						<ng-container i18n>Código de respaldo</ng-container>
+					} @else {
+						<ng-container i18n>Código</ng-container>
+					}
+				</label>
 				<input
 					id="two-factor-code"
 					type="text"
@@ -37,9 +37,13 @@
 				}
 			</div>
 			<div class="flex flex-wrap justify-center gap-4">
-				<a class="mp-button mp-button-secondary" queryParamsHandling="preserve" [routerLink]="routes.login">Volver</a>
+				<a i18n class="mp-button mp-button-secondary" queryParamsHandling="preserve" [routerLink]="routes.login">Volver</a>
 				<button type="submit" class="mp-button disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSending">
-					{{ isSending ? 'Comprobando…' : 'Entrar' }}
+					@if (isSending) {
+						<ng-container i18n>Comprobando…</ng-container>
+					} @else {
+						<ng-container i18n>Entrar</ng-container>
+					}
 				</button>
 			</div>
 			<button
@@ -47,7 +51,11 @@
 				class="cursor-pointer self-center text-sm text-base-color-secundary transition-colors duration-300 hover:text-primary-400 focus-visible:text-primary-400"
 				(click)="toggleRecovery()"
 			>
-				{{ isRecovery ? 'Usar mi aplicación de autenticación' : 'No tengo mi teléfono: usar un código de respaldo' }}
+				@if (isRecovery) {
+					<ng-container i18n>Usar mi aplicación de autenticación</ng-container>
+				} @else {
+					<ng-container i18n>No tengo mi teléfono: usar un código de respaldo</ng-container>
+				}
 			</button>
 		</form>
 	</app-message-page>
