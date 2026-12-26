@@ -1,14 +1,24 @@
-<section class="signin">
+<main class="signin">
 	<p-toast />
-	<ngx-particles id="tsparticles" [options]="particlesOptions" [particlesInit]="particlesInit"></ngx-particles>
+	@if (hasParticles) {
+		<ngx-particles id="tsparticles" aria-hidden="true" [options]="particlesOptions" [particlesInit]="particlesInit"></ngx-particles>
+	}
 	<div class="signin__circle"></div>
 	<div class="signin__content">
 		<div class="signin__switch-theme"><app-switch-mode [Check]="false" /></div>
-		<div id="container-3d-login" class="signin__content-left"><app-model3d /></div>
+		<div id="container-3d-login" class="signin__content-left" aria-hidden="true">
+			<!-- Three.js and the model are heavy: a phone, where there is no room for them, does not download them -->
+			@if (isWide) {
+				@defer {
+					<app-model3d />
+				}
+			}
+		</div>
 		<div class="signin__content-right" [class.active]="isLogin">
-			<div class="signin__form-container" [class.active]="isLogin">
-				<h1 class="signin__title">Hola de nuevo</h1>
-				<h2 class="signin__subtitle">Inicia sesión en tu cuenta</h2>
+			<!-- The form that is out of sight is also out of reach of the keyboard and the screen reader -->
+			<div class="signin__form-container" [class.active]="isLogin" [attr.inert]="isLogin ? '' : null">
+				<h1 i18n class="signin__title">Hola de nuevo</h1>
+				<h2 i18n class="signin__subtitle">Inicia sesión en tu cuenta</h2>
 
 				<form class="signin__form" [formGroup]="formLogin" (submit)="login()">
 					<div class="signin__form-group signin__form-group--email">
@@ -19,7 +29,9 @@
 							<div class="signin__input">
 								<input
 									pInputText
+									i18n-placeholder
 									placeholder="Correo electrónico"
+									i18n-aria-label
 									aria-label="Correo electrónico"
 									type="email"
 									autocomplete="username"
@@ -42,7 +54,9 @@
 								<p-password
 									[toggleMask]="true"
 									[feedback]="false"
+									i18n-placeholder
 									placeholder="Contraseña"
+									i18n-ariaLabel
 									ariaLabel="Contraseña"
 									autocomplete="current-password"
 									class="signin__input"
@@ -57,44 +71,51 @@
 
 					<div class="signin__forgot">
 						<div class="signin__remember">
-							<app-checkbox label="Recordarme en este equipo" formControlName="remember" /><span
+							<app-checkbox i18n-label label="Recordarme en este equipo" formControlName="remember" /><span
+								i18n
 								class="signin__remember signin__remember-text"
 								aria-hidden="true"
 								(click)="toggleRemember()"
 								>Recordarme</span
 							>
 						</div>
-						<a [routerLink]="routes.forgotPassword" class="signin__forgot-link">¿Olvidaste tu contraseña?</a>
+						<a i18n [routerLink]="routes.forgotPassword" class="signin__forgot-link">¿Olvidaste tu contraseña?</a>
 					</div>
-					<button class="mp-button signin__submit" [disabled]="isSending">{{ isSending ? 'Entrando…' : 'Entrar' }}</button>
+					<button class="mp-button signin__submit" [disabled]="isSending">
+						@if (isSending) {
+							<ng-container i18n>Entrando…</ng-container>
+						} @else {
+							<ng-container i18n>Entrar</ng-container>
+						}
+					</button>
 				</form>
 
 				<div class="signin__social">
 					<div class="signin__social-separator">
 						<div class="signin__social-bar"></div>
-						<div class="signin__social-text">O</div>
+						<div i18n class="signin__social-text">O</div>
 						<div class="signin__social-bar"></div>
 					</div>
 					<div class="signin__social-body">
-						<button type="button" class="signin__social-button signin__social-button--facebook">
+						<button type="button" class="signin__social-button signin__social-button--facebook" i18n-aria-label aria-label="Facebook">
 							<fa-icon [icon]="['fab', 'facebook']"></fa-icon>
 						</button>
-						<button type="button" class="signin__social-button signin__social-button--google">
+						<button type="button" class="signin__social-button signin__social-button--google" i18n-aria-label aria-label="Google">
 							<fa-icon class="" [icon]="['fab', 'google']"></fa-icon>
 						</button>
-						<button type="button" class="signin__social-button signin__social-button--github">
+						<button type="button" class="signin__social-button signin__social-button--github" i18n-aria-label aria-label="GitHub">
 							<fa-icon [icon]="['fab', 'github']"></fa-icon>
 						</button>
 					</div>
 
-					<div class="signin__signup">
+					<div i18n class="signin__signup">
 						¿Aún no tienes cuenta? <button type="button" (click)="changeForm()" class="signin__signup-link">Regístrate</button>
 					</div>
 				</div>
 			</div>
-			<div class="signin__form-signup" [class.active]="isLogin">
-				<h1 class="signin__title">Crea tu cuenta</h1>
-				<h2 class="signin__subtitle">Regístrate con tu correo</h2>
+			<div class="signin__form-signup" [class.active]="isLogin" [attr.inert]="isLogin ? null : ''">
+				<h1 i18n class="signin__title">Crea tu cuenta</h1>
+				<h2 i18n class="signin__subtitle">Regístrate con tu correo</h2>
 
 				<form class="signin__form" [formGroup]="formRegister" (submit)="register()">
 					<div class="signin__form-group signin__form-group--username">
@@ -108,7 +129,9 @@
 							<div class="signin__input">
 								<input
 									pInputText
+									i18n-placeholder
 									placeholder="Nombre"
+									i18n-aria-label
 									aria-label="Nombre"
 									autocomplete="given-name"
 									[attr.maxlength]="limits.personName"
@@ -130,7 +153,9 @@
 							<div class="signin__input">
 								<input
 									pInputText
+									i18n-placeholder
 									placeholder="Correo electrónico"
+									i18n-aria-label
 									aria-label="Correo electrónico"
 									type="email"
 									autocomplete="username"
@@ -156,10 +181,14 @@
 								<p-password
 									[toggleMask]="true"
 									[feedback]="true"
+									i18n-placeholder
 									placeholder="Contraseña"
+									i18n-ariaLabel
 									ariaLabel="Contraseña"
 									autocomplete="new-password"
+									i18n-promptLabel
 									promptLabel="Escribe una contraseña"
+									i18n-weakLabel
 									weakLabel="Débil"
 									mediumLabel="Aceptable"
 									strongLabel="Fuerte"
@@ -193,7 +222,9 @@
 								<p-password
 									[toggleMask]="true"
 									[feedback]="false"
+									i18n-placeholder
 									placeholder="Confirma tu contraseña"
+									i18n-ariaLabel
 									ariaLabel="Confirma tu contraseña"
 									autocomplete="new-password"
 									class="signin__input"
@@ -206,32 +237,38 @@
 						}
 					</div>
 
-					<button class="mp-button signin__submit" [disabled]="isSending">{{ isSending ? 'Creando…' : 'Crear cuenta' }}</button>
+					<button class="mp-button signin__submit" [disabled]="isSending">
+						@if (isSending) {
+							<ng-container i18n>Creando…</ng-container>
+						} @else {
+							<ng-container i18n>Crear cuenta</ng-container>
+						}
+					</button>
 				</form>
 
 				<div class="signin__social signin__social--compact">
 					<div class="signin__social-separator">
 						<div class="signin__social-bar"></div>
-						<div class="signin__social-text">O</div>
+						<div i18n class="signin__social-text">O</div>
 						<div class="signin__social-bar"></div>
 					</div>
 					<div class="signin__social-body">
-						<button type="button" class="signin__social-button signin__social-button--facebook">
+						<button type="button" class="signin__social-button signin__social-button--facebook" i18n-aria-label aria-label="Facebook">
 							<fa-icon [icon]="['fab', 'facebook']"></fa-icon>
 						</button>
-						<button type="button" class="signin__social-button signin__social-button--google">
+						<button type="button" class="signin__social-button signin__social-button--google" i18n-aria-label aria-label="Google">
 							<fa-icon class="" [icon]="['fab', 'google']"></fa-icon>
 						</button>
-						<button type="button" class="signin__social-button signin__social-button--github">
+						<button type="button" class="signin__social-button signin__social-button--github" i18n-aria-label aria-label="GitHub">
 							<fa-icon [icon]="['fab', 'github']"></fa-icon>
 						</button>
 					</div>
 
-					<div class="signin__signup">
+					<div i18n class="signin__signup">
 						¿Ya tienes cuenta? <button type="button" (click)="changeForm()" class="signin__signup-link">Inicia sesión</button>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-</section>
+</main>
