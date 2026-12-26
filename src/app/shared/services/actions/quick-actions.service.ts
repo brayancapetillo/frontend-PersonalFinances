@@ -1,12 +1,13 @@
 // - Angular Imports
 import { inject, Injectable, Type } from '@angular/core'
-import { take } from 'rxjs'
+import { take, takeUntil } from 'rxjs'
 
 // - PrimeNG Imports
-import { DialogService, DynamicDialogConfig } from 'primeng/dynamicdialog'
+import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
 // - Service's Imports
 import { DataEventsService } from '@core/services/events/data-events.service'
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 
 /** Width of the form dialogs at each screen size. */
 const DIALOG_CLASS: string = 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
@@ -25,6 +26,7 @@ export class QuickActionsService {
 	//+===================== SERVICES =====================+\\
 	private readonly dialogService: DialogService = inject(DialogService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 
 	/** Whether a form is already open, so a second click does not stack another one. */
 	private isOpen: boolean = false
@@ -72,16 +74,37 @@ export class QuickActionsService {
 		try {
 			const form: Type<unknown> = await load()
 
-			this.dialogService
-				.open(form, { ...config, styleClass: DIALOG_CLASS })
-				.onClose.pipe(take(1))
-				.subscribe((result: { register: boolean } | undefined) => {
-					this.isOpen = false
-					if (result?.register === true) this.dataEvents.notify()
-				})
+			const dialog: DynamicDialogRef = this.dialogService.open(form, { ...config, styleClass: DIALOG_CLASS })
+
+			this.protect(dialog)
+
+			dialog.onClose.pipe(take(1)).subscribe((result: { register: boolean } | undefined) => {
+				this.isOpen = false
+				if (result?.register === true) this.dataEvents.notify()
+			})
 		} catch (error) {
 			this.isOpen = false
 			throw error
 		}
+	}
+
+	/**
+	 * Makes a dialog ask before it closes with unsaved changes. The cross and
+	 * the Escape key both go through its `close`, without a result; a saved form
+	 * closes with one, and then there is nothing to ask.
+	 *
+	 * @private
+	 * @param {DynamicDialogRef} dialog - Dialog that was just opened.
+	 * @returns {void}
+	 */
+	private protect(dialog: DynamicDialogRef): void {
+		const close = dialog.close.bind(dialog)
+
+		dialog.close = async (result?: unknown): Promise<void> => {
+			if (result !== undefined || (await this.unsavedChanges.canLeave('dialog'))) close(result)
+		}
+
+		// It hangs from the document and not from the page, so it has to be told that the page is gone
+		this.unsavedChanges.discarded.pipe(takeUntil(dialog.onClose)).subscribe(() => close())
 	}
 }
