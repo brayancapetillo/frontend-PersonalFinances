@@ -10,13 +10,14 @@ import * as echarts from 'echarts/core'
 import { SeriesOption } from 'echarts'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataGauge } from '@shared/interfaces/components/charts/dataGauge'
 
 // - Constant's Imports
-import * as themeColors from '@shared/constants/colors/themeColors'
+import { GRAY_SCALE } from '@shared/constants/colors/themeColors'
 
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
 @Component({
 	selector: 'app-gauge-chart',
@@ -34,7 +35,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 	@Input({ required: true }) dataGaugeChart!: dataGauge
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== CHARTS ======================+\\
 	private myChart!: echarts.EChartsType
@@ -43,7 +44,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	private colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -139,8 +140,8 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			axisLine: {
 				lineStyle: {
 					width: 1000,
-					color: [[10, this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround]],
-					shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor,
+					color: [[10, this.colors.surface]],
+					shadowColor: this.colors.shadow,
 					shadowBlur: 16,
 					shadowOffsetX: 0,
 					shadowOffsetY: 0
@@ -178,7 +179,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			radius: '85%',
 			name: 'Perfect',
 			title: {
-				color: this.darkTheme ? themeColors.myTextColorSecondaryDark : themeColors.myTextColorSecondaryDark,
+				color: this.colors.textSecondary,
 				fontSize: 18,
 				offsetCenter: ['0%', '-15%'],
 				fontWeight: 'bold'
@@ -196,8 +197,8 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				roundCap: true,
 				lineStyle: {
 					width: 16,
-					color: [[1, this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround]],
-					shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor,
+					color: [[1, this.colors.surface]],
+					shadowColor: this.colors.shadow,
 					shadowBlur: 16,
 					shadowOffsetX: -10,
 					shadowOffsetY: -10
@@ -219,7 +220,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				formatter: '${value}',
 				fontSize: 20,
 				fontWeight: 'normal',
-				color: this.darkTheme ? themeColors.myTextColorDark : themeColors.myTextColorSecondary
+				color: this.colors.text
 			},
 			data: [
 				{
@@ -245,7 +246,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			max: this.dataGaugeChart.maxvalue,
 			name: 'Perfect',
 			itemStyle: {
-				color: themeColors.themeColorsGrayScale[5] ?? '#6c758b'
+				color: GRAY_SCALE[5]
 			},
 			progress: {
 				show: true,
@@ -259,8 +260,8 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				roundCap: true,
 				lineStyle: {
 					width: 22,
-					color: [[1, this.darkTheme ? '#161616' : '#e0e7f7']],
-					shadowColor: this.darkTheme ? themeColors.shadowColorInsetDark : themeColors.shadowColorInset,
+					color: [[1, this.colors.surface]],
+					shadowColor: this.colors.shadowInset,
 					shadowBlur: 16,
 					shadowOffsetX: 10,
 					shadowOffsetY: 10
@@ -313,7 +314,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			radius: '80%',
 			max: 1000,
 			itemStyle: {
-				shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor,
+				shadowColor: this.colors.shadow,
 				shadowBlur: 2,
 				shadowOffsetX: 0,
 				shadowOffsetY: 0
@@ -356,7 +357,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 					symbolSize: 1,
 					coord: [0],
 					itemStyle: {
-						color: this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround
+						color: this.colors.surface
 					}
 				}
 			]
@@ -377,14 +378,14 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}
