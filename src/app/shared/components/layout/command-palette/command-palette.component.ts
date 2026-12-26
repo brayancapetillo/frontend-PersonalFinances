@@ -167,10 +167,13 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 		const hasEnough: boolean = words.join('').length >= MIN_LETTERS
 
 		this.groups = [
-			{ name: 'Acciones', results: this.filter(this.actions, words) },
-			{ name: 'Ir a', results: this.filter(this.sections, words) },
-			{ name: 'Cuentas', results: hasEnough ? this.filter(this.accounts, words) : [] },
-			{ name: 'Transacciones', results: hasEnough ? this.byTitleFirst(this.filter(this.transactions, words), words).slice(0, MAX_TRANSACTIONS) : [] }
+			{ name: $localize`Acciones`, results: this.filter(this.actions, words) },
+			{ name: $localize`Ir a`, results: this.filter(this.sections, words) },
+			{ name: $localize`Cuentas`, results: hasEnough ? this.filter(this.accounts, words) : [] },
+			{
+				name: $localize`Transacciones`,
+				results: hasEnough ? this.byTitleFirst(this.filter(this.transactions, words), words).slice(0, MAX_TRANSACTIONS) : []
+			}
 		].filter((group: searchGroup) => group.results.length > 0)
 
 		const results: searchResult[] = this.results
@@ -326,49 +329,49 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			{
 				id: 'search-action-transaction',
 				icon: faPlus,
-				title: 'Nueva transacción',
-				detail: 'Registrar un ingreso o un gasto',
-				haystack: this.normalize('nueva transacción agregar registrar ingreso gasto movimiento'),
+				title: $localize`Nueva transacción`,
+				detail: $localize`Registrar un ingreso o un gasto`,
+				haystack: this.normalize($localize`nueva transacción agregar registrar ingreso gasto movimiento`),
 				run: () => this.quickActions.addTransaction()
 			},
 			{
 				id: 'search-action-transfer',
 				icon: faArrowRightArrowLeft,
-				title: 'Transferir entre cuentas',
-				detail: 'Mover dinero o pagar una tarjeta',
-				haystack: this.normalize('nueva transferencia transferir mover dinero entre cuentas pagar pago tarjeta retiro'),
+				title: $localize`Transferir entre cuentas`,
+				detail: $localize`Mover dinero o pagar una tarjeta`,
+				haystack: this.normalize($localize`nueva transferencia transferir mover dinero entre cuentas pagar pago tarjeta retiro`),
 				run: () => this.quickActions.addTransfer()
 			},
 			{
 				id: 'search-action-account',
 				icon: faPlus,
-				title: 'Nueva cuenta',
-				detail: 'Agregar una cuenta o una tarjeta',
-				haystack: this.normalize('nueva cuenta agregar tarjeta banco'),
+				title: $localize`Nueva cuenta`,
+				detail: $localize`Agregar una cuenta o una tarjeta`,
+				haystack: this.normalize($localize`nueva cuenta agregar tarjeta banco`),
 				run: () => this.quickActions.addAccount()
 			},
 			{
 				id: 'search-action-jobs',
 				icon: faCalendarCheck,
-				title: 'Movimientos programados',
-				detail: 'Configuración · Programados',
-				haystack: this.normalize('movimientos programados programar nómina quincena renta suscripción automático recurrente jobs'),
+				title: $localize`Movimientos programados`,
+				detail: $localize`Configuración · Programados`,
+				haystack: this.normalize($localize`movimientos programados programar nómina quincena renta suscripción automático recurrente jobs`),
 				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'jobs' } })
 			},
 			{
 				id: 'search-action-password',
 				icon: faLock,
-				title: 'Cambiar contraseña',
-				detail: 'Configuración · Seguridad',
-				haystack: this.normalize('cambiar contraseña seguridad password'),
+				title: $localize`Cambiar contraseña`,
+				detail: $localize`Configuración · Seguridad`,
+				haystack: this.normalize($localize`cambiar contraseña seguridad password`),
 				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'security' } })
 			},
 			{
 				id: 'search-action-appearance',
 				icon: faPalette,
-				title: 'Cambiar apariencia',
-				detail: 'Configuración · Apariencia',
-				haystack: this.normalize('cambiar apariencia tema oscuro claro color tamaño texto'),
+				title: $localize`Cambiar apariencia`,
+				detail: $localize`Configuración · Apariencia`,
+				haystack: this.normalize($localize`cambiar apariencia tema oscuro claro color tamaño texto`),
 				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'appearance' } })
 			}
 		]
@@ -388,7 +391,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			id: `search-account-${account.id}`,
 			icon: faWallet,
 			title: account.name,
-			detail: `${bank} · Ver sus movimientos`,
+			detail: $localize`${bank} · Ver sus movimientos`,
 			haystack: this.normalize(`${account.name} ${bank}`),
 			run: () => this.router.navigate([APP_ROUTES.transactions], { queryParams: { idAccount: account.id } })
 		}
