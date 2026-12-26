@@ -3,14 +3,14 @@ import { inject, Injectable } from '@angular/core'
 import { BehaviorSubject, Observable } from 'rxjs'
 
 // - Interface's Imports
-import { tokenSummary } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
+import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 
 // - Service's Imports
 import { TokenService } from '@core/services/auth/token/token.service'
 
-// - Dependency's Imports
-import { jwtDecode } from 'jwt-decode'
+/** The user while there is no session. */
+export const NOBODY: signInSummary = { id: 0, name: '' }
 
 @Injectable({
 	providedIn: 'root'
@@ -18,12 +18,7 @@ import { jwtDecode } from 'jwt-decode'
 export class UserService {
 	private readonly tokenService: TokenService = inject(TokenService)
 
-	private $dataUser: BehaviorSubject<signInSummary> = new BehaviorSubject<signInSummary>({ id: 0, name: '' })
-	constructor() {
-		const { accessToken, refreshToken }: tokenSummary = this.tokenService
-
-		if (accessToken && refreshToken) this.setUserByToken({ accessToken, refreshToken })
-	}
+	private $dataUser: BehaviorSubject<signInSummary> = new BehaviorSubject<signInSummary>(this.tokenService.user ?? NOBODY)
 
 	get getUser(): Observable<signInSummary> {
 		return this.$dataUser.asObservable()
@@ -34,25 +29,15 @@ export class UserService {
 	}
 
 	/**
-	 * Opens or renews the session with the tokens of the API.
+	 * Opens or renews the session with what the API answered.
 	 *
 	 * @public
-	 * @param {tokenSummary} tokens - Tokens of the session.
+	 * @param {sessionDTO} session - The session.
 	 * @param {boolean} isRemembered - Whether it outlives the browser. Left out, it stays as it was.
-	 * @returns {Promise<void>}
+	 * @returns {void}
 	 */
-	public async setUserByToken(tokens: tokenSummary, isRemembered?: boolean): Promise<void> {
-		try {
-			this.tokenService.save(tokens, isRemembered)
-
-			const decodeToken = jwtDecode(tokens.accessToken) as signInSummary
-			const { id, name } = decodeToken
-
-			const dataUser: signInSummary = { id: id, name: name }
-			this.$dataUser.next(dataUser)
-		} catch (error) {
-			// TODO: implement component 401 unauthorized
-			console.log(error)
-		}
+	public setUserByToken(session: sessionDTO, isRemembered?: boolean): void {
+		this.tokenService.save(session, isRemembered)
+		this.$dataUser.next(this.tokenService.user ?? NOBODY)
 	}
 }
