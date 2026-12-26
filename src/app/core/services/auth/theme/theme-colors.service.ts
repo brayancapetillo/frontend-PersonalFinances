@@ -57,7 +57,6 @@ export class ThemeColorsService {
 			isDark,
 			text: color('--my-text-color'),
 			textSecondary: color('--my-text-color-secondary'),
-			axis: color('--chart-axis'),
 			highlight: color('--my-highlight-text-color'),
 			surface: color('--my-surface-section'),
 			shadow: color('--shadow-color'),
