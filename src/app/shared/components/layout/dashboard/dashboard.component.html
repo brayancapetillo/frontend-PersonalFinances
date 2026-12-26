@@ -4,7 +4,7 @@
 	<!-- `min-w-0` lets the page shrink to the space beside the sidebar instead of growing with its widest child -->
 	<main class="w-full min-w-0">
 		<app-navbar />
-		<section class="relative flex h-[calc(100vh-64px)] overflow-y-auto px-12 py-10">
+		<section class="relative flex h-[calc(100vh-64px)] overflow-y-auto px-12 py-10 max-sm:px-4 max-sm:py-6">
 			<div class="container mx-auto transition-all duration-300"><router-outlet /></div>
 		</section>
 	</main>
