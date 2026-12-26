@@ -10,7 +10,7 @@ import { clientErrorStatusCodes } from '@shared/constants/http/clientErroStatusC
 import { SessionService } from '@core/services/auth/session/session.service'
 import { TokenService } from '@core/services/auth/token/token.service'
 
-/** Everything that is done without a session: it carries no token, and a 401 from there is an answer and not an expired token. */
+/** Everything that is done without a session: it carries the cookie of the session instead of a token, and a 401 from there is an answer and not an expired token. */
 const AUTH_ENDPOINTS: RegExp = /\/auth\/\w+$/
 
 /**
@@ -34,7 +34,7 @@ const sign = (request: HttpRequest<unknown>, token: string): HttpRequest<unknown
  * @returns {Observable<HttpEvent<unknown>>}
  */
 export const httpInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
-	if (AUTH_ENDPOINTS.test(request.url)) return next(request)
+	if (AUTH_ENDPOINTS.test(request.url)) return next(request.clone({ withCredentials: true }))
 
 	const tokenService: TokenService = inject(TokenService)
 	const injector: Injector = inject(Injector)
