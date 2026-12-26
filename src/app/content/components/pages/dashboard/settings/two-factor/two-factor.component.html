@@ -1,10 +1,12 @@
 <div class="flex items-start justify-between gap-3">
 	<div class="flex flex-col">
-		<h5 class="dark:!text-base-color">Verificación en dos pasos</h5>
-		<span class="text-xs text-base-color-secundary">Al entrar pide, además de tu contraseña, un código de tu teléfono.</span>
+		<h5 i18n aria-level="3" class="dark:!text-base-color">Verificación en dos pasos</h5>
+		<span i18n class="text-xs text-base-color-secundary">Al entrar pide, además de tu contraseña, un código de tu teléfono.</span>
 	</div>
 	@if (isEnabled) {
-		<span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-success"><fa-icon [icon]="icons.shield" />Activa</span>
+		<span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-success"
+			><fa-icon [icon]="icons.shield" /><ng-container i18n>Activa</ng-container></span
+		>
 	}
 </div>
 
@@ -12,14 +14,18 @@
 	@case ('idle') {
 		<div class="flex justify-end">
 			<button type="button" class="mp-button px-4 py-2 text-sm" [class.!text-danger]="isEnabled" (click)="start()">
-				{{ isEnabled ? 'Desactivar' : 'Activar' }}
+				@if (isEnabled) {
+					<ng-container i18n>Desactivar</ng-container>
+				} @else {
+					<ng-container i18n>Activar</ng-container>
+				}
 			</button>
 		</div>
 	}
 	@case ('password') {
 		<form class="flex flex-col gap-4" [formGroup]="passwordForm" (ngSubmit)="askForSetup()">
 			<div class="flex flex-col gap-2">
-				<label class="mp-label" for="two-factor-password">Contraseña</label>
+				<label i18n class="mp-label" for="two-factor-password">Contraseña</label>
 				<input
 					id="two-factor-password"
 					class="mp-field"
@@ -30,8 +36,9 @@
 				/>
 			</div>
 			<div class="flex flex-wrap justify-end gap-3">
-				<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
+				<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
 				<button
+					i18n
 					type="submit"
 					class="mp-button px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
 					[disabled]="passwordForm.invalid || isSending"
@@ -43,16 +50,21 @@
 	}
 	@case ('scan') {
 		<form class="flex flex-col gap-4" [formGroup]="codeForm" (ngSubmit)="enable()">
-			<p class="text-sm text-base-color-secundary">
+			<p i18n class="text-sm text-base-color-secundary">
 				1. Escanea este código con una aplicación de autenticación, como Google Authenticator, Microsoft Authenticator o Authy.
 			</p>
-			<img class="h-44 w-44 self-center rounded-xl shadow-np-input-sm" alt="Código QR para la aplicación de autenticación" [src]="setup?.qrCode" />
+			<img
+				class="h-44 w-44 self-center rounded-xl shadow-np-input-sm"
+				i18n-alt
+				alt="Código QR para la aplicación de autenticación"
+				[src]="setup?.qrCode"
+			/>
 			<div class="flex flex-col gap-1">
-				<span class="text-xs text-base-color-secundary">¿No puedes escanearlo? Escribe esta clave en la aplicación:</span>
+				<span i18n class="text-xs text-base-color-secundary">¿No puedes escanearlo? Escribe esta clave en la aplicación:</span>
 				<code class="select-all break-all text-xs font-semibold text-base-color">{{ setup?.secret }}</code>
 			</div>
 			<div class="flex flex-col gap-2">
-				<label class="text-sm text-base-color-secundary" for="two-factor-first-code">2. Escribe el código de 6 números que te muestra.</label>
+				<label i18n class="text-sm text-base-color-secundary" for="two-factor-first-code">2. Escribe el código de 6 números que te muestra.</label>
 				<input
 					id="two-factor-first-code"
 					type="text"
@@ -64,8 +76,9 @@
 				/>
 			</div>
 			<div class="flex flex-wrap justify-end gap-3">
-				<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
+				<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
 				<button
+					i18n
 					type="submit"
 					class="mp-button px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
 					[disabled]="codeForm.invalid || isSending"
@@ -77,7 +90,7 @@
 	}
 	@case ('codes') {
 		<div class="flex flex-col gap-4">
-			<p class="text-sm text-base-color-secundary">
+			<p i18n class="text-sm text-base-color-secundary">
 				Guarda estos códigos de respaldo: son la única forma de entrar si pierdes tu teléfono. Cada uno sirve una vez y no los volveremos a mostrar.
 			</p>
 			<ul class="grid grid-cols-2 gap-2 rounded-xl p-4 text-center shadow-np-input-sm-focus-invert">
@@ -89,19 +102,19 @@
 			</ul>
 			<div class="flex flex-wrap justify-end gap-3">
 				<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="copyCodes()">
-					<fa-icon [icon]="icons.copy" /><span>Copiar</span>
+					<fa-icon [icon]="icons.copy" /><span i18n>Copiar</span>
 				</button>
 				<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="downloadCodes()">
-					<fa-icon [icon]="icons.download" /><span>Descargar</span>
+					<fa-icon [icon]="icons.download" /><span i18n>Descargar</span>
 				</button>
-				<button type="button" class="mp-button px-4 py-2 text-sm" (click)="close()">Ya los guardé</button>
+				<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="close()">Ya los guardé</button>
 			</div>
 		</div>
 	}
 	@case ('disable') {
 		<form class="flex flex-col gap-4" [formGroup]="disableForm" (ngSubmit)="disable()">
 			<div class="flex flex-col gap-2">
-				<label class="mp-label" for="two-factor-disable-password">Contraseña</label>
+				<label i18n class="mp-label" for="two-factor-disable-password">Contraseña</label>
 				<input
 					id="two-factor-disable-password"
 					class="mp-field"
@@ -112,7 +125,7 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-2">
-				<label class="mp-label" for="two-factor-disable-code">Código de tu aplicación, o uno de respaldo</label>
+				<label i18n class="mp-label" for="two-factor-disable-code">Código de tu aplicación, o uno de respaldo</label>
 				<input
 					id="two-factor-disable-code"
 					type="text"
@@ -125,8 +138,9 @@
 				/>
 			</div>
 			<div class="flex flex-wrap justify-end gap-3">
-				<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
+				<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="close()">Cancelar</button>
 				<button
+					i18n
 					type="submit"
 					class="mp-button px-4 py-2 text-sm !text-danger disabled:cursor-not-allowed disabled:opacity-40"
 					[disabled]="disableForm.invalid || isSending"
