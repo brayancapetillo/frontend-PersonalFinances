@@ -1,0 +1,70 @@
+<!-- The backdrop only closes: everything inside the panel stops the click before it gets here -->
+<div class="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh] backdrop-blur-sm" (mousedown)="closed.emit()">
+	<!-- The colour of the page and not black: the relief of the panel needs its own surface behind it -->
+	<div class="absolute inset-0 bg-surface-ground opacity-70"></div>
+
+	<div
+		class="mp-popover relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Buscar en la aplicación"
+		(mousedown)="$event.stopPropagation()"
+	>
+		<div class="mp-search mx-5 mt-5 rounded-xl px-4 py-3">
+			<fa-icon class="mp-search-icon" [icon]="searchIcon"></fa-icon>
+			<input
+				#searchInput
+				type="text"
+				class="w-full bg-transparent text-base text-base-color outline-none placeholder:text-base-color-secundary"
+				placeholder="Busca una pantalla, cuenta o movimiento"
+				autocomplete="off"
+				role="combobox"
+				aria-expanded="true"
+				aria-controls="search-results"
+				aria-label="Buscar"
+				[attr.aria-activedescendant]="activeId || null"
+				[(ngModel)]="query"
+				(ngModelChange)="search()"
+			/>
+			<button type="button" class="mp-key shrink-0 cursor-pointer" tabindex="-1" aria-label="Cerrar la búsqueda" (click)="closed.emit()">Esc</button>
+		</div>
+
+		<div id="search-results" class="overflow-y-auto px-5 py-3" role="listbox" aria-label="Resultados">
+			@for (group of groups; track group.name) {
+				<div role="group" [attr.aria-label]="group.name">
+					<p class="px-3 pb-2 pt-3 text-xs font-semibold uppercase tracking-wide text-base-color-secundary">{{ group.name }}</p>
+					@for (result of group.results; track result.id) {
+						<button
+							type="button"
+							role="option"
+							tabindex="-1"
+							class="mp-popover-item"
+							[id]="result.id"
+							[ngClass]="{ 'mp-popover-item-active': result.id === activeId }"
+							[attr.aria-selected]="result.id === activeId"
+							(mousemove)="activeId = result.id"
+							(click)="choose(result)"
+						>
+							<fa-icon class="mp-popover-icon" [icon]="result.icon"></fa-icon>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate">{{ result.title }}</span>
+								@if (result.detail !== '') {
+									<span class="block truncate text-xs font-normal text-base-color-secundary">{{ result.detail }}</span>
+								}
+							</span>
+						</button>
+					}
+				</div>
+			} @empty {
+				<p class="px-3 py-8 text-center text-sm text-base-color-secundary">
+					{{ isLoading ? 'Buscando…' : 'No encontramos nada con "' + query + '"' }}
+				</p>
+			}
+		</div>
+
+		<div class="flex gap-6 px-6 pb-5 pt-4 text-xs text-base-color-secundary max-sm:hidden">
+			<span><kbd class="mp-key">↑</kbd> <kbd class="mp-key">↓</kbd> moverte</span>
+			<span><kbd class="mp-key">Enter</kbd> elegir</span>
+		</div>
+	</div>
+</div>
