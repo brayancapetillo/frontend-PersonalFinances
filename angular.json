@@ -27,7 +27,8 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -67,6 +68,17 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "e2e": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.e2e.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -79,6 +91,9 @@
             },
             "development": {
               "buildTarget": "frontend-PersonalFinances:build:development"
+            },
+            "e2e": {
+              "buildTarget": "frontend-PersonalFinances:build:e2e"
             }
           },
           "defaultConfiguration": "development"
@@ -86,7 +101,10 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "frontend-PersonalFinances:build"
+            "buildTarget": "frontend-PersonalFinances:build",
+            "format": "json",
+            "outputPath": "src/locale",
+            "outFile": "messages.json"
           }
         },
         "test": {
@@ -94,7 +112,8 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing"
+              "zone.js/testing",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
@@ -120,4 +139,4 @@
       }
     }
   }
-}
+}
