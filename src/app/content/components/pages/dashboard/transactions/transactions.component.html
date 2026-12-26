@@ -57,7 +57,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Ingresos</span>
+						<span class="mp-overline">Ingresos</span>
 						<span class="text-xl font-semibold text-success">{{ totals.income | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
 					<fa-icon class="text-success" [icon]="icons.income" />
@@ -67,7 +67,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Gastos</span>
+						<span class="mp-overline">Gastos</span>
 						<span class="text-xl font-semibold text-danger">{{ totals.expense | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
 					<fa-icon class="text-danger" [icon]="icons.expense" />
@@ -77,7 +77,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Neto</span>
+						<span class="mp-overline">Neto</span>
 						<span class="text-xl font-semibold" [ngClass]="totals.net < 0 ? 'text-danger' : 'text-success'">
 							{{ totals.net | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</span>
@@ -89,7 +89,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Movimientos</span>
+						<span class="mp-overline">Movimientos</span>
 						<span class="text-xl font-semibold text-base-color">{{ totals.count }}</span>
 					</div>
 					<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
