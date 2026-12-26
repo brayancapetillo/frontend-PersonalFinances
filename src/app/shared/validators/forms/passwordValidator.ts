@@ -23,11 +23,11 @@ export interface passwordRule {
  * @returns {passwordRule[]}
  */
 export const passwordRules = (password: string): passwordRule[] => [
-	{ label: `Al menos ${PASSWORD_MIN_LENGTH} caracteres`, isMet: password.length >= PASSWORD_MIN_LENGTH },
-	{ label: 'Una mayúscula y una minúscula', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-	{ label: 'Un número', isMet: /\d/.test(password) },
-	{ label: 'Un símbolo, como # ! . o -', isMet: SYMBOL.test(password) },
-	{ label: 'Sin espacios, acentos ni ñ', isMet: ALLOWED_ONLY.test(password) }
+	{ label: $localize`Al menos ${PASSWORD_MIN_LENGTH} caracteres`, isMet: password.length >= PASSWORD_MIN_LENGTH },
+	{ label: $localize`Una mayúscula y una minúscula`, isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
+	{ label: $localize`Un número`, isMet: /\d/.test(password) },
+	{ label: $localize`Un símbolo, como # ! . o -`, isMet: SYMBOL.test(password) },
+	{ label: $localize`Sin espacios, acentos ni ñ`, isMet: ALLOWED_ONLY.test(password) }
 ]
 
 export const passwordValidator = (control: AbstractControl): ValidationErrors | null => {
