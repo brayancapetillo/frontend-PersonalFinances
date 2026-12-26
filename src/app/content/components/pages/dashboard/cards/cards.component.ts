@@ -35,6 +35,10 @@ import { AreaBumpChartComponent } from '@shared/components/chart/area-bump-chart
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { HalfDoughnutChartComponent } from '@shared/components/chart/half-doughnut-chart/half-doughnut-chart.component'
 
+// - Util's Imports
+import { roundMoney } from '@shared/utils/format/money'
+import { monthLabel } from '@shared/utils/date/date'
+
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
@@ -59,16 +63,13 @@ import { dataHalfDoughnutChart, typeHalfDough } from '@shared/interfaces/compone
 import { accountsPayload, wealthSlice } from '@shared/interfaces/dtos/account/accountsOverview'
 
 // - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MAX_PAGE_SIZE } from '@shared/constants/global/api/pagination'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
 
 /** Months of history the two time charts cover, including the running one. */
 const HISTORY_MONTHS: number = 6
-
-/** Ceiling the API applies to a single page of transactions. */
-const PAGE_SIZE: number = 500
 
 /** Accounts shown as their own band in the spend chart. */
 const TOP_ACCOUNT_SERIES: number = 4
@@ -117,6 +118,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	public readonly routes = APP_ROUTES
 
 	public readonly icons = {
 		add: faPlus,
@@ -400,7 +403,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 		return forkJoin({
 			accounts: this.userApiService.getAccountsUser(this.idUser),
-			history: this.transactionService.getTransactions(history, PAGE_SIZE)
+			history: this.transactionService.getTransactions(history, MAX_PAGE_SIZE)
 		})
 	}
 
@@ -418,7 +421,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 		this.grossAssets = this.accountMetrics.liquidBalance(result.accounts)
 		this.totalDebt = this.accountMetrics.creditDebt(result.accounts)
-		this.netWorth = this.round(this.grossAssets - this.totalDebt)
+		this.netWorth = roundMoney(this.grossAssets - this.totalDebt)
 		this.historyIsEmpty = result.history.length === 0
 
 		this.buildKpis()
@@ -519,9 +522,9 @@ export class CardsComponent implements OnInit, OnDestroy {
 		const base: number = this.grossAssets > 0 ? this.grossAssets : 1
 
 		return [
-			{ key: 'debit', label: 'En débito', amount: this.round(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
-			{ key: 'cash', label: 'En efectivo', amount: this.round(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
-			{ key: 'debt', label: 'Debes', amount: this.round(this.totalDebt), share: Math.round((this.totalDebt / base) * 100), colorClass: 'bg-danger' }
+			{ key: 'debit', label: 'En débito', amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
+			{ key: 'cash', label: 'En efectivo', amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
+			{ key: 'debt', label: 'Debes', amount: roundMoney(this.totalDebt), share: Math.round((this.totalDebt / base) * 100), colorClass: 'bg-danger' }
 		]
 	}
 
@@ -553,8 +556,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 		return {
 			caracter: '%',
 			data: [
-				{ value: this.round(this.totalDebt), name: 'Deuda', type: typeHalfDough.expenditure },
-				{ value: this.round(Math.max(this.netWorth, 0)), name: 'Patrimonio', type: typeHalfDough.remaining }
+				{ value: roundMoney(this.totalDebt), name: 'Deuda', type: typeHalfDough.expenditure },
+				{ value: roundMoney(Math.max(this.netWorth, 0)), name: 'Patrimonio', type: typeHalfDough.remaining }
 			]
 		}
 	}
@@ -583,14 +586,14 @@ export class CardsComponent implements OnInit, OnDestroy {
 		netWorthByMonth[months.length - 1] = this.netWorth
 
 		for (let index = months.length - 2; index >= 0; index--) {
-			netWorthByMonth[index] = this.round(netWorthByMonth[index + 1] - netByMonth[index + 1])
+			netWorthByMonth[index] = roundMoney(netWorthByMonth[index + 1] - netByMonth[index + 1])
 		}
 
 		return {
 			title: '',
 			showLegend: true,
 			data: {
-				labels: months.map((month: Date) => this.monthLabel(month)),
+				labels: months.map((month: Date) => monthLabel(month)),
 				barSerie: { title: 'Movimiento del mes', data: netByMonth },
 				lineSerie: { title: 'Patrimonio', data: netWorthByMonth }
 			}
@@ -610,7 +613,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	private buildSpendByAccount(history: transactionListItem[]): dataAreaBumpChart {
 		const expenses: transactionListItem[] = history.filter((item: transactionListItem) => !item.isIncome)
 		const months: Date[] = this.historyMonths()
-		const labels: string[] = months.map((month: Date) => this.monthLabel(month))
+		const labels: string[] = months.map((month: Date) => monthLabel(month))
 
 		const totals = new Map<string, number>()
 		for (const item of expenses) {
@@ -662,7 +665,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 			.filter((item: transactionListItem) => this.isSameMonth(new Date(item.transactionDate), month))
 			.reduce((sum: number, item: transactionListItem) => sum + (item.isIncome ? item.amount : -item.amount), 0)
 
-		return this.round(total)
+		return roundMoney(total)
 	}
 
 	/**
@@ -679,18 +682,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 			.filter((item: transactionListItem) => item.accountName === accountName && this.isSameMonth(new Date(item.transactionDate), month))
 			.reduce((sum: number, item: transactionListItem) => sum + item.amount, 0)
 
-		return this.round(total)
-	}
-
-	/**
-	 * Short month name for a chart axis.
-	 *
-	 * @private
-	 * @param {Date} month - Month to label.
-	 * @returns {string}
-	 */
-	private monthLabel(month: Date): string {
-		return month.toLocaleDateString('es-MX', { month: 'short' })
+		return roundMoney(total)
 	}
 
 	/**
@@ -703,16 +695,5 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 */
 	private isSameMonth(first: Date, second: Date): boolean {
 		return first.getFullYear() === second.getFullYear() && first.getMonth() === second.getMonth()
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
 	}
 }
