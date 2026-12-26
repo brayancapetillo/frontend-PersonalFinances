@@ -147,8 +147,8 @@ export class TransferFormComponent implements OnInit, OnDestroy {
 
 					this.toastMessage.add(
 						'success',
-						saved.isCardPayment ? 'Pago registrado' : 'Transferencia registrada',
-						`${formatMoney(saved.amount)} de ${saved.fromAccountName} a ${saved.toAccountName}.`
+						saved.isCardPayment ? $localize`Pago registrado` : $localize`Transferencia registrada`,
+						$localize`${formatMoney(saved.amount)} de ${saved.fromAccountName} a ${saved.toAccountName}.`
 					)
 					this.dialog.close({ register: true })
 				})
@@ -225,12 +225,13 @@ export class TransferFormComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	private describe(account: Account, delta: number): string {
-		if (!this.accountMetrics.isCredit(account)) return `${account.name} quedará en ${formatMoney(roundMoney(Number(account.balance) + delta))}`
+		if (!this.accountMetrics.isCredit(account))
+			return $localize`${account.name} quedará en ${formatMoney(roundMoney(Number(account.balance) + delta))}`
 
 		const debt: number = roundMoney(Number(account.creditUsed ?? 0) - delta)
-		if (debt < 0) return `${account.name} quedará con ${formatMoney(-debt)} a favor`
+		if (debt < 0) return $localize`${account.name} quedará con ${formatMoney(-debt)} a favor`
 
-		return debt === 0 ? `${account.name} quedará sin deuda` : `${account.name} quedará debiendo ${formatMoney(debt)}`
+		return debt === 0 ? $localize`${account.name} quedará sin deuda` : $localize`${account.name} quedará debiendo ${formatMoney(debt)}`
 	}
 
 	/**
