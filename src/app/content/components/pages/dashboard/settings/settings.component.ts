@@ -1,6 +1,7 @@
 // - Angular Imports
-import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { ActivatedRoute, ParamMap, Router } from '@angular/router'
 import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
 import { Subscription } from 'rxjs'
 
@@ -8,6 +9,7 @@ import { Subscription } from 'rxjs'
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
+	faCalendarCheck,
 	faCamera,
 	faCheck,
 	faCircle,
@@ -25,6 +27,7 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
+import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
 // - Service's Imports
@@ -47,7 +50,7 @@ import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 /** The sections of the screen, one visible at a time. */
-type settingsSection = 'profile' | 'security' | 'appearance'
+type settingsSection = 'profile' | 'security' | 'appearance' | 'jobs'
 
 /** One requirement of the new password and whether what is typed meets it. */
 interface passwordRule {
@@ -77,12 +80,23 @@ interface settingsMenuItem {
 @Component({
 	selector: 'app-settings',
 	standalone: true,
-	imports: [CommonModule, FormsModule, ReactiveFormsModule, FontAwesomeModule, UserAvatarComponent, SkeletonModule, ToastModule],
+	imports: [
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		FontAwesomeModule,
+		UserAvatarComponent,
+		ScheduledJobsComponent,
+		SkeletonModule,
+		ToastModule
+	],
 	templateUrl: './settings.component.html',
 	styleUrl: './settings.component.scss'
 })
 export class SettingsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
+	private readonly router: Router = inject(Router)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly profileService: ProfileService = inject(ProfileService)
 	private readonly sessionService: SessionService = inject(SessionService)
@@ -106,7 +120,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	public readonly sections: readonly settingsMenuItem[] = [
 		{ id: 'profile', name: 'Perfil', icon: faUser },
 		{ id: 'security', name: 'Seguridad', icon: faLock },
-		{ id: 'appearance', name: 'Apariencia', icon: faPalette }
+		{ id: 'appearance', name: 'Apariencia', icon: faPalette },
+		{ id: 'jobs', name: 'Programados', icon: faCalendarCheck }
 	]
 
 	public readonly accents = ACCENTS
@@ -138,6 +153,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		},
 		{ validators: passwordMatchValidator }
 	)
+
+	/** The scheduled movements, while their section is open. */
+	@ViewChild(ScheduledJobsComponent) private readonly scheduledJobs?: ScheduledJobsComponent
 
 	//+====================== STATE =======================+\\
 	/** Section on screen. */
@@ -173,6 +191,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.subscriptions.add(
+			this.route.queryParamMap.subscribe((params: ParamMap) => {
+				this.section = this.sections.find((item: settingsMenuItem) => item.id === params.get('section'))?.id ?? 'profile'
+			})
+		)
+
+		this.subscriptions.add(
 			this.profileService.profile.subscribe((profile: userProfile | null) => {
 				this.profile = profile
 
@@ -205,12 +229,26 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 * Opens a section. The forms live in the component, so what was typed in
 	 * another section is still there on the way back.
 	 *
+	 * It only changes the address, which is what decides the section: the menu
+	 * of the navbar links to each one, and reloading stays on the same one.
+	 *
 	 * @public
 	 * @param {settingsSection} section - Section to show.
 	 * @returns {void}
 	 */
 	public openSection(section: settingsSection): void {
-		this.section = section
+		this.router.navigate([], { relativeTo: this.route, queryParams: { section }, replaceUrl: true })
+	}
+
+	//&======================= JOBS =======================&\\
+	/**
+	 * Opens the form of the scheduled movements, which are a component of their own.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addJob(): void {
+		this.scheduledJobs?.openForm()
 	}
 
 	//&====================== PROFILE ======================&\\
