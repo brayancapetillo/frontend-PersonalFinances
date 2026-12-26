@@ -21,6 +21,9 @@
 	/* the accent the application ships with: the primary palette changes when another one is chosen */
 	--accent-gold: #eec55b;
 
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-gold);
+
 	/* primary */
 	--color-primary-50: #fefaec;
 	--color-primary-100: #faf2cb;
@@ -41,12 +44,9 @@
 	--color-info: #2fbcfb;
 	--color-help: #9243f4;
 
-	/* labels of the charts: the same on both themes, or they would be too dim on the dark one */
-	--chart-axis: #989a9e;
-
 	/* text */
 	--my-text-color: #334155;
-	--my-text-color-secondary: var(--chart-axis);
+	--my-text-color-secondary: #5b6377;
 	--my-highlight-text-color: var(--color-primary-400);
 
 	/* background */
@@ -66,7 +66,7 @@
 	.dark {
 		/* text */
 		--my-text-color: #e2e8f0;
-		--my-text-color-secondary: #5d657b;
+		--my-text-color-secondary: #949cb0;
 
 		/* background */
 		--my-surface-ground: var(--dark-ground);
@@ -83,10 +83,15 @@
 		--shadow-color-inset: #0a0a0a;
 	}
 
+	/* The real height on a phone, whose address bar comes and goes over the 100vh */
+	&,
+	body {
+		height: 100%;
+	}
+
 	body {
 		margin: 0;
-		width: 100vw;
-		height: 100vh;
+		width: 100%;
 		overflow: hidden;
 		background-color: var(--my-surface-ground);
 		font-family: 'Source Sans Pro', sans-serif;
@@ -94,6 +99,41 @@
 		color: var(--my-text-color);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+	}
+
+	/*
+	 * High contrast, chosen in the settings screen or asked for by the system. The colours that are read as text
+	 * go down to a tone that can be read on the light surface; on the dark one only the grey needs it.
+	 */
+	&.high-contrast body {
+		--my-text-color: #111827;
+		--my-text-color-secondary: #3d4456;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #000000 60%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #000000 62%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #000000 66%);
+		--my-highlight-text-color: var(--color-primary-400);
+		--color-success: #05603c;
+		--color-warning: #7a4d00;
+		--color-danger: #a81f1f;
+		--color-info: #075985;
+		--color-help: #5b21b6;
+	}
+
+	&.high-contrast body.dark {
+		--my-text-color: #ffffff;
+		--my-text-color-secondary: #cbd2e1;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #ffffff 45%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 35%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #ffffff 30%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #ffffff 25%);
+		--color-success: #4ade80;
+		--color-warning: #fcd34d;
+		--color-danger: #ffb4b4;
+		--color-info: #7dd3fc;
+		--color-help: #c4b5fd;
 	}
 
 	h1 {
