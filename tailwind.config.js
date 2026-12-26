@@ -30,6 +30,10 @@ module.exports = {
 				'surface-overlay': 'var(--my-surface-overlay)',
 				'surface-border': 'var(--my-surface-border)',
 				'surface-hover': 'var(--my-surface-hover)',
+				'light-surface': 'var(--light-surface)',
+				'light-line': 'var(--light-line)',
+				'dark-surface': 'var(--dark-surface)',
+				'dark-line': 'var(--dark-line)',
 				maskbg: 'var(--my-maskbg)',
 				'highlight-bg': 'var(--my-highlight-bg)'
 			},
