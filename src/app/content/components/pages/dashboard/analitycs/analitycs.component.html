@@ -26,7 +26,7 @@
 		</div>
 
 		<a
-			routerLink="/dashboard/transactions"
+			[routerLink]="routes.transactions"
 			class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 		>
 			Ver todos los movimientos <fa-icon [icon]="icons.goTo" />
@@ -80,7 +80,7 @@
 				<p class="text-base-color-secundary">
 					Este análisis se arma con tus movimientos del periodo. Registra algunos, o muévete a otro mes con las flechas de arriba.
 				</p>
-				<a routerLink="/dashboard/transactions" class="mp-button mt-2 flex items-center gap-2 font-semibold">
+				<a [routerLink]="routes.transactions" class="mp-button mt-2 flex items-center gap-2 font-semibold">
 					Ir a movimientos <fa-icon [icon]="icons.goTo" />
 				</a>
 			</div>
@@ -125,13 +125,13 @@
 				<!-- the dial prints only a percentage, so the amounts go underneath -->
 				<div class="mt-2 flex justify-between gap-2 text-sm">
 					<div class="flex flex-col">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Gastado</span>
+						<span class="mp-overline">Gastado</span>
 						<span class="font-semibold text-base-color">{{
 							dataHalfDoughnut.data[0].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
 						}}</span>
 					</div>
 					<div class="flex flex-col text-right">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Disponible</span>
+						<span class="mp-overline">Disponible</span>
 						<span class="font-semibold text-base-color">{{
 							dataHalfDoughnut.data[1].value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
 						}}</span>
@@ -208,7 +208,7 @@
 					</div>
 
 					<a
-						routerLink="/dashboard/transactions"
+						[routerLink]="routes.transactions"
 						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
 					>
 						Ver todos <fa-icon [icon]="icons.goTo" />
