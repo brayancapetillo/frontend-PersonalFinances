@@ -9,6 +9,7 @@ import { environment } from '../../../../../environments/environment'
 // - Interface's Imports
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/createTransactionDTO'
+import { importTransactions, statementHint, statementLine } from '@shared/interfaces/dtos/transaction/importTransactions'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
@@ -80,6 +81,76 @@ export class TransactionService {
 	}
 
 	/**
+	 * Compares a bank statement with what the account already has.
+	 *
+	 * @public
+	 * @param {number} idAccount - Account the statement is of.
+	 * @param {statementLine[]} lines - What the statement says.
+	 * @returns {Observable<statementHint[] | null>} One for each line, in the same order; null when it failed.
+	 */
+	public previewImport(idAccount: number, lines: statementLine[]): Observable<statementHint[] | null> {
+		return this.http.post<successResponse<statementHint[]>>(`${this.generalUrlTransaction}/import/preview`, { idAccount, lines }).pipe(
+			map((response: successResponse<statementHint[]>) => response.data),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'importTransactions')
+				return of(null)
+			})
+		)
+	}
+
+	/**
+	 * Registers the lines of a statement, all of them or none.
+	 *
+	 * @public
+	 * @param {importTransactions} statement - What the user confirmed.
+	 * @returns {Observable<number | null>} How many were registered; null when it failed.
+	 */
+	public importTransactions(statement: importTransactions): Observable<number | null> {
+		return this.http.post<successResponse<number>>(`${this.generalUrlTransaction}/import`, statement).pipe(
+			map((response: successResponse<number>) => response.data),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'importTransactions')
+				return of(null)
+			})
+		)
+	}
+
+	/**
+	 * Photo of the receipt of a transaction.
+	 *
+	 * @public
+	 * @param {number} id - Transaction it belongs to.
+	 * @returns {Observable<string | null>} The photo, as a data URL; null when it failed.
+	 */
+	public getReceipt(id: number): Observable<string | null> {
+		return this.http.get<successResponse<string>>(this.receiptUrl(id)).pipe(
+			map((response: successResponse<string>) => response.data),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'receipt')
+				return of(null)
+			})
+		)
+	}
+
+	/**
+	 * Stores the photo of the receipt of a transaction, or removes it.
+	 *
+	 * @public
+	 * @param {number} id - Transaction it belongs to.
+	 * @param {string | null} image - The photo, as a data URL; null to remove it.
+	 * @returns {Observable<boolean>} False when it failed, already reported.
+	 */
+	public saveReceipt(id: number, image: string | null): Observable<boolean> {
+		return (image === null ? this.http.delete(this.receiptUrl(id)) : this.http.put(this.receiptUrl(id), { image })).pipe(
+			map(() => true),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'receipt')
+				return of(false)
+			})
+		)
+	}
+
+	/**
 	 * Transactions of the signed in user within a period, newest first.
 	 *
 	 * @public
@@ -145,5 +216,16 @@ export class TransactionService {
 			nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
 			amount: { value: item.isIncome ? item.amount : -item.amount, typeRow: typeRow.BALANCE }
 		}
+	}
+
+	/**
+	 * Where the photo of a transaction is.
+	 *
+	 * @private
+	 * @param {number} id - Transaction it belongs to.
+	 * @returns {string}
+	 */
+	private receiptUrl(id: number): string {
+		return `${this.generalUrlTransaction}/${id}/receipt`
 	}
 }
