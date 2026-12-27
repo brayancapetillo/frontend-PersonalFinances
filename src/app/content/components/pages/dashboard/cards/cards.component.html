@@ -191,7 +191,7 @@
 			underneath, which is why debit and credit share a card instead of
 			living in two separate sections.
 		-->
-		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+		<div [ngClass]="accounts.length === 1 ? 'mx-auto w-full max-w-md' : 'grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3'">
 			@if (isLoading) {
 				@for (item of skeletonSlots; track $index) {
 					<app-card [customClasses]="'px-6 py-4'">
