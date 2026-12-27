@@ -1,0 +1,23 @@
+<!-- The keys stay here: Escape would also reach the form dialog underneath -->
+<dialog
+	#dialog
+	role="dialog"
+	tabindex="-1"
+	class="max-h-[90dvh] w-fit max-w-[min(40rem,calc(100%-2rem))] rounded-2xl bg-surface-section p-4 text-base-color shadow-np-input-sm backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+	i18n-aria-label
+	aria-label="Foto del ticket"
+	(keydown)="$event.stopPropagation()"
+	(close)="image = null"
+>
+	<div class="flex flex-col gap-4">
+		<div class="flex items-center justify-between gap-4">
+			<h4 i18n aria-level="2" class="dark:!text-base-color">Foto del ticket</h4>
+			<button type="button" class="mp-icon-button mp-icon-button-sm" i18n-aria-label aria-label="Cerrar" (click)="close()">
+				<fa-icon [icon]="closeIcon" />
+			</button>
+		</div>
+		@if (image !== null) {
+			<img class="max-h-[75dvh] w-auto rounded-xl object-contain" [src]="image" i18n-alt alt="Foto del ticket" />
+		}
+	</div>
+</dialog>
