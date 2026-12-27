@@ -33,6 +33,7 @@ import { RegionNameDirective } from '@shared/directives/region-name.directive'
 
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
+import { BalanceProjectionComponent } from './balance-projection/balance-projection.component'
 import { FirstStepsComponent } from './first-steps/first-steps.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
@@ -98,6 +99,7 @@ const LAST_MOVEMENTS: number = 5
 		CardComponent,
 		CreditCardComponent,
 		FirstStepsComponent,
+		BalanceProjectionComponent,
 		DottedBarChartComponent,
 		TableSimpleComponent,
 		CarouselModule,
