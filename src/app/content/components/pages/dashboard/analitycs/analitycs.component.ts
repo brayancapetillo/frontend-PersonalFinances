@@ -36,6 +36,7 @@ import { TableSimpleComponent } from '@shared/components/data/table-simple/table
 
 // - Util's Imports
 import { formatMoney, roundMoney } from '@shared/utils/format/money'
+import { categoryCell } from '@shared/utils/table/transactionCells'
 import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
 
 // - Service's Imports
@@ -599,7 +600,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			.map((item: transactionListItem) => ({
 				transactionDate: { value: new Date(item.transactionDate), typeRow: typeRow.DATE },
 				description: { value: item.description, typeRow: typeRow.STRING },
-				nameCategory: { value: item.categoryName, typeRow: typeRow.STRING },
+				nameCategory: categoryCell(item),
 				nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
 				amount: { value: -item.amount, typeRow: typeRow.BALANCE }
 			}))
