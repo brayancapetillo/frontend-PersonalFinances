@@ -37,11 +37,13 @@ import { BalanceProjectionComponent } from './balance-projection/balance-project
 import { FirstStepsComponent } from './first-steps/first-steps.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
 // - Util's Imports
 import { formatMoney } from '@shared/utils/format/money'
 import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
+import { categoryColor } from '@shared/utils/color/categoryColor'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
@@ -78,7 +80,17 @@ import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
 
 /** Rows shown in the last movements table. */
-const LAST_MOVEMENTS: number = 5
+const LAST_MOVEMENTS: number = 8
+
+/** Column widths, in rem: the shared ones add up to more than the card has. */
+const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
+	transactionDate: 7,
+	description: 7.5,
+	nameCategory: 9.5,
+	nameAccount: 7.5,
+	idTransactionType: 6,
+	amount: 6
+}
 
 /**
  * Dashboard landing screen.
@@ -101,6 +113,7 @@ const LAST_MOVEMENTS: number = 5
 		FirstStepsComponent,
 		BalanceProjectionComponent,
 		DottedBarChartComponent,
+		CategoryLabelComponent,
 		TableSimpleComponent,
 		CarouselModule,
 		SkeletonModule,
@@ -149,6 +162,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * too narrow to read.
 	 */
 	public readonly accountsResponsive = [{ breakpoint: '768px', numVisible: 1, numScroll: 1 }]
+
+	/** So the bar of a category has the same colour as its name. */
+	public readonly categoryColor = categoryColor
 
 	//+================== VIEW CHILDREN ===================+\\
 	@ViewChild('accountsCarousel') private readonly accountsCarousel?: Carousel
@@ -497,10 +513,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public usageClass(card: creditCardStatus): string {
-		if (card.usagePercent >= 80) return 'bg-danger'
-		if (card.usagePercent >= 50) return 'bg-warning'
-
-		return 'bg-success'
+		return this.accountMetrics.usageClass(card.usagePercent)
 	}
 
 	/**
@@ -566,7 +579,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 		this.subscriptions.add(
 			this.transactionService.getTransactionsForTable(this.period, LAST_MOVEMENTS).subscribe((rows: Partial<tableTransaction>[]) => {
 				this.dataTable = rows
-				this.columnTable = this.tableGeneratorService.generateColumns<tableTransaction, typetableTransaction>(rows, TableTransactionColumns)
+				this.columnTable = this.tableGeneratorService
+					.generateColumns<tableTransaction, typetableTransaction>(rows, TableTransactionColumns)
+					.map((column: dataColumn<typetableTransaction>) => ({ ...column, width: COLUMN_WIDTHS[column.field] ?? column.width }))
 				this.isLoadingTransactions = false
 			})
 		)
