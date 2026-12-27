@@ -12,6 +12,8 @@ import { faCheck, faPlus, faTags, faTrash, faXmark } from '@fortawesome/free-sol
 import { SkeletonModule } from 'primeng/skeleton'
 
 // - Component's Imports
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Constant's Imports
@@ -53,7 +55,7 @@ import { formatMoney, roundMoney } from '@shared/utils/format/money'
 @Component({
 	selector: 'app-installment-plans',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule, CardComponent],
+	imports: [CommonModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule, CardComponent, CategoryLabelComponent, DateFieldComponent],
 	templateUrl: './installment-plans.component.html'
 })
 export class InstallmentPlansComponent implements OnInit, OnDestroy {
