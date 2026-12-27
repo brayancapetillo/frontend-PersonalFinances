@@ -5,7 +5,8 @@
 ## Pendiente inmediato
 
 - [ ] Configurar el servidor de correo en `.env.development.local` (ver `.env.example`)
-- [ ] Actualizar la base de datos (programados, saldos, transferencias y acceso): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
+- [ ] Actualizar la base de datos (programados, saldos, transferencias, acceso y funciones nuevas): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
+- [ ] Crear las llaves de los avisos (`npx web-push generate-vapid-keys`) y ponerlas en `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`
 - [x] Hacer commit de los cambios de la navbar y de Programados
 
 ## Prioridad alta: acceso y rutas
@@ -68,20 +69,21 @@
 
 ## 5. Funciones nuevas
 
-- [ ] Registrar transacciones con voz, con confirmación antes de guardar
-- [ ] Importar estados de cuenta (CSV o Excel) y detectar duplicados
-- [ ] Exportar a Excel y PDF
-- [ ] Categorías propias del usuario
-- [ ] Proyección de saldo a fin de mes, usando los programados
-- [ ] Compras a meses sin intereses
-- [ ] App instalable (PWA) con notificaciones
-- [ ] Foto del ticket en cada transacción
+- [x] Registrar transacciones con voz, con confirmación antes de guardar
+- [x] Importar estados de cuenta (CSV o Excel) y detectar duplicados
+- [x] Exportar a Excel y PDF
+- [x] Categorías propias del usuario
+- [x] Proyección de saldo a fin de mes, usando los programados
+- [x] Compras a meses sin intereses
+- [x] App instalable (PWA) con notificaciones
+- [x] Foto del ticket en cada transacción
 
 ## 6. Nube
 
 - [ ] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
 - [ ] Script de arranque de producción en el backend
 - [ ] Ambientes separados: desarrollo, pruebas y producción
+- [ ] Probar la instalación y los avisos en un teléfono: necesitan HTTPS
 - [ ] Despliegue automático, HTTPS y secretos fuera del código
 - [ ] Respaldos automáticos de la base de datos, y probar que se pueden restaurar
 - [ ] Registro de errores y alertas
