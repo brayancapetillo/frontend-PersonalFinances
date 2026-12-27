@@ -29,4 +29,23 @@ describe('catalogInterceptor', () => {
 
 		expect(receive('/v/user/1/accounts', data)).toEqual([{ name: 'Food', accountType: { name: 'Débito' }, categoryName: 'Comida' }] as never)
 	})
+
+	it('should not mix languages in the summary: the shared ones translated, the ones of the user as they are', () => {
+		const data = {
+			byCategory: [
+				{ name: 'Food', isOwnCategory: false },
+				{ name: 'Coffee', isOwnCategory: true }
+			]
+		}
+
+		expect(receive('/v/summary', data)).toEqual({
+			byCategory: [jasmine.objectContaining({ name: 'Comida' }), jasmine.objectContaining({ name: 'Coffee' })]
+		} as never)
+	})
+
+	it('should leave the category of the user alone, but not its type', () => {
+		const data = [{ categoryName: 'Food', categoryTypeName: 'Variable Expenses', isOwnCategory: true }]
+
+		expect(receive('/v/transaction', data)).toEqual([{ categoryName: 'Food', categoryTypeName: 'Gastos variables', isOwnCategory: true }] as never)
+	})
 })
