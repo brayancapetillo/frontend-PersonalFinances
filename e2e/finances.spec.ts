@@ -63,6 +63,48 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await expect(page.locator('app-cards')).toContainText('749.50')
 	})
 
+	await test.step('creates a category of their own', async () => {
+		await page.goto('/dashboard/settings?section=categories')
+		await page.getByRole('button', { name: 'Crear la primera' }).click()
+		await page.getByLabel('Nombre').fill('Mascota')
+		await page.getByLabel('Tipo', { exact: true }).selectOption({ label: 'Mascotas' })
+		await page.getByRole('button', { name: 'Guardar categoría' }).click()
+		await app.expectNotice('Categoría guardada')
+	})
+
+	await test.step('says what they spent and confirms it', async () => {
+		await app.add('Registrar con voz')
+		await page.getByLabel('Qué pasó').fill('Gasté cien pesos en croquetas para la mascota ayer')
+		await expect(page.locator('app-voice-entry dl')).toContainText('$100.00')
+		await page.getByRole('button', { name: 'Continuar' }).click()
+
+		await page.getByRole('button', { name: 'Registrar transacción' }).click()
+		await app.expectNotice('Transacción registrada')
+	})
+
+	await test.step('imports a statement without repeating what is registered', async () => {
+		await page.goto('/dashboard/transactions')
+		await page.getByRole('button', { name: 'Importar' }).click()
+		const today: string = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Mexico_City' })
+		await page.locator('app-statement-import input[type=file]').setInputFiles({
+			name: 'estado.csv',
+			mimeType: 'text/csv',
+			buffer: Buffer.from(`Fecha,Concepto,Importe\n${today},CINE CENTRO,-250.50\n${today},UBER VIAJE,-49.50`)
+		})
+
+		const lines = page.locator('app-statement-import li')
+		await expect(lines.filter({ hasText: 'CINE CENTRO' })).toContainText('Ya está registrado')
+		await expect(lines.filter({ hasText: 'UBER VIAJE' }).getByRole('checkbox')).toBeChecked()
+		await page.getByRole('switch', { name: 'Cambiar también el saldo de la cuenta' }).click()
+		await page.locator('app-statement-import').getByRole('button', { name: 'Importar' }).click()
+		await app.expectNotice('Estado de cuenta importado')
+
+		await expect(page.locator('tbody tr').filter({ hasText: 'UBER VIAJE' })).toContainText('Transporte')
+		await expect(page.locator('tbody tr').filter({ hasText: 'CINE CENTRO' })).toHaveCount(0)
+		await page.goto('/dashboard/cards')
+		await expect(page.locator('app-cards')).toContainText('600.00')
+	})
+
 	await test.step('schedules the payroll from the first steps', async () => {
 		await page.goto('/dashboard/home')
 		await page.getByRole('button', { name: 'Programar nómina' }).click()
