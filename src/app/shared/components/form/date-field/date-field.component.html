@@ -1,0 +1,20 @@
+<div class="mp-date-field">
+	<p-calendar
+		appendTo="body"
+		inputStyleClass="mp-field pr-10"
+		[inputId]="inputId"
+		[ariaLabel]="label"
+		[placeholder]="placeholder"
+		[showButtonBar]="true"
+		[minDate]="minDate"
+		[maxDate]="maxDate"
+		[defaultDate]="viewDate"
+		[disabled]="isDisabled"
+		[ngModel]="date"
+		[ngModelOptions]="{ standalone: true }"
+		(ngModelChange)="choose($event)"
+		(onBlur)="onTouched()"
+		(onClose)="onTouched()"
+	/>
+	<fa-icon class="mp-date-field-icon" [icon]="icon" aria-hidden="true" />
+</div>
