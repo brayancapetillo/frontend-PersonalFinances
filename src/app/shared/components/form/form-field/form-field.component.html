@@ -1,0 +1,12 @@
+<div class="flex min-w-0 flex-col gap-2">
+	<span class="flex flex-wrap items-baseline justify-between gap-x-3">
+		<span class="text-sm font-semibold text-base-color">{{ label }}</span>
+		@if (hint !== '') {
+			<span class="text-xs text-base-color-secundary">{{ hint }}</span>
+		}
+	</span>
+	<ng-content />
+	@if (error !== '') {
+		<span class="text-xs text-danger" role="alert" data-field-error>{{ error }}</span>
+	}
+</div>
