@@ -75,10 +75,13 @@ const CATALOG_LABELS: Record<string, string> = {
 	'Software and Apps': $localize`Software y aplicaciones`
 }
 
+/** The same names without capitals: databases seeded at different times do not agree on them. */
+const LABELS_BY_KEY: ReadonlyMap<string, string> = new Map(Object.entries(CATALOG_LABELS).map(([name, label]) => [name.toLowerCase(), label]))
+
 /**
  * Name of a catalogue entry in the language of the user.
  *
  * @param {string} name - Name as the API sends it.
  * @returns {string} The same one when it has no translation.
  */
-export const catalogLabel = (name: string): string => CATALOG_LABELS[name] ?? name
+export const catalogLabel = (name: string): string => LABELS_BY_KEY.get(name.trim().toLowerCase()) ?? name
