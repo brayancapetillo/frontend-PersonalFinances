@@ -59,7 +59,16 @@ type errorHttp = Record<
 	| 'deleteTransaction'
 	| 'getTransfers'
 	| 'createTransfer'
-	| 'deleteTransfer',
+	| 'deleteTransfer'
+	| 'saveCategory'
+	| 'deleteCategory'
+	| 'getProjection'
+	| 'getInstallmentPlans'
+	| 'createInstallmentPlan'
+	| 'deleteInstallmentPlan'
+	| 'importTransactions'
+	| 'receipt'
+	| 'notices',
 	errorHttpDetail
 >
 
