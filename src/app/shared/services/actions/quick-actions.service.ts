@@ -53,6 +53,17 @@ export class QuickActionsService {
 	}
 
 	/**
+	 * Opens the form of a new transaction that happened on a given day.
+	 *
+	 * @public
+	 * @param {Date} day - Day it happened.
+	 * @returns {Promise<void>}
+	 */
+	public async addTransactionOn(day: Date): Promise<void> {
+		await this.openTransaction({ header: $localize`Nueva transacción`, data: { day } })
+	}
+
+	/**
 	 * Listens to a transaction, and opens the form with what it understood.
 	 *
 	 * @public
