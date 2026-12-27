@@ -15,26 +15,54 @@
 	@apply grid w-10 place-items-center;
 }
 
+/* The cross that leaves it empty */
+.p-dropdown .p-dropdown-clear-icon {
+	@apply right-10 text-base-color-secundary transition-all duration-300 hover:text-danger;
+}
+
+.p-dropdown-clearable .p-inputtext {
+	@apply pr-8;
+}
+
+/* A raised card that floats over the page, like the menus */
 .p-dropdown-panel {
-	@apply rounded-md border-2 border-surface-border bg-surface-section shadow-np-input-sm;
+	@apply mt-1 overflow-hidden rounded-xl bg-surface-section shadow-np-3xl;
+}
+
+.p-dropdown-panel .p-dropdown-header {
+	@apply p-3 pb-1;
+}
+
+.p-dropdown-panel .p-dropdown-filter {
+	@apply rounded-xl border-none bg-surface-ground py-2 pr-9 text-sm text-base-color shadow-np-input-sm-focus-invert;
+}
+
+.p-dropdown-panel .p-dropdown-filter:enabled:hover,
+.p-dropdown-panel .p-dropdown-filter:enabled:focus {
+	@apply shadow-np-input-sm-focus;
+}
+
+.p-dropdown-panel .p-dropdown-filter-icon {
+	@apply right-3 text-base-color-secundary;
 }
 
 .p-dropdown-panel .p-dropdown-items {
-	@apply px-1 py-1;
+	@apply flex flex-col gap-1 p-2;
 }
 
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item {
-	@apply mx-0 my-0.5 rounded-md px-2 py-1 text-base-color-secundary transition-all duration-300;
+	@apply m-0 rounded-lg px-3 py-2 text-sm text-base-color transition-all duration-300;
 }
 
-.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight, .p-disabled).p-focus {
-	@apply text-base-color;
-}
-
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight, .p-disabled).p-focus,
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight, .p-disabled):hover {
-	@apply text-highlight-color shadow-np-input-sm;
+	@apply text-primary-400 shadow-np-input-sm;
 }
 
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
-	@apply text-highlight-color;
+	@apply font-semibold text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+.p-dropdown-panel .p-dropdown-empty-message {
+	@apply px-3 py-2 text-sm text-base-color-secundary;
 }
