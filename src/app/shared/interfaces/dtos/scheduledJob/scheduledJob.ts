@@ -22,6 +22,10 @@ export interface scheduledJob extends saveScheduledJob {
 	id: number
 	accountName: string
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
+	/** Its type, which is what gives it a colour */
+	idCategoryType: number
 	isIncome: boolean
 	isActive: boolean
 	lastRunDate: string | null
