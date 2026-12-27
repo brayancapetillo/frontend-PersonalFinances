@@ -15,7 +15,7 @@ export const TableTransactionColumns: columnDetail<typetableTransaction>[] = [
 	{ columnName: 'idAccount', name: $localize`ID Cuenta`, widthColumn: 8 },
 	{ columnName: 'amount', name: $localize`Monto`, widthColumn: 8 },
 	{ columnName: 'transactionDate', name: $localize`Fecha`, widthColumn: 12 },
-	{ columnName: 'idTransactionType', name: $localize`Tipo de transacción`, widthColumn: 12 },
+	{ columnName: 'idTransactionType', name: $localize`Necesidad`, widthColumn: 12 },
 	{ columnName: 'thirdParties', name: $localize`Terceros`, widthColumn: 10 },
 	{ columnName: 'description', name: $localize`Descripción`, widthColumn: 18 },
 	{ columnName: 'createdAt', name: $localize`Fecha de registro`, widthColumn: 12 },
