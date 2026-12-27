@@ -3,6 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
+import { provideServiceWorker } from '@angular/service-worker'
 
 // - PrimeNG Imports
 import { MessageService } from 'primeng/api'
@@ -34,7 +35,13 @@ describe('httpInterceptor', () => {
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
-			providers: [provideRouter([]), provideHttpClient(withInterceptors([httpInterceptor])), provideHttpClientTesting(), MessageService]
+			providers: [
+				provideRouter([]),
+				provideHttpClient(withInterceptors([httpInterceptor])),
+				provideHttpClientTesting(),
+				provideServiceWorker('', { enabled: false }),
+				MessageService
+			]
 		})
 
 		http = TestBed.inject(HttpClient)
