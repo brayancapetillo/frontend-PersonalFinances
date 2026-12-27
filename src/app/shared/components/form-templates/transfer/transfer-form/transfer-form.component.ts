@@ -3,9 +3,16 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { filter, Subscription, switchMap, take } from 'rxjs'
 
+// - FontAwesome Imports
+import { faArrowRightToBracket, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons'
+
 // - PrimeNG Imports
 import { DynamicDialogRef } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
+
+// - Component's Imports
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
+import { InputSelectComponent } from '@shared/components/form/input-select/input-select.component'
 
 // - Constant's Imports
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
@@ -40,7 +47,7 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 @Component({
 	selector: 'app-transfer-form',
 	standalone: true,
-	imports: [ReactiveFormsModule, SkeletonModule],
+	imports: [ReactiveFormsModule, DateFieldComponent, InputSelectComponent, SkeletonModule],
 	templateUrl: './transfer-form.component.html'
 })
 export class TransferFormComponent implements OnInit, OnDestroy {
@@ -56,6 +63,8 @@ export class TransferFormComponent implements OnInit, OnDestroy {
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly limits = FIELD_LIMITS
+
+	public readonly icons = { from: faArrowUpFromBracket, to: faArrowRightToBracket }
 
 	/** Last day that can be chosen: the balances change right away. */
 	public readonly today: string = toInputDate(new Date())
@@ -212,28 +221,10 @@ export class TransferFormComponent implements OnInit, OnDestroy {
 
 		if (from === undefined || to === undefined || amount === null || this.form.controls.amount.invalid) return []
 
-		return [this.describe(from, -amount), this.describe(to, amount)]
+		return [this.accountMetrics.outcomeOf(from, -amount), this.accountMetrics.outcomeOf(to, amount)]
 	}
 
 	//&===================== PRIVATE ======================&\\
-	/**
-	 * How an account is left after money enters or leaves it.
-	 *
-	 * @private
-	 * @param {Account} account - Account that changes.
-	 * @param {number} delta - Money that enters (positive) or leaves (negative).
-	 * @returns {string}
-	 */
-	private describe(account: Account, delta: number): string {
-		if (!this.accountMetrics.isCredit(account))
-			return $localize`${account.name} quedará en ${formatMoney(roundMoney(Number(account.balance) + delta))}`
-
-		const debt: number = roundMoney(Number(account.creditUsed ?? 0) - delta)
-		if (debt < 0) return $localize`${account.name} quedará con ${formatMoney(-debt)} a favor`
-
-		return debt === 0 ? $localize`${account.name} quedará sin deuda` : $localize`${account.name} quedará debiendo ${formatMoney(debt)}`
-	}
-
 	/**
 	 * One of the accounts of the user.
 	 *
