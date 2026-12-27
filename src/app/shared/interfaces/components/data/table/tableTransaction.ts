@@ -5,10 +5,11 @@ import { transaction } from '@shared/models/transaction/transaction'
 import { dataRow, statusTableEnum } from './tablePrimeNg'
 
 // +============ ENUMS =============+
+/** In the order the API seeds them */
 export enum transactionTypeEnum {
-	NOT_REQUIRED = 1,
-	REQUIRED,
-	OPTIONAL
+	REQUIRED = 1,
+	OPTIONAL,
+	NOT_REQUIRED
 }
 
 // +============ INTERFACES =============+
