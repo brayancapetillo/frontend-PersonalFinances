@@ -13,10 +13,12 @@ import { importTransactions, statementHint, statementLine } from '@shared/interf
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
-import { typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
 // - Model's Imports
 import { transaction } from '@shared/models/transaction/transaction'
+
+// - Util's Imports
+import { detailedRow } from '@shared/utils/table/transactionCells'
 
 // - Service's Imports
 import { ErrorHandlerService } from '../http/error/error-handler.service'
@@ -182,10 +184,6 @@ export class TransactionService {
 	/**
 	 * The same transactions, shaped for the shared table.
 	 *
-	 * Only these five keys are produced: the table derives its columns from the
-	 * keys present in the first row, so this is what decides which columns the
-	 * dashboard shows.
-	 *
 	 * @public
 	 * @param {periodRange} period - Range to look in.
 	 * @param {number} limit - How many rows to return.
@@ -193,29 +191,8 @@ export class TransactionService {
 	 */
 	public getTransactionsForTable(period: periodRange, limit: number): Observable<Partial<tableTransaction>[]> {
 		return this.getTransactions(period, limit).pipe(
-			map((items: transactionListItem[]) => items.map((item: transactionListItem) => this.toTableRow(item)))
+			map((items: transactionListItem[]) => items.map((item: transactionListItem) => detailedRow(item)))
 		)
-	}
-
-	/**
-	 * Maps one transaction to a table row.
-	 *
-	 * The amount is signed by direction, so an expense reads as negative and
-	 * income as positive. Without that the column is a wall of numbers that
-	 * never says which way the money went.
-	 *
-	 * @private
-	 * @param {transactionListItem} item - Transaction returned by the API.
-	 * @returns {Partial<tableTransaction>}
-	 */
-	private toTableRow(item: transactionListItem): Partial<tableTransaction> {
-		return {
-			transactionDate: { value: new Date(item.transactionDate), typeRow: typeRow.DATE },
-			description: { value: item.description, typeRow: typeRow.STRING },
-			nameCategory: { value: item.categoryName, typeRow: typeRow.STRING },
-			nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
-			amount: { value: item.isIncome ? item.amount : -item.amount, typeRow: typeRow.BALANCE }
-		}
 	}
 
 	/**
