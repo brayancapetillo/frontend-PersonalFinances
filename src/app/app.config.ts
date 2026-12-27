@@ -1,8 +1,9 @@
 import { provideAnimations } from '@angular/platform-browser/animations'
-import { APP_INITIALIZER, ApplicationConfig, LOCALE_ID } from '@angular/core'
+import { APP_INITIALIZER, ApplicationConfig, isDevMode, LOCALE_ID } from '@angular/core'
 import { registerLocaleData } from '@angular/common'
 import localeEsMx from '@angular/common/locales/es-MX'
 import { MessageService, PrimeNGConfig } from 'primeng/api'
+import { provideServiceWorker } from '@angular/service-worker'
 import { provideRouter, withRouterConfig } from '@angular/router'
 
 import { routes } from './app.routes'
@@ -29,6 +30,8 @@ export const appConfig: ApplicationConfig = {
 		provideHttpClient(withInterceptors([httpInterceptor, catalogInterceptor])),
 		DateFormatPipe,
 		DialogService,
+		// In development it would keep serving the old files
+		provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' }),
 		{ provide: LOCALE_ID, useValue: APP_LOCALE },
 		{
 			provide: APP_INITIALIZER,
