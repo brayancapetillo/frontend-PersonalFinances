@@ -4,6 +4,7 @@ import { TableModule } from 'primeng/table'
 import { Tag, TagModule } from 'primeng/tag'
 import { DateFormatPipe } from '@shared/pipes/dates/date-format.pipe'
 import { CommonModule } from '@angular/common'
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { transactionTypeDetail, TransactionTypeDetails } from '@shared/constants/global/transaction/transaction'
 // - Directive's Imports
 import { RegionNameDirective } from '@shared/directives/region-name.directive'
@@ -14,7 +15,7 @@ import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 @Component({
 	selector: 'app-table-simple',
 	standalone: true,
-	imports: [RegionNameDirective, TableModule, TagModule, DateFormatPipe, CommonModule],
+	imports: [CategoryLabelComponent, RegionNameDirective, TableModule, TagModule, DateFormatPipe, CommonModule],
 	templateUrl: './table-simple.component.html',
 	styleUrl: './table-simple.component.scss'
 })
