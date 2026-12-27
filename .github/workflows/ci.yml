@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Format, lint, types and build
+    name: Format, lint, types, unit tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,53 @@ jobs:
       - run: yarn lint
       - run: yarn lint:style
       - run: yarn typecheck
+      - run: yarn test:ci
       - run: yarn build
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Only-for-CI-1
+        ports: ['1433:1433']
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Only-for-CI-1 -Q 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # The database exists only while this job runs
+      DATABASE_URL: sqlserver://localhost:1433;database=PersonalFinances_test;user=sa;password=Only-for-CI-1;encrypt=true;trustServerCertificate=true
+      E2E_BACKEND: ./backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/Backend_PersonalFinances
+          ref: develop
+          path: backend
+          # Only needed while the backend is private: a token that can read it
+          token: ${{ secrets.BACKEND_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: npm ci && npx prisma generate && cp .env.test.example .env.test.local
+        working-directory: backend
+      - run: npx playwright install --with-deps chromium
+      - run: yarn test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
 
   messages:
     name: Commit messages
