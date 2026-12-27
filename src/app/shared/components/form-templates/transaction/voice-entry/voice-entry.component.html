@@ -1,0 +1,81 @@
+<form class="flex flex-col gap-6 pb-6 pt-2" (ngSubmit)="confirm()">
+	@if (isSupported) {
+		<div class="flex flex-col items-center gap-3 text-center">
+			<button
+				type="button"
+				class="flex h-20 w-20 items-center justify-center rounded-full text-3xl transition-all duration-300"
+				[ngClass]="
+					isListening
+						? 'animate-pulse text-danger shadow-np-input-sm-focus-invert'
+						: 'text-primary-400 shadow-np-input-sm hover:-translate-y-0.5 focus:shadow-np-input-sm-focus-invert'
+				"
+				[attr.aria-pressed]="isListening"
+				i18n-aria-label
+				aria-label="Hablar"
+				(click)="toggle()"
+			>
+				<fa-icon class="flex" [icon]="isListening ? icons.stop : icons.listen" />
+			</button>
+			<span class="text-sm font-semibold text-base-color" aria-live="polite">
+				@if (isListening) {
+					<ng-container i18n>Te escucho…</ng-container>
+				} @else {
+					<ng-container i18n>Toca para hablar</ng-container>
+				}
+			</span>
+		</div>
+	} @else {
+		<p i18n class="text-sm text-base-color-secundary">
+			Este navegador no entiende la voz. Escribe la frase, o abre la aplicación en Chrome, Edge o Safari.
+		</p>
+	}
+
+	@if (error !== null) {
+		<p class="text-sm text-danger" role="alert">{{ error }}</p>
+	}
+
+	<div class="flex flex-col gap-2">
+		<label i18n class="mp-label" for="voice-text">Qué pasó</label>
+		<textarea
+			id="voice-text"
+			name="text"
+			class="mp-field min-h-20 resize-none"
+			rows="2"
+			maxlength="300"
+			i18n-placeholder
+			placeholder="Gasté 250 pesos en el súper con la tarjeta Banorte ayer"
+			[ngModel]="text"
+			(ngModelChange)="understand($event)"
+		></textarea>
+	</div>
+
+	@if (fields.length > 0) {
+		<div class="flex flex-col gap-3 rounded-xl p-4 shadow-np-input-sm-focus-invert" aria-live="polite">
+			<span i18n class="mp-overline">Esto entendí</span>
+			<dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+				@for (field of fields; track field.label) {
+					<dt class="text-base-color-secundary">{{ field.label }}</dt>
+					@if (field.value !== null) {
+						<dd class="break-words text-right font-semibold text-base-color">{{ field.value }}</dd>
+					} @else {
+						<dd i18n class="text-right text-base-color-secundary">Falta</dd>
+					}
+				}
+			</dl>
+		</div>
+	}
+
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<p i18n class="max-w-60 text-xs text-base-color-secundary">
+			Nada se guarda hasta que lo confirmes. El navegador puede enviar el audio a su servicio de voz.
+		</p>
+		<button
+			i18n
+			type="submit"
+			class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+			[disabled]="draft === null || isListening"
+		>
+			Continuar
+		</button>
+	</div>
+</form>
