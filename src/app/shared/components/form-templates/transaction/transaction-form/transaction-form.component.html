@@ -114,9 +114,13 @@
 				</div>
 			</div>
 		</div>
+		<div class="mt-6 flex flex-col gap-2">
+			<span i18n class="font-semibold text-base-color">Foto del ticket</span>
+			<app-receipt-field [image]="receipt" [isLoading]="isLoadingReceipt" (imageChange)="changeReceipt($event)" />
+		</div>
 		@if (editing && !editing.movesBalance) {
 			<p i18n class="mt-6 text-sm text-base-color-secundary">
-				Este movimiento es anterior a los saldos automáticos: puedes corregirlo o eliminarlo, pero el saldo de la cuenta no cambiará.
+				Este movimiento se registró sin cambiar el saldo de la cuenta: puedes corregirlo o eliminarlo, y el saldo seguirá igual.
 			</p>
 		}
 		<div class="mt-12 flex justify-end">
