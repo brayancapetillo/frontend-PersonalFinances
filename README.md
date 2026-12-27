@@ -21,10 +21,7 @@ The screens are written in Spanish and translated into English when the applicat
 
 ## Installable application
 
-The service worker only exists in a production build, so `ng serve` never installs the application nor receives notices. To try them:
-
-1. Run `ng build`.
-2. Serve `dist/frontend-personal-finances/browser` on `http://localhost:4200` with any server that answers `index.html` to unknown paths.
+The service worker only exists in a production build, so `ng serve` never installs the application nor receives notices. To try them, publish the application from the backend with `npm run service:publish`. It compiles both projects and serves them from the same address.
 
 `ngsw-config.json` keeps the files of the application, never the answers of the API. The notices need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in the backend.
 
