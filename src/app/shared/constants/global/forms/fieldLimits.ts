@@ -5,6 +5,7 @@ export const FIELD_LIMITS = {
 	minPersonName: 3,
 	/** Name the user gives to a goal or to a scheduled movement */
 	name: 100,
+	categoryName: 50,
 	street: 150,
 	/** Neighborhood, city and state */
 	place: 100,
