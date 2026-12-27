@@ -25,9 +25,12 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
 	if (Array.isArray(value)) return value.map((item: unknown) => translate(item, isEntry))
 	if (value === null || typeof value !== 'object') return value
 
+	// The ones the user created already say what they wanted
+	const isShared: boolean = isEntry && !(value as { idUser?: number | null }).idUser
+
 	return Object.fromEntries(
 		Object.entries(value).map(([field, content]: [string, unknown]) => {
-			const isName: boolean = NAME_FIELDS.has(field) || (isEntry && field === 'name')
+			const isName: boolean = NAME_FIELDS.has(field) || (isShared && field === 'name')
 
 			return [field, isName && typeof content === 'string' ? catalogLabel(content) : translate(content, ENTRY_FIELDS.has(field))]
 		})
