@@ -1,0 +1,141 @@
+<div class="flex flex-col gap-6">
+	<div class="flex flex-col gap-1">
+		<h3 i18n aria-level="2" class="dark:!text-base-color">Categorías</h3>
+		<span i18n class="text-sm text-base-color-secundary">Crea las que te falten. Solo tú las ves.</span>
+	</div>
+
+	@if (isLoading) {
+		<p-skeleton height="12rem" borderRadius="1rem" />
+	} @else {
+		<!-- FORM -->
+		@if (isFormOpen) {
+			<form class="mp-panel" [formGroup]="form" (ngSubmit)="save()">
+				<h5 aria-level="3" class="dark:!text-base-color">
+					@if (editingId === null) {
+						<ng-container i18n>Nueva categoría</ng-container>
+					} @else {
+						<ng-container i18n>Editar categoría</ng-container>
+					}
+				</h5>
+				<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="category-name">Nombre</label>
+						<input
+							#nameField
+							id="category-name"
+							type="text"
+							class="mp-field"
+							[attr.maxlength]="limits.categoryName"
+							i18n-placeholder
+							placeholder="Mascota, café, regalos…"
+							formControlName="name"
+						/>
+						@if (form.controls.name.touched && form.controls.name.invalid) {
+							<span i18n class="text-xs text-danger">Ponle un nombre para reconocerla.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="category-type">Tipo</label>
+						<select id="category-type" class="mp-field mp-field-select" formControlName="idCategoryType">
+							<option i18n [ngValue]="0" disabled>Elige un tipo</option>
+							@for (type of types; track type.id) {
+								<option [ngValue]="type.id">{{ type.name }}</option>
+							}
+						</select>
+						@if (form.controls.idCategoryType.touched && form.controls.idCategoryType.invalid) {
+							<span i18n class="text-xs text-danger">Elige un tipo.</span>
+						}
+					</div>
+				</div>
+				<div class="flex flex-wrap justify-end gap-3">
+					<button i18n type="button" class="mp-button mp-button-secondary px-5 py-2 text-sm" (click)="closeForm()">Cancelar</button>
+					<button i18n type="submit" class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+						Guardar categoría
+					</button>
+				</div>
+			</form>
+		}
+
+		<!-- THE ONES OF THE USER -->
+		@if (own.length === 0 && !isFormOpen) {
+			<div class="mp-panel items-center py-12 text-center">
+				<h5 i18n aria-level="3" class="dark:!text-base-color">Aún no tienes categorías propias</h5>
+				<p i18n class="max-w-md text-sm text-base-color-secundary">
+					Úsalas en transacciones, presupuestos y programados, junto con las que ya vienen incluidas.
+				</p>
+				<button i18n type="button" class="mp-button px-5 py-2 text-sm" (click)="openForm()">Crear la primera</button>
+			</div>
+		} @else if (own.length > 0) {
+			<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4" i18n-aria-label aria-label="Tus categorías">
+				@for (item of own; track item.id) {
+					<li class="flex items-center gap-3 rounded-xl p-3 shadow-np-input-sm">
+						<span class="mp-popover-icon" [style.color]="categoryColor(item.idCategoryType)">
+							<fa-icon class="flex" [icon]="icons.tag" />
+						</span>
+						<div class="flex min-w-0 flex-1 flex-col">
+							<span class="truncate text-sm font-semibold text-base-color" [title]="item.name">{{ item.name }}</span>
+							@if (pendingRemoval === item.id) {
+								<span i18n class="text-xs text-base-color-secundary">¿Eliminarla?</span>
+							} @else {
+								<span class="truncate text-xs text-base-color-secundary">{{ typeName(item) }}</span>
+							}
+						</div>
+						@if (pendingRemoval === item.id) {
+							<button type="button" class="mp-icon-button mp-icon-button-sm" i18n-aria-label aria-label="No, conservarla" (click)="askRemove(null)">
+								<fa-icon [icon]="icons.cancel" />
+							</button>
+							<button
+								type="button"
+								class="mp-icon-button mp-icon-button-sm !text-danger"
+								i18n-aria-label
+								aria-label="Sí, eliminarla"
+								(click)="confirmRemove(item)"
+							>
+								<fa-icon [icon]="icons.confirm" />
+							</button>
+						} @else {
+							<button
+								type="button"
+								class="mp-icon-button mp-icon-button-sm"
+								[attr.aria-label]="buttonLabel('edit', item.name)"
+								(click)="openForm(item)"
+							>
+								<fa-icon [icon]="icons.edit" />
+							</button>
+							<button
+								type="button"
+								class="mp-icon-button mp-icon-button-sm"
+								[attr.aria-label]="buttonLabel('remove', item.name)"
+								(click)="askRemove(item.id)"
+							>
+								<fa-icon [icon]="icons.remove" />
+							</button>
+						}
+					</li>
+				}
+			</ul>
+		}
+
+		<!-- THE ONES EVERYBODY HAS -->
+		<div class="mp-panel">
+			<div class="flex flex-col">
+				<h5 i18n aria-level="3" class="dark:!text-base-color">Incluidas</h5>
+				<span i18n class="text-xs text-base-color-secundary">Las tienen todos los usuarios y no se pueden cambiar.</span>
+			</div>
+			<dl class="flex flex-col gap-4">
+				@for (group of shared; track group.id) {
+					<div class="flex flex-col gap-2">
+						<dt class="mp-overline flex items-center gap-2">
+							<span class="mp-dot" [style.background-color]="categoryColor(group.id)" aria-hidden="true"></span>{{ group.name }}
+						</dt>
+						<dd class="flex flex-wrap gap-2">
+							@for (item of group.items; track item.id) {
+								<span class="mp-chip text-base-color-secundary">{{ item.name }}</span>
+							}
+						</dd>
+					</div>
+				}
+			</dl>
+		</div>
+	}
+</div>

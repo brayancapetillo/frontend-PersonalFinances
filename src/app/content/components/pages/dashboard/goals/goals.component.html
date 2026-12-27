@@ -13,18 +13,18 @@
 	<!-- HEADER — the count on the left, the one primary action on the right -->
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex flex-col">
-			<h4 class="dark:!text-base-color-secundary">Metas de ahorro</h4>
+			<h4 i18n aria-level="2" class="dark:!text-base-color-secundary">Metas de ahorro</h4>
 			<span class="text-xs text-base-color-secundary">
-				{{ summary.active }} {{ summary.active === 1 ? 'meta en curso' : 'metas en curso' }}
+				<span i18n>{{ summary.active }} {summary.active, plural, =1 {meta en curso} other {metas en curso}}</span>
 				@if (summary.achieved > 0) {
-					· {{ summary.achieved }} {{ summary.achieved === 1 ? 'cumplida' : 'cumplidas' }}
+					<span i18n>· {{ summary.achieved }} {summary.achieved, plural, =1 {cumplida} other {cumplidas}}</span>
 				}
 			</span>
 		</div>
 
 		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" [disabled]="isFormOpen" (click)="openForm()">
 			<fa-icon [icon]="icons.add" />
-			<span>Nueva meta</span>
+			<span i18n>Nueva meta</span>
 		</button>
 	</header>
 
@@ -43,27 +43,27 @@
 		<app-card [customClasses]="'px-6 py-6'">
 			<div class="flex flex-wrap items-end justify-between gap-6">
 				<div class="flex min-w-0 flex-col gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Para cumplir todo a tiempo</span>
+					<span i18n class="mp-overline">Para cumplir todo a tiempo</span>
 					<div class="flex flex-wrap items-baseline gap-2">
 						<span class="text-3xl font-semibold text-base-color">
 							{{ summary.requiredMonthly | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 						</span>
-						<span class="text-base text-base-color-secundary">al mes</span>
+						<span i18n class="text-base text-base-color-secundary">al mes</span>
 					</div>
 					@if (summary.active > 0) {
-						<span class="text-sm text-base-color-secundary">
+						<span i18n class="text-sm text-base-color-secundary">
 							Te faltan {{ summary.remaining | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} repartidos en {{ summary.active }}
-							{{ summary.active === 1 ? 'meta' : 'metas' }}
+							{summary.active, plural, =1 {meta} other {metas}}
 						</span>
 					} @else {
-						<span class="text-sm text-base-color-secundary">No tienes metas en curso.</span>
+						<span i18n class="text-sm text-base-color-secundary">No tienes metas en curso.</span>
 					}
 				</div>
 
-				<div class="flex flex-col items-end gap-1">
-					<span class="text-xs uppercase tracking-wide text-base-color-secundary">Ahorrado</span>
+				<div class="flex flex-col items-end gap-1 max-sm:items-start">
+					<span i18n class="mp-overline">Ahorrado</span>
 					<span class="text-2xl font-semibold text-success">{{ summary.saved | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
-					<span class="text-xs text-base-color-secundary">
+					<span i18n class="text-xs text-base-color-secundary">
 						de {{ summary.target | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} objetivo
 					</span>
 				</div>
@@ -74,7 +74,7 @@
 					<div class="mp-meter">
 						<div class="mp-meter-value bg-primary-400" [style.width.%]="summary.progress"></div>
 					</div>
-					<span class="text-xs text-base-color-secundary">{{ summary.progress }}% del objetivo combinado</span>
+					<span i18n class="text-xs text-base-color-secundary">{{ summary.progress }}% del objetivo combinado</span>
 				</div>
 			}
 		</app-card>
@@ -84,7 +84,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">En curso</span>
+						<span i18n class="mp-overline">En curso</span>
 						<span class="text-xl font-semibold text-base-color">{{ summary.active }}</span>
 					</div>
 					<fa-icon class="text-base-color-secundary" [icon]="icons.goal" />
@@ -94,7 +94,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Cumplidas</span>
+						<span i18n class="mp-overline">Cumplidas</span>
 						<span class="text-xl font-semibold" [ngClass]="summary.achieved > 0 ? 'text-success' : 'text-base-color'">
 							{{ summary.achieved }}
 						</span>
@@ -106,7 +106,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Atrasadas</span>
+						<span i18n class="mp-overline">Atrasadas</span>
 						<span class="text-xl font-semibold" [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color'">{{ summary.atRisk }}</span>
 					</div>
 					<fa-icon [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.atRisk" />
@@ -117,39 +117,47 @@
 		<!-- FORM — opens in place; the deadline comes defaulted a year out -->
 		@if (isFormOpen) {
 			<app-card [customClasses]="'px-6 py-5'">
-				<h5 class="mb-4 dark:!text-base-color-secundary">Nueva meta</h5>
+				<h5 i18n aria-level="3" class="mb-4 dark:!text-base-color-secundary">Nueva meta</h5>
 
 				<div class="flex flex-wrap items-end gap-4">
 					<div class="flex min-w-0 flex-1 basis-56 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-name">Nombre</label>
-						<input id="goal-name" type="text" maxlength="100" class="mp-field" placeholder="Enganche del coche" [(ngModel)]="formName" />
+						<label i18n class="mp-overline" for="goal-name">Nombre</label>
+						<input
+							id="goal-name"
+							type="text"
+							[attr.maxlength]="limits.name"
+							class="mp-field"
+							i18n-placeholder
+							placeholder="Enganche del coche"
+							[(ngModel)]="formName"
+						/>
 					</div>
 
 					<div class="flex basis-40 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-target">Objetivo</label>
+						<label i18n class="mp-overline" for="goal-target">Objetivo</label>
 						<input id="goal-target" type="number" min="1" step="1" class="mp-field" placeholder="0" [(ngModel)]="formTarget" />
 					</div>
 
 					<div class="flex basis-40 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-current">Ya ahorrado</label>
+						<label i18n class="mp-overline" for="goal-current">Ya ahorrado</label>
 						<input id="goal-current" type="number" min="0" step="1" class="mp-field" placeholder="0" [(ngModel)]="formCurrent" />
 					</div>
 
 					<div class="flex basis-44 flex-col gap-2">
-						<label class="text-xs uppercase tracking-wide text-base-color-secundary" for="goal-date">Fecha límite</label>
-						<input id="goal-date" type="date" class="mp-field" [(ngModel)]="formDate" />
+						<label i18n class="mp-overline" for="goal-date">Fecha límite</label>
+						<app-date-field inputId="goal-date" [(ngModel)]="formDate" />
 					</div>
 
 					<div class="flex items-center gap-2">
-						<button type="button" class="mp-button px-4 py-2 text-sm" [disabled]="!isFormValid || isSaving" (click)="saveForm()">Guardar</button>
-						<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" [disabled]="isSaving" (click)="closeForm()">
+						<button i18n type="button" class="mp-button px-4 py-2 text-sm" [disabled]="!isFormValid || isSaving" (click)="saveForm()">Guardar</button>
+						<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" [disabled]="isSaving" (click)="closeForm()">
 							Cancelar
 						</button>
 					</div>
 				</div>
 
 				@if (formTarget !== null && formCurrent !== null && formCurrent > formTarget) {
-					<p class="mt-3 text-xs text-danger">Lo ya ahorrado no puede superar el objetivo.</p>
+					<p i18n class="mt-3 text-xs text-danger">Lo ya ahorrado no puede superar el objetivo.</p>
 				}
 			</app-card>
 		}
@@ -162,7 +170,7 @@
 						<div class="flex h-full flex-col gap-4">
 							<div class="flex items-start justify-between gap-3">
 								<div class="flex min-w-0 flex-col gap-1">
-									<h5 class="truncate dark:!text-base-color-secundary">{{ card.name }}</h5>
+									<h5 aria-level="3" class="truncate dark:!text-base-color-secundary">{{ card.name }}</h5>
 									<span class="mp-chip self-start" [ngClass]="stateTextClass(card.state)">{{ stateLabel(card.state) }}</span>
 								</div>
 
@@ -170,7 +178,7 @@
 									<span class="text-lg font-semibold" [ngClass]="card.state === 'achieved' ? 'text-success' : 'text-base-color'">
 										{{ card.currentAmount | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 									</span>
-									<span class="text-xs text-base-color-secundary">
+									<span i18n class="text-xs text-base-color-secundary">
 										de {{ card.targetAmount | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 									</span>
 								</div>
@@ -186,18 +194,18 @@
 								</div>
 
 								<div class="flex flex-wrap justify-between gap-2 text-xs">
-									<span class="text-base-color-secundary">{{ card.progress }}% ahorrado</span>
+									<span i18n class="text-base-color-secundary">{{ card.progress }}% ahorrado</span>
 
 									@if (card.state === 'achieved') {
-										<span class="font-semibold text-success">Completada</span>
+										<span i18n class="font-semibold text-success">Completada</span>
 									} @else if (card.daysOverdue > 0) {
-										<span class="font-semibold text-danger">
+										<span i18n class="font-semibold text-danger">
 											Faltaron {{ card.remaining | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 										</span>
 									} @else {
-										<span class="text-base-color-secundary">
+										<span i18n class="text-base-color-secundary">
 											Faltan {{ card.remaining | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} · {{ card.daysLeft }}
-											{{ card.daysLeft === 1 ? 'día' : 'días' }}
+											{card.daysLeft, plural, =1 {día} other {días}}
 										</span>
 									}
 								</div>
@@ -205,7 +213,7 @@
 								<!-- What to do about it, not only how it is going -->
 								<span class="text-sm font-semibold" [ngClass]="stateTextClass(card.state)">{{ requirementLabel(card) }}</span>
 
-								<span class="text-xs text-base-color-secundary">Fecha límite: {{ card.targetDate | date: 'longDate' }}</span>
+								<span i18n class="text-xs text-base-color-secundary">Fecha límite: {{ card.targetDate | date: 'longDate' }}</span>
 							</div>
 
 							<!--
@@ -219,18 +227,22 @@
 											type="number"
 											step="1"
 											class="mp-field"
+											i18n-placeholder
 											placeholder="Monto"
 											[(ngModel)]="contributionAmount"
 											(keyup.enter)="saveContribution(card)"
 										/>
-										<span class="text-xs text-base-color-secundary">En negativo para retirar</span>
+										<span i18n class="text-xs text-base-color-secundary">En negativo para retirar</span>
 									</div>
 									<button
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
 										[disabled]="isSaving"
 										(click)="cancelContribution()"
+										i18n-pTooltip
 										pTooltip="Cancelar"
+										i18n-aria-label
+										aria-label="Cancelar"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.cancel" />
@@ -240,23 +252,29 @@
 										class="mp-icon-button mp-icon-button-sm"
 										[disabled]="isSaving || contributionAmount === null || contributionAmount === 0"
 										(click)="saveContribution(card)"
+										i18n-pTooltip
 										pTooltip="Registrar"
+										i18n-aria-label
+										aria-label="Registrar"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.confirm" />
 									</button>
 								} @else if (editingId === card.id) {
 									<div class="mr-auto flex flex-wrap items-center gap-2">
-										<div class="w-40"><input type="text" maxlength="100" class="mp-field" [(ngModel)]="editName" /></div>
+										<div class="w-40"><input type="text" [attr.maxlength]="limits.name" class="mp-field" [(ngModel)]="editName" /></div>
 										<div class="w-28"><input type="number" min="1" step="1" class="mp-field" [(ngModel)]="editTarget" /></div>
-										<div class="w-40"><input type="date" class="mp-field" [(ngModel)]="editDate" /></div>
+										<div class="w-40"><app-date-field i18n-label label="Fecha límite" [(ngModel)]="editDate" /></div>
 									</div>
 									<button
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
 										[disabled]="isSaving"
 										(click)="cancelEdit()"
+										i18n-pTooltip
 										pTooltip="Cancelar"
+										i18n-aria-label
+										aria-label="Cancelar"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.cancel" />
@@ -266,19 +284,25 @@
 										class="mp-icon-button mp-icon-button-sm"
 										[disabled]="isSaving || !isEditValid(card)"
 										(click)="saveEdit(card)"
+										i18n-pTooltip
 										pTooltip="Guardar cambios"
+										i18n-aria-label
+										aria-label="Guardar cambios"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.confirm" />
 									</button>
 								} @else if (pendingRemoval === card.id) {
-									<span class="mr-auto text-sm text-base-color-secundary">¿Eliminar esta meta?</span>
+									<span i18n class="mr-auto text-sm text-base-color-secundary">¿Eliminar esta meta?</span>
 									<button
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
 										[disabled]="removingGoal === card.id"
 										(click)="cancelRemove()"
+										i18n-pTooltip
 										pTooltip="Cancelar"
+										i18n-aria-label
+										aria-label="Cancelar"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.cancel" />
@@ -288,7 +312,10 @@
 										class="mp-icon-button mp-icon-button-sm !text-danger"
 										[disabled]="removingGoal === card.id"
 										(click)="confirmRemove(card)"
+										i18n-pTooltip
 										pTooltip="Sí, eliminar"
+										i18n-aria-label
+										aria-label="Sí, eliminar"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.confirm" />
@@ -299,7 +326,10 @@
 											type="button"
 											class="mp-icon-button mp-icon-button-sm"
 											(click)="startContribution(card)"
+											i18n-pTooltip
 											pTooltip="Abonar o retirar"
+											i18n-aria-label
+											aria-label="Abonar o retirar"
 											tooltipPosition="top"
 										>
 											<fa-icon [icon]="icons.contribute" />
@@ -309,7 +339,10 @@
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
 										(click)="startEdit(card)"
+										i18n-pTooltip
 										pTooltip="Editar meta"
+										i18n-aria-label
+										aria-label="Editar meta"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.edit" />
@@ -318,7 +351,10 @@
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
 										(click)="askRemove(card.id)"
+										i18n-pTooltip
 										pTooltip="Eliminar meta"
+										i18n-aria-label
+										aria-label="Eliminar meta"
 										tooltipPosition="top"
 									>
 										<fa-icon [icon]="icons.remove" />
@@ -333,11 +369,11 @@
 			<app-card [customClasses]="'px-6 py-16'">
 				<div class="flex flex-col items-center justify-center gap-3 text-center">
 					<fa-icon class="text-3xl text-base-color-secundary opacity-50" [icon]="icons.finish" />
-					<p class="text-sm text-base-color-secundary">Aún no tienes metas de ahorro.</p>
-					<p class="max-w-md text-xs text-base-color-secundary">
+					<p i18n class="text-sm text-base-color-secundary">Aún no tienes metas de ahorro.</p>
+					<p i18n class="max-w-md text-xs text-base-color-secundary">
 						Una meta es un monto y una fecha. Con las dos, la app te dice cuánto apartar cada mes para llegar a tiempo.
 					</p>
-					<button type="button" class="mp-button px-4 py-2 text-sm" (click)="openForm()">Crear la primera</button>
+					<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="openForm()">Crear la primera</button>
 				</div>
 			</app-card>
 		}

@@ -12,6 +12,8 @@ import { InputMaskModule } from 'primeng/inputmask'
 	styleUrl: './input-mask.component.scss'
 })
 export class InputMaskComponent {
+	/** What a screen reader calls it: the title over the field is not tied to it. */
+	@Input() label: string = ''
 	@Input({ required: true }) control!: FormControl
 	@Input({ required: true }) mask!: string
 	@Input({ required: true }) icon!: IconDefinition

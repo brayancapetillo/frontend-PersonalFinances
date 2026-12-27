@@ -11,6 +11,8 @@ import { CalendarModule } from 'primeng/calendar'
 	styleUrl: './input-date.component.scss'
 })
 export class InputDateComponent {
+	/** What a screen reader calls it: the title over the field is not tied to it. */
+	@Input() label: string = ''
 	@Input({ required: true }) control!: FormControl
 	@Input({ required: false }) placeHolder!: string
 	@Input({ required: true }) icon!: IconDefinition
@@ -19,4 +21,6 @@ export class InputDateComponent {
 	@Input({ required: false }) appendTo: string | 'body' | 'ng-container' | 'target' = 'target'
 	@Input({ required: false }) showTime!: boolean
 	@Input({ required: false }) hourFormat!: string
+	/** Last day that can be chosen. */
+	@Input({ required: false }) maxDate!: Date
 }

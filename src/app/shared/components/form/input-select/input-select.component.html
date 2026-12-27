@@ -1,11 +1,38 @@
 <div class="flex">
 	<div
-		class="flex w-10 items-center justify-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300"
+		class="flex w-10 shrink-0 items-center justify-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300"
 		[ngClass]="{ 'text-danger': control.invalid && control.touched }"
 	>
 		<fa-icon [icon]="icon"></fa-icon>
 	</div>
 	<div class="w-[calc(100%-2.5rem)]">
-		<p-dropdown [formControl]="control" [placeholder]="placeHolder" [options]="options" [optionLabel]="optionLabel" />
+		<p-dropdown
+			appendTo="body"
+			filterPlaceholder="{{ searchLabel }}"
+			[ariaLabel]="label"
+			[ariaFilterLabel]="searchLabel"
+			[formControl]="control"
+			[placeholder]="placeHolder"
+			[options]="options"
+			[optionLabel]="optionLabel"
+			[optionValue]="optionValue"
+			[filter]="options.length > filterFrom"
+			[showClear]="showClear && control.value !== null"
+		>
+			@if (hasCategories) {
+				<ng-template let-item pTemplate="selectedItem"
+					><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
+				/></ng-template>
+				<ng-template let-item pTemplate="item"
+					><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
+				/></ng-template>
+			}
+		</p-dropdown>
 	</div>
 </div>
+
+<ng-template #category let-item>
+	@if (item) {
+		<app-category-label [idCategoryType]="item.idCategoryType ?? item.id" [name]="item.name" [isOwn]="!!item.idUser" />
+	}
+</ng-template>

@@ -11,17 +11,26 @@
 
 <section class="flex flex-col gap-6 pb-12">
 	<!--
-		HEADER — period on the left, the one primary action on the right.
+		HEADER — period on the left, the actions on the right.
 	-->
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex items-center gap-3">
-			<button type="button" class="mp-icon-button mp-icon-button-sm" (click)="previousPeriod()" pTooltip="Mes anterior" tooltipPosition="bottom">
+			<button
+				type="button"
+				class="mp-icon-button mp-icon-button-sm"
+				(click)="previousPeriod()"
+				i18n-pTooltip
+				pTooltip="Mes anterior"
+				i18n-aria-label
+				aria-label="Mes anterior"
+				tooltipPosition="bottom"
+			>
 				<fa-icon [icon]="icons.previous" />
 			</button>
 
 			<div class="flex flex-col">
-				<h4 class="first-letter:uppercase dark:!text-base-color-secundary">{{ period.label }}</h4>
-				<span class="text-xs text-base-color-secundary"> {{ totals.count }} {{ totals.count === 1 ? 'movimiento' : 'movimientos' }} </span>
+				<h4 aria-level="2" class="first-letter:uppercase dark:!text-base-color-secundary">{{ period.label }}</h4>
+				<span i18n class="text-xs text-base-color-secundary"> {{ totals.count }} {totals.count, plural, =1 {movimiento} other {movimientos}} </span>
 			</div>
 
 			<button
@@ -29,17 +38,55 @@
 				class="mp-icon-button mp-icon-button-sm"
 				[disabled]="isCurrentPeriod"
 				(click)="nextPeriod()"
+				i18n-pTooltip
 				pTooltip="Mes siguiente"
+				i18n-aria-label
+				aria-label="Mes siguiente"
 				tooltipPosition="bottom"
 			>
 				<fa-icon [icon]="icons.next" />
 			</button>
 		</div>
 
-		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransaction()">
-			<fa-icon [icon]="icons.add" />
-			<span>Nueva transacción</span>
-		</button>
+		<div class="flex flex-wrap items-center gap-3">
+			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="importStatement()">
+				<fa-icon [icon]="icons.import" />
+				<span i18n>Importar</span>
+			</button>
+			<div class="relative" data-export-menu>
+				<button
+					type="button"
+					class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+					aria-haspopup="true"
+					[attr.aria-expanded]="isExportOpen"
+					[disabled]="visible.length === 0 || isExporting"
+					(click)="isExportOpen = !isExportOpen"
+				>
+					<fa-icon [icon]="icons.export" />
+					<span i18n>Exportar</span>
+				</button>
+				@if (isExportOpen) {
+					<div class="mp-popover absolute left-0 top-full z-20 mt-3 flex w-48 flex-col gap-2 p-3">
+						<button type="button" class="mp-popover-item" (click)="export('excel')">
+							<fa-icon class="mp-popover-icon" [icon]="icons.excel" />
+							<ng-container i18n>Excel</ng-container>
+						</button>
+						<button type="button" class="mp-popover-item" (click)="export('pdf')">
+							<fa-icon class="mp-popover-icon" [icon]="icons.pdf" />
+							<ng-container i18n>PDF</ng-container>
+						</button>
+					</div>
+				}
+			</div>
+			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransfer()">
+				<fa-icon [icon]="icons.transfer" />
+				<span i18n>Transferir</span>
+			</button>
+			<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransaction()">
+				<fa-icon [icon]="icons.add" />
+				<span i18n>Nueva transacción</span>
+			</button>
+		</div>
 	</header>
 
 	<!--
@@ -57,7 +104,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Ingresos</span>
+						<span i18n class="mp-overline">Ingresos</span>
 						<span class="text-xl font-semibold text-success">{{ totals.income | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
 					<fa-icon class="text-success" [icon]="icons.income" />
@@ -67,7 +114,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Gastos</span>
+						<span i18n class="mp-overline">Gastos</span>
 						<span class="text-xl font-semibold text-danger">{{ totals.expense | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
 					<fa-icon class="text-danger" [icon]="icons.expense" />
@@ -77,7 +124,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Neto</span>
+						<span i18n class="mp-overline">Neto</span>
 						<span class="text-xl font-semibold" [ngClass]="totals.net < 0 ? 'text-danger' : 'text-success'">
 							{{ totals.net | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</span>
@@ -89,7 +136,7 @@
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
-						<span class="text-xs uppercase tracking-wide text-base-color-secundary">Movimientos</span>
+						<span i18n class="mp-overline">Movimientos</span>
 						<span class="text-xl font-semibold text-base-color">{{ totals.count }}</span>
 					</div>
 					<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
@@ -104,47 +151,95 @@
 	-->
 	<app-card [customClasses]="'px-5 py-4'">
 		<div class="flex flex-wrap items-center gap-4">
-			<!-- Free text search -->
-			<div class="relative min-w-0 flex-1 basis-64">
-				<fa-icon class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-base-color-secundary" [icon]="icons.search" />
-				<input
+			<!-- The same fields as the forms, so a list looks and works the same everywhere -->
+			<div class="min-w-0 flex-1 basis-64">
+				<app-input
 					type="text"
-					class="mp-field pl-9"
-					placeholder="Buscar por descripción, categoría o cuenta"
-					[(ngModel)]="filters.search"
-					(ngModelChange)="applyFilters()"
+					i18n-label
+					label="Buscar por descripción, categoría o cuenta"
+					i18n-placeHolder
+					placeHolder="Buscar por descripción, categoría o cuenta"
+					[control]="controls.search"
+					[icon]="icons.search"
 				/>
 			</div>
 
-			<!-- Account -->
-			<div class="relative basis-52">
-				<select class="mp-field mp-field-select" [(ngModel)]="filters.idAccount" (ngModelChange)="applyFilters()">
-					<option [ngValue]="null">Todas las cuentas</option>
-					@for (option of accountOptions; track option.value) {
-						<option [ngValue]="option.value">{{ option.label }}</option>
-					}
-				</select>
+			<div class="min-w-0 basis-60 max-sm:basis-full">
+				<app-input-select
+					i18n-label
+					label="Cuenta"
+					i18n-placeHolder
+					placeHolder="Todas las cuentas"
+					optionLabel="name"
+					optionValue="id"
+					[control]="controls.idAccount"
+					[icon]="icons.account"
+					[options]="accounts"
+					[showClear]="true"
+				/>
 			</div>
 
-			<!-- Category -->
-			<div class="relative basis-52">
-				<select class="mp-field mp-field-select" [(ngModel)]="filters.idCategory" (ngModelChange)="applyFilters()">
-					<option [ngValue]="null">Todas las categorías</option>
-					@for (option of categoryOptions; track option.value) {
-						<option [ngValue]="option.value">{{ option.label }}</option>
-					}
-				</select>
+			<div class="min-w-0 basis-72 max-sm:basis-full">
+				<app-input-select
+					i18n-label
+					label="Categoría"
+					i18n-placeHolder
+					placeHolder="Todas las categorías"
+					optionLabel="name"
+					optionValue="id"
+					[control]="controls.idCategory"
+					[hasCategories]="true"
+					[icon]="icons.category"
+					[options]="categories"
+					[showClear]="true"
+				/>
 			</div>
 
 			<!-- Direction -->
-			<div class="mp-segment">
-				<button type="button" [ngClass]="directionClass('all')" (click)="setDirection('all')">Todo</button>
-				<button type="button" [ngClass]="directionClass('income')" (click)="setDirection('income')">Ingresos</button>
-				<button type="button" [ngClass]="directionClass('expense')" (click)="setDirection('expense')">Gastos</button>
+			<div class="mp-segment" role="group" i18n-aria-label aria-label="Tipo de movimiento">
+				<button i18n type="button" [ngClass]="directionClass('all')" [attr.aria-pressed]="filters.direction === 'all'" (click)="setDirection('all')">
+					Todo
+				</button>
+				<button
+					i18n
+					type="button"
+					[ngClass]="directionClass('income')"
+					[attr.aria-pressed]="filters.direction === 'income'"
+					(click)="setDirection('income')"
+				>
+					Ingresos
+				</button>
+				<button
+					i18n
+					type="button"
+					[ngClass]="directionClass('expense')"
+					[attr.aria-pressed]="filters.direction === 'expense'"
+					(click)="setDirection('expense')"
+				>
+					Gastos
+				</button>
+				<button
+					i18n
+					type="button"
+					[ngClass]="directionClass('transfer')"
+					[attr.aria-pressed]="filters.direction === 'transfer'"
+					(click)="setDirection('transfer')"
+				>
+					Transferencias
+				</button>
 			</div>
 
 			@if (hasFilters) {
-				<button type="button" class="mp-icon-button mp-icon-button-sm" (click)="clearFilters()" pTooltip="Limpiar filtros" tooltipPosition="bottom">
+				<button
+					type="button"
+					class="mp-icon-button mp-icon-button-sm"
+					(click)="clearFilters()"
+					i18n-pTooltip
+					pTooltip="Limpiar filtros"
+					i18n-aria-label
+					aria-label="Limpiar filtros"
+					tooltipPosition="bottom"
+				>
 					<fa-icon [icon]="icons.clear" />
 				</button>
 			}
@@ -158,6 +253,7 @@
 					{{ dayLabel }}
 				</span>
 				<button
+					i18n
 					type="button"
 					class="text-xs text-base-color-secundary underline transition-all duration-300 hover:text-primary-400"
 					(click)="toggleDay(selectedDay)"
@@ -173,8 +269,8 @@
 		what stops the table's own width from pushing the calendar out of the
 		container once the gap is added.
 	-->
-	<div class="flex flex-col gap-6 xl:flex-row">
-		<div class="flex min-w-0 flex-col xl:flex-[2_1_0%]">
+	<div class="flex flex-col gap-6 2xl:flex-row">
+		<div class="flex min-w-0 flex-col 2xl:flex-[2_1_0%]">
 			<app-card class="h-full" [customClasses]="'px-6 py-5'">
 				@if (isLoading) {
 					<div class="flex flex-col gap-3">
@@ -183,7 +279,84 @@
 						}
 					</div>
 				} @else if (visible.length > 0) {
-					<app-table-simple [dataTable]="dataTable" [columns]="columnTable" [currencyCode]="currencyCode" class="w-full" />
+					<app-table-simple [dataTable]="dataTable" [columns]="columnTable" [currencyCode]="currencyCode" [actions]="rowActions" class="w-full" />
+
+					<ng-template #rowActions let-index>
+						@if (visible[index]; as entry) {
+							<div class="flex justify-end gap-2">
+								@if (pendingRemoval === entry) {
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										i18n-aria-label
+										aria-label="No, conservarlo"
+										i18n-pTooltip
+										pTooltip="Conservar"
+										tooltipPosition="bottom"
+										(click)="askRemove(null)"
+									>
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+										i18n-aria-label
+										aria-label="Sí, eliminarlo"
+										i18n-pTooltip
+										pTooltip="Sí, eliminar"
+										tooltipPosition="bottom"
+										(click)="confirmRemove(entry)"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								} @else {
+									@if (entry.kind === 'transaction' && entry.item.hasReceipt) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											i18n-aria-label
+											aria-label="Ver la foto del ticket"
+											i18n-pTooltip
+											pTooltip="Ver ticket"
+											tooltipPosition="bottom"
+											(click)="viewReceipt(entry.item)"
+										>
+											<fa-icon [icon]="icons.receipt" />
+										</button>
+									}
+									<!-- A payment of a purchase in installments changes with the whole purchase, in Cuentas -->
+									@if (entry.kind === 'transaction' && entry.item.installment === null) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											i18n-aria-label
+											aria-label="Editar"
+											i18n-pTooltip
+											pTooltip="Editar"
+											tooltipPosition="bottom"
+											(click)="edit(entry.item)"
+										>
+											<fa-icon [icon]="icons.edit" />
+										</button>
+									}
+									@if (entry.kind === 'transfer' || entry.item.installment === null) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											i18n-aria-label
+											aria-label="Eliminar"
+											i18n-pTooltip
+											pTooltip="Eliminar"
+											tooltipPosition="bottom"
+											(click)="askRemove(entry)"
+										>
+											<fa-icon [icon]="icons.remove" />
+										</button>
+									}
+								}
+							</div>
+						}
+					</ng-template>
 				} @else {
 					<!--
 						Two different empty states: an untouched month that simply has
@@ -194,30 +367,46 @@
 						<fa-icon class="text-3xl text-base-color-secundary opacity-50" [icon]="icons.movements" />
 
 						@if (hasFilters) {
-							<p class="text-sm text-base-color-secundary">Ningún movimiento coincide con los filtros.</p>
-							<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="clearFilters()">Limpiar filtros</button>
+							<p i18n class="text-sm text-base-color-secundary">Ningún movimiento coincide con los filtros.</p>
+							<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="clearFilters()">Limpiar filtros</button>
 						} @else {
-							<p class="text-sm text-base-color-secundary">Sin movimientos en {{ period.label }}.</p>
-							<button type="button" class="mp-button px-4 py-2 text-sm" (click)="addTransaction()">Registrar el primero</button>
+							<p i18n class="text-sm text-base-color-secundary">Sin movimientos en {{ period.label }}.</p>
+							<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="addTransaction()">Registrar el primero</button>
 						}
 					</div>
 				}
 			</app-card>
 		</div>
 
-		<div class="flex min-w-0 flex-col xl:flex-1">
+		<div class="flex min-w-0 flex-col 2xl:flex-1">
 			<app-card class="h-full" [customClasses]="'px-6 py-5'">
-				<h5 class="mb-4 dark:!text-base-color-secundary">Actividad del mes</h5>
+				<h5 i18n aria-level="3" class="mb-4 dark:!text-base-color-secundary">Actividad del mes</h5>
 
 				@if (isLoading) {
 					<p-skeleton height="22rem" borderRadius="0.75rem" />
 				} @else {
 					<div>
-						<app-full-calendar [events]="calendarEvents" [initialDate]="period.from" (dayClick)="toggleDay($event)" />
+						<app-full-calendar
+							[days]="calendarDays"
+							[initialDate]="period.from"
+							(dayClick)="toggleDay($event)"
+							(dayDoubleClick)="addTransactionOn($event)"
+						/>
 					</div>
-					<p class="mt-3 text-xs text-base-color-secundary">Cada día muestra su neto. Haz clic en uno para filtrar la tabla.</p>
+					@if (calendarLegend.length > 0) {
+						<ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-base-color-secundary" i18n-aria-label aria-label="Colores del calendario">
+							@for (type of calendarLegend; track type.name) {
+								<li class="flex items-center gap-2"><span class="mp-dot" [style.background-color]="type.color"></span>{{ type.name }}</li>
+							}
+						</ul>
+					}
+					<p i18n class="mt-3 text-xs text-base-color-secundary">
+						Cada día muestra su neto y el color de sus tipos de categoría. Un clic filtra la tabla; dos clics registran un movimiento en ese día.
+					</p>
 				}
 			</app-card>
 		</div>
 	</div>
 </section>
+
+<app-receipt-viewer />

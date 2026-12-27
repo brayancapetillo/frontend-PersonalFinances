@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Component, HostListener, OnInit } from '@angular/core'
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 	templateUrl: './model3d.component.html',
 	styleUrl: './model3d.component.scss'
 })
-export class Model3dComponent implements OnInit {
+export class Model3dComponent implements OnInit, OnDestroy {
 	private loader = new GLTFLoader()
 	private renderer!: THREE.WebGLRenderer
 	private scene!: THREE.Scene
@@ -25,28 +25,53 @@ export class Model3dComponent implements OnInit {
 	private minRotation = -1.8
 	private scale: number = 1.25
 	private referenceScale: number = 0.0016
+	private frame: number = 0
 
 	ngOnInit(): void {
-		this.initThree()
+		// The drawing is only decoration: the page works the same without it
+		if (!this.initThree()) return
+
 		this.animate()
 		this.setSize()
 	}
 
-	private initThree(): void {
+	/**
+	 * Stops drawing and gives the memory of the graphics card back: leaving the
+	 * page does not do either on its own.
+	 */
+	ngOnDestroy(): void {
+		cancelAnimationFrame(this.frame)
+		this.controls?.dispose()
+		this.scene?.traverse((child: THREE.Object3D) => {
+			if (!(child instanceof THREE.Mesh)) return
+
+			child.geometry.dispose()
+			for (const material of [child.material].flat()) material.dispose()
+		})
+		this.renderer?.dispose()
+	}
+
+	/**
+	 * Prepares the scene and starts to load the model.
+	 *
+	 * @private
+	 * @returns {boolean} Whether it can be drawn.
+	 */
+	private initThree(): boolean {
 		const canvas = document.getElementById('container3d') as HTMLCanvasElement
-		if (!canvas) {
-			return
+		if (!canvas) return false
+
+		try {
+			this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true })
+		} catch {
+			// The browser has no 3D: no graphics card, or its acceleration is off
+			return false
 		}
 
 		this.scene = new THREE.Scene()
 
 		this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000)
 		this.camera.position.z = 10
-
-		this.renderer = new THREE.WebGLRenderer({
-			canvas: canvas,
-			alpha: true
-		})
 
 		const ambientLight = new THREE.AmbientLight(0xffffff, 2)
 		this.scene.add(ambientLight)
@@ -85,10 +110,12 @@ export class Model3dComponent implements OnInit {
 		this.controls.dampingFactor = 0.25
 		this.controls.screenSpacePanning = false
 		this.controls.maxPolarAngle = Math.PI / 2
+
+		return true
 	}
 
 	private animate(): void {
-		requestAnimationFrame(() => this.animate())
+		this.frame = requestAnimationFrame(() => this.animate())
 
 		const canvas = document.getElementById('container3d') as HTMLCanvasElement
 		if (!canvas) {
@@ -112,7 +139,7 @@ export class Model3dComponent implements OnInit {
 
 	private setSize(): void {
 		const container = document.getElementById('container-3d-login') as HTMLDivElement
-		if (!container) return
+		if (!container || !this.renderer) return
 
 		const scaleResize: number = container.offsetWidth * this.referenceScale
 		const positiony: number = -1 * scaleResize

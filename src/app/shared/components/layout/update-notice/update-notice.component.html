@@ -1,0 +1,15 @@
+@if (isReady$ | async) {
+	<div
+		class="fixed bottom-6 right-6 z-50 flex max-w-sm flex-col gap-4 rounded-2xl bg-surface-section p-5 shadow-np-3xl max-sm:left-4 max-sm:right-4"
+		role="status"
+	>
+		<div class="flex flex-col gap-1">
+			<span i18n class="text-sm font-semibold text-base-color">Hay una versión nueva</span>
+			<span i18n class="text-xs text-base-color-secundary">Guarda lo que estés haciendo y actualiza cuando quieras.</span>
+		</div>
+		<div class="flex justify-end gap-3">
+			<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="postpone()">Después</button>
+			<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="update()">Actualizar</button>
+		</div>
+	</div>
+}

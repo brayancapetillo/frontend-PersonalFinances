@@ -1,0 +1,67 @@
+@if (steps.length > 0 && done < steps.length) {
+	<app-card [customClasses]="'px-6 py-6'">
+		<section class="flex flex-col gap-6" aria-labelledby="first-steps-title">
+			<header class="flex items-start justify-between gap-4">
+				<div class="flex flex-col gap-1">
+					<h2 i18n id="first-steps-title" class="!text-xl !text-base-color">Primeros pasos</h2>
+					<p i18n class="text-sm text-base-color-secundary">Con estas tres cosas la aplicación empieza a trabajar por ti.</p>
+				</div>
+				<button
+					type="button"
+					class="mp-icon-button mp-icon-button-sm"
+					i18n-aria-label
+					aria-label="Ocultar los primeros pasos"
+					i18n-pTooltip
+					pTooltip="Ocultar"
+					tooltipPosition="bottom"
+					(click)="dismissed.emit()"
+				>
+					<fa-icon [icon]="icons.close" />
+				</button>
+			</header>
+
+			<div class="flex items-center gap-4">
+				<div
+					class="mp-meter"
+					role="progressbar"
+					aria-labelledby="first-steps-title"
+					aria-valuemin="0"
+					[attr.aria-valuemax]="steps.length"
+					[attr.aria-valuenow]="done"
+				>
+					<div class="mp-meter-value bg-primary-400" [style.width.%]="(done / steps.length) * 100"></div>
+				</div>
+				<span i18n class="shrink-0 text-sm font-semibold text-base-color-secundary">{{ done }} de {{ steps.length }}</span>
+			</div>
+
+			<ol class="grid grid-cols-3 gap-6 max-lg:grid-cols-1">
+				@for (step of steps; track step.id) {
+					<li class="mp-panel">
+						<div class="flex items-center gap-3">
+							<span
+								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+								[ngClass]="step.isDone ? 'text-success shadow-np-input-sm-focus-invert' : 'text-primary-400 shadow-np-input-sm'"
+							>
+								<fa-icon [icon]="step.isDone ? icons.done : step.icon" />
+							</span>
+							<h3 class="!text-base !text-base-color">{{ step.title }}</h3>
+						</div>
+						<p class="flex-1 text-sm text-base-color-secundary">{{ step.detail }}</p>
+						@if (step.isDone) {
+							<span i18n class="mp-chip w-fit text-success">Listo</span>
+						} @else {
+							<button
+								type="button"
+								class="mp-button w-fit px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+								[disabled]="step.isBlocked"
+								(click)="start(step)"
+							>
+								{{ step.action }}
+							</button>
+						}
+					</li>
+				}
+			</ol>
+		</section>
+	</app-card>
+}

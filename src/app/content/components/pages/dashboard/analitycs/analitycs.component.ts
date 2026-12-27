@@ -34,8 +34,14 @@ import { HeatMapComponent } from '@shared/components/chart/heat-map/heat-map.com
 import { SimpleGaugeChartComponent } from '@shared/components/chart/simple-gauge-chart/simple-gauge-chart.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
+// - Util's Imports
+import { formatMoney, roundMoney } from '@shared/utils/format/money'
+import { categoryCell } from '@shared/utils/table/transactionCells'
+import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
+
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
 import { SummaryService } from '@core/services/api/summary/summary.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { TableGeneratorService } from '@shared/services/data/table-generator.service'
@@ -48,19 +54,16 @@ import { dataDottedChart } from '@shared/interfaces/components/charts/dataDotted
 import { dataDBarChart } from '@shared/interfaces/components/charts/dataDBarChart'
 import { dataHalfDoughnutChart, typeHalfDough } from '@shared/interfaces/components/charts/dataHalfDoughnutChart'
 import { dataHeatMapChart } from '@shared/interfaces/components/charts/dataHeatMapChart'
-import { colorsChart, dataSimpleGauge } from '@shared/interfaces/components/charts/simpleGaugeChart'
+import { dataSimpleGauge } from '@shared/interfaces/components/charts/simpleGaugeChart'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
 import { dataColumn, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 import { analyticsPayload, analyticsTile, breakdownRow } from '@shared/interfaces/dtos/dashboard/analytics'
 
 // - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MAX_PAGE_SIZE } from '@shared/constants/global/api/pagination'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
-
-/** Ceiling the API applies to a single page of transactions. */
-const PAGE_SIZE: number = 500
 
 /** Rows listed under "los movimientos más grandes". */
 const TOP_MOVEMENTS: number = 5
@@ -70,10 +73,6 @@ const TOP_BREAKDOWN: number = 6
 
 /** Saving at least this share of the income reads as healthy. */
 const SAVINGS_HEALTHY_RATE: number = 20
-
-const SAVINGS_HEALTHY_COLOR: colorsChart = '#0bd18a'
-const SAVINGS_TIGHT_COLOR: colorsChart = '#f6c234'
-const SAVINGS_NEGATIVE_COLOR: colorsChart = '#ff8787'
 
 /**
  * Analytics screen.
@@ -112,12 +111,15 @@ const SAVINGS_NEGATIVE_COLOR: colorsChart = '#ff8787'
 export class AnalitycsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly summaryService: SummaryService = inject(SummaryService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	public readonly routes = APP_ROUTES
 
 	public readonly icons = {
 		previous: faAngleLeft,
@@ -155,20 +157,20 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	public optionChartDotted: dataDottedChart = {
 		title: '',
 		showLegend: true,
-		data: { labels: [], barSerie: { title: 'Gastos', data: [] }, lineSerie: { title: 'Ingresos', data: [] } }
+		data: { labels: [], barSerie: { title: $localize`Gastos`, data: [] }, lineSerie: { title: $localize`Ingresos`, data: [] } }
 	}
 
 	/** Share of the month's income already spent, and what is left of it. */
 	public dataHalfDoughnut: dataHalfDoughnutChart = {
 		caracter: '%',
 		data: [
-			{ value: 0, name: 'Gastado', type: typeHalfDough.expenditure },
-			{ value: 0, name: 'Disponible', type: typeHalfDough.remaining }
+			{ value: 0, name: $localize`Gastado`, type: typeHalfDough.expenditure },
+			{ value: 0, name: $localize`Disponible`, type: typeHalfDough.remaining }
 		]
 	}
 
 	/** Savings rate as a dial: how much of the income survived the month. */
-	public dataSavingsGauge: dataSimpleGauge = { icon: faPiggyBank, maxvalue: 1, value: 0, color: SAVINGS_HEALTHY_COLOR }
+	public dataSavingsGauge: dataSimpleGauge = { icon: faPiggyBank, maxvalue: 1, value: 0, color: 'success' }
 
 	/** Expense per category, this period against the previous one. */
 	public dataCategoryBars: dataDBarChart = { title: '', showLegend: true, data: [] }
@@ -190,7 +192,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -204,6 +206,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: analyticsPayload) => this.applyPeriod(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -293,12 +296,12 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	private requestPeriod(): Observable<analyticsPayload> {
 		this.isLoading = true
 
-		const previous: periodRange = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() - 1, 1))
+		const previous: periodRange = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() - 1, 1))
 
 		return forkJoin({
 			summary: this.summaryService.getSummary(this.period),
-			current: this.transactionService.getTransactions(this.period, PAGE_SIZE),
-			previous: this.transactionService.getTransactions(previous, PAGE_SIZE)
+			current: this.transactionService.getTransactions(this.period, MAX_PAGE_SIZE),
+			previous: this.transactionService.getTransactions(previous, MAX_PAGE_SIZE)
 		})
 	}
 
@@ -350,30 +353,30 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			{
 				key: 'savings',
 				icon: this.icons.savings,
-				label: 'Tasa de ahorro',
+				label: $localize`Tasa de ahorro`,
 				value: `${savingsRate}%`,
-				caption: income > 0 ? `${this.money(income - expense)} de ${this.money(income)}` : 'Sin ingresos en el periodo'
+				caption: income > 0 ? $localize`${formatMoney(income - expense)} de ${formatMoney(income)}` : $localize`Sin ingresos en el periodo`
 			},
 			{
 				key: 'daily',
 				icon: this.icons.daily,
-				label: 'Gasto diario promedio',
-				value: this.money(expense / this.daysElapsed()),
-				caption: `Sobre ${this.daysElapsed()} día(s) del periodo`
+				label: $localize`Gasto diario promedio`,
+				value: formatMoney(expense / this.daysElapsed()),
+				caption: $localize`Sobre ${this.daysElapsed()} día(s) del periodo`
 			},
 			{
 				key: 'movements',
 				icon: this.icons.movements,
-				label: 'Movimientos',
+				label: $localize`Movimientos`,
 				value: `${all.length}`,
-				caption: `${all.length - expenses.length} ingreso(s) y ${expenses.length} gasto(s)`
+				caption: $localize`${all.length - expenses.length} ingreso(s) y ${expenses.length} gasto(s)`
 			},
 			{
 				key: 'biggest',
 				icon: this.icons.biggest,
-				label: 'Gasto más grande',
-				value: biggest !== undefined ? this.money(biggest.amount) : this.money(0),
-				caption: biggest !== undefined ? `${biggest.categoryName} · ${biggest.description}` : 'Sin gastos registrados'
+				label: $localize`Gasto más grande`,
+				value: biggest !== undefined ? formatMoney(biggest.amount) : formatMoney(0),
+				caption: biggest !== undefined ? `${biggest.categoryName} · ${biggest.description}` : $localize`Sin gastos registrados`
 			}
 		]
 	}
@@ -422,7 +425,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		return Array.from(rows.values())
 			.map((row: breakdownRow) => ({
 				...row,
-				amount: this.round(row.amount),
+				amount: roundMoney(row.amount),
 				share: total > 0 ? Math.round((row.amount / total) * 100) : 0,
 				percent: this.percentChange(row.amount, previousTotals.get(row.key))
 			}))
@@ -444,9 +447,9 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			title: '',
 			showLegend: true,
 			data: {
-				labels: summary.flow.map((point: monthlyFlowPoint) => this.monthLabel(point.month)),
-				barSerie: { title: 'Gastos', data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
-				lineSerie: { title: 'Ingresos', data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
+				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
+				barSerie: { title: $localize`Gastos`, data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
+				lineSerie: { title: $localize`Ingresos`, data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
 			}
 		}
 	}
@@ -469,8 +472,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		return {
 			caracter: '%',
 			data: [
-				{ value: this.round(expense), name: 'Gastado', type: typeHalfDough.expenditure },
-				{ value: this.round(Math.max(income - expense, 0)), name: 'Disponible', type: typeHalfDough.remaining }
+				{ value: roundMoney(expense), name: $localize`Gastado`, type: typeHalfDough.expenditure },
+				{ value: roundMoney(Math.max(income - expense, 0)), name: $localize`Disponible`, type: typeHalfDough.remaining }
 			]
 		}
 	}
@@ -493,9 +496,9 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 
 		return {
 			icon: faPiggyBank,
-			maxvalue: this.round(Math.max(income, 1)),
-			value: this.round(Math.max(net, 0)),
-			color: rate < 0 ? SAVINGS_NEGATIVE_COLOR : rate < SAVINGS_HEALTHY_RATE ? SAVINGS_TIGHT_COLOR : SAVINGS_HEALTHY_COLOR
+			maxvalue: roundMoney(Math.max(income, 1)),
+			value: roundMoney(Math.max(net, 0)),
+			color: rate < 0 ? 'danger' : rate < SAVINGS_HEALTHY_RATE ? 'warning' : 'success'
 		}
 	}
 
@@ -525,8 +528,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			title: '',
 			showLegend: true,
 			data: [
-				{ title: 'Este mes', value: labels, data: labels.map((label: string) => this.round(currentTotals.get(label) ?? 0)) },
-				{ title: 'Mes anterior', value: labels, data: labels.map((label: string) => this.round(previousTotals.get(label) ?? 0)) }
+				{ title: $localize`Este mes`, value: labels, data: labels.map((label: string) => roundMoney(currentTotals.get(label) ?? 0)) },
+				{ title: $localize`Mes anterior`, value: labels, data: labels.map((label: string) => roundMoney(previousTotals.get(label) ?? 0)) }
 			]
 		}
 	}
@@ -557,7 +560,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		for (let day = 1; day <= lastDay; day++) {
 			days.push({
 				date: new Date(this.period.from.getFullYear(), this.period.from.getMonth(), day),
-				value: this.round(perDay.get(day) ?? 0)
+				value: roundMoney(perDay.get(day) ?? 0)
 			})
 		}
 
@@ -597,7 +600,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			.map((item: transactionListItem) => ({
 				transactionDate: { value: new Date(item.transactionDate), typeRow: typeRow.DATE },
 				description: { value: item.description, typeRow: typeRow.STRING },
-				nameCategory: { value: item.categoryName, typeRow: typeRow.STRING },
+				nameCategory: categoryCell(item),
 				nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
 				amount: { value: -item.amount, typeRow: typeRow.BALANCE }
 			}))
@@ -621,17 +624,15 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Builds the range for the month a date falls in.
+	 * Reloads the period on screen after a change.
 	 *
 	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
+	 * @returns {void}
 	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
+	private reload(): void {
+		if (this.idUser === 0) return
 
-		return { from: from, to: to, label: from.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
+		this.subscriptions.add(this.requestPeriod().subscribe((result: analyticsPayload) => this.applyPeriod(result)))
 	}
 
 	/**
@@ -644,22 +645,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 	private shiftPeriod(months: number): void {
 		if (this.idUser === 0) return
 
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.subscriptions.add(this.requestPeriod().subscribe((result: analyticsPayload) => this.applyPeriod(result)))
-	}
-
-	/**
-	 * Turns the API's YYYY-MM key into a short month name. The API stays
-	 * locale agnostic on purpose, so the formatting belongs here.
-	 *
-	 * @private
-	 * @param {string} month - Month key, as YYYY-MM.
-	 * @returns {string}
-	 */
-	private monthLabel(month: string): string {
-		const [year, monthNumber] = month.split('-').map(Number)
-
-		return new Date(year, monthNumber - 1, 1).toLocaleDateString('es-MX', { month: 'short' })
 	}
 
 	/**
@@ -674,34 +661,5 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		if (previous === undefined || previous === 0) return null
 
 		return Math.round(((current - previous) / previous) * 1000) / 10
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
-	}
-
-	/**
-	 * Formats an amount the same way the template's currency pipe does, for
-	 * the places where the figure is embedded in a sentence.
-	 *
-	 * @private
-	 * @param {number} value - Amount to format.
-	 * @returns {string}
-	 */
-	private money(value: number): string {
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: CURRENCY_CODE,
-			currencyDisplay: 'narrowSymbol',
-			minimumFractionDigits: 2,
-			maximumFractionDigits: 2
-		}).format(value)
 	}
 }

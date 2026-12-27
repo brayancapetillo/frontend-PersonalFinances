@@ -1,6 +1,7 @@
 // - Angular Imports
-import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { ActivatedRoute, ParamMap, Router } from '@angular/router'
 import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
 import { Subscription } from 'rxjs'
 
@@ -8,12 +9,14 @@ import { Subscription } from 'rxjs'
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
+	faCalendarCheck,
 	faCamera,
 	faCheck,
-	faCircle,
 	faEye,
 	faEyeSlash,
+	faIcons,
 	faLock,
+	faMobileScreen,
 	faPalette,
 	faRightFromBracket,
 	faTrash,
@@ -25,35 +28,47 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
+import { ApplicationComponent } from '@content/components/pages/dashboard/settings/application/application.component'
+import { CategoriesComponent } from '@content/components/pages/dashboard/settings/categories/categories.component'
+import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
+import { TwoFactorComponent } from '@content/components/pages/dashboard/settings/two-factor/two-factor.component'
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
+import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
+// - Util's Imports
+import { toInputDate } from '@shared/utils/date/date'
+
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { SessionService } from '@core/services/auth/session/session.service'
+import { RegionService } from '@core/services/auth/theme/region.service'
 import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 import { ThemeService } from '@core/services/auth/theme/theme.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { ImageService } from '@shared/services/files/image.service'
 
 // - Interface's Imports
+import { region } from '@shared/interfaces/region/region'
 import { sexOption, userProfile } from '@shared/interfaces/dtos/user/profile.dto'
 import { accentName, appearance } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
-import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
+import { APP_REGION } from '@shared/constants/global/locale/locale'
+import { CURRENCY_OPTIONS, LANGUAGE_OPTIONS } from '@shared/constants/global/locale/regionOptions'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
+import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 
 // - Validator's Imports
 import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 /** The sections of the screen, one visible at a time. */
-type settingsSection = 'profile' | 'security' | 'appearance'
+type settingsSection = 'profile' | 'security' | 'appearance' | 'categories' | 'jobs' | 'application'
 
-/** One requirement of the new password and whether what is typed meets it. */
-interface passwordRule {
-	label: string
-	isMet: boolean
-}
+/** Years back the calendar of an empty birthday opens at. */
+const ADULT_AGE: number = 25
 
 /** One entry of the section menu. */
 interface settingsMenuItem {
@@ -77,57 +92,85 @@ interface settingsMenuItem {
 @Component({
 	selector: 'app-settings',
 	standalone: true,
-	imports: [CommonModule, FormsModule, ReactiveFormsModule, FontAwesomeModule, UserAvatarComponent, SkeletonModule, ToastModule],
+	imports: [
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		DateFieldComponent,
+		PasswordRulesComponent,
+		FontAwesomeModule,
+		UserAvatarComponent,
+		ScheduledJobsComponent,
+		CategoriesComponent,
+		ApplicationComponent,
+		TwoFactorComponent,
+		SkeletonModule,
+		ToastModule
+	],
 	templateUrl: './settings.component.html',
 	styleUrl: './settings.component.scss'
 })
 export class SettingsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
+	private readonly router: Router = inject(Router)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 	private readonly profileService: ProfileService = inject(ProfileService)
 	private readonly sessionService: SessionService = inject(SessionService)
 	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly regionService: RegionService = inject(RegionService)
 	private readonly appearanceService: AppearanceService = inject(AppearanceService)
 	private readonly imageService: ImageService = inject(ImageService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
+	public readonly limits = FIELD_LIMITS
+
+	public readonly region: region = APP_REGION
+	public readonly languages = LANGUAGE_OPTIONS
+	public readonly currencies = CURRENCY_OPTIONS
+
 	public readonly icons = {
 		signOut: faRightFromBracket,
 		camera: faCamera,
 		remove: faTrash,
 		check: faCheck,
-		pending: faCircle,
 		show: faEye,
 		hide: faEyeSlash
 	}
 
 	/** The section menu, in reading order. */
 	public readonly sections: readonly settingsMenuItem[] = [
-		{ id: 'profile', name: 'Perfil', icon: faUser },
-		{ id: 'security', name: 'Seguridad', icon: faLock },
-		{ id: 'appearance', name: 'Apariencia', icon: faPalette }
+		{ id: 'profile', name: $localize`Perfil`, icon: faUser },
+		{ id: 'security', name: $localize`Seguridad`, icon: faLock },
+		{ id: 'appearance', name: $localize`Apariencia`, icon: faPalette },
+		{ id: 'categories', name: $localize`Categorías`, icon: faIcons },
+		{ id: 'jobs', name: $localize`Programados`, icon: faCalendarCheck },
+		{ id: 'application', name: $localize`Aplicación`, icon: faMobileScreen }
 	]
 
 	public readonly accents = ACCENTS
-	public readonly fontSizeMin: number = FONT_SIZE_MIN
-	public readonly fontSizeMax: number = FONT_SIZE_MAX
+	public readonly fontSizes = FONT_SIZES
 
-	/** Latest birthday the date input offers: today. */
-	public readonly today: string = this.toInputDate(new Date())
+	/** Latest birthday the calendar offers: today. */
+	public readonly today: string = toInputDate(new Date())
+
+	/** Where the calendar of an empty birthday opens: nobody was born this month. */
+	public readonly adultBirthday: string = toInputDate(new Date(new Date().getFullYear() - ADULT_AGE, 0, 1))
 
 	//+====================== FORMS =======================+\\
 	public readonly profileForm = this.formBuilder.nonNullable.group({
-		name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
-		lastName: ['', [Validators.minLength(3), Validators.maxLength(255)]],
+		name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(FIELD_LIMITS.personName)]],
+		lastName: ['', [Validators.minLength(3), Validators.maxLength(FIELD_LIMITS.personName)]],
 		phone: ['', Validators.pattern(/^\d{10}$/)],
 		birthday: [''],
 		idSex: [0],
-		street: ['', Validators.maxLength(150)],
-		neighborhood: ['', Validators.maxLength(100)],
+		street: ['', Validators.maxLength(FIELD_LIMITS.street)],
+		neighborhood: ['', Validators.maxLength(FIELD_LIMITS.place)],
 		zipCode: ['', Validators.pattern(/^\d{5}$/)],
-		city: ['', Validators.maxLength(100)],
-		state: ['', Validators.maxLength(100)]
+		city: ['', Validators.maxLength(FIELD_LIMITS.place)],
+		state: ['', Validators.maxLength(FIELD_LIMITS.place)]
 	})
 
 	public readonly passwordForm = this.formBuilder.nonNullable.group(
@@ -138,6 +181,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		},
 		{ validators: passwordMatchValidator }
 	)
+
+	/** The scheduled movements, while their section is open. */
+	@ViewChild(ScheduledJobsComponent) private readonly scheduledJobs?: ScheduledJobsComponent
+
+	/** The section of the categories, while it is open. */
+	@ViewChild(CategoriesComponent) private readonly categoriesSection?: CategoriesComponent
 
 	//+====================== STATE =======================+\\
 	/** Section on screen. */
@@ -164,6 +213,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		this.unsavedChanges.watch(() => this.profileForm.dirty)
+		this.unsavedChanges.watch(() => this.passwordForm.dirty)
+	}
+
 	/**
 	 * Follows the profile, which the dashboard layout loads, and the two
 	 * appearance preferences, which the navbar can also change.
@@ -172,6 +226,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
+		this.subscriptions.add(
+			this.route.queryParamMap.subscribe((params: ParamMap) => {
+				this.section = this.sections.find((item: settingsMenuItem) => item.id === params.get('section'))?.id ?? 'profile'
+			})
+		)
+
 		this.subscriptions.add(
 			this.profileService.profile.subscribe((profile: userProfile | null) => {
 				this.profile = profile
@@ -205,12 +265,35 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 * Opens a section. The forms live in the component, so what was typed in
 	 * another section is still there on the way back.
 	 *
+	 * It only changes the address, which is what decides the section: the menu
+	 * of the navbar links to each one, and reloading stays on the same one.
+	 *
 	 * @public
 	 * @param {settingsSection} section - Section to show.
 	 * @returns {void}
 	 */
 	public openSection(section: settingsSection): void {
-		this.section = section
+		this.router.navigate([], { relativeTo: this.route, queryParams: { section }, replaceUrl: true })
+	}
+
+	//&======================= JOBS =======================&\\
+	/**
+	 * Opens the form of the scheduled movements, which are a component of their own.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addJob(): void {
+		this.scheduledJobs?.openForm()
+	}
+	/**
+	 * Opens the form of a new category.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addCategory(): void {
+		this.categoriesSection?.openForm()
 	}
 
 	//&====================== PROFILE ======================&\\
@@ -264,7 +347,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 				})
 				.subscribe((done: boolean) => {
 					this.isSavingProfile = false
-					if (done) this.toastMessage.add('success', 'Perfil actualizado', 'Tus datos se guardaron correctamente.')
+					if (done) this.toastMessage.add('success', $localize`Perfil actualizado`, $localize`Tus datos se guardaron correctamente.`)
 				})
 		)
 	}
@@ -297,9 +380,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		if (file === undefined || this.isSavingPhoto) return
 
 		try {
-			this.savePhoto(await this.imageService.toProfilePhoto(file), 'Foto actualizada')
+			this.savePhoto(await this.imageService.toProfilePhoto(file), $localize`Foto actualizada`)
 		} catch {
-			this.toastMessage.add('error', 'No se pudo leer la imagen', 'Prueba con una foto en formato JPG, PNG o WebP.')
+			this.toastMessage.add('error', $localize`No se pudo leer la imagen`, $localize`Prueba con una foto en formato JPG, PNG o WebP.`)
 		}
 	}
 
@@ -310,7 +393,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public removePhoto(): void {
-		this.savePhoto(null, 'Foto eliminada')
+		this.savePhoto(null, $localize`Foto eliminada`)
 	}
 
 	//&===================== SECURITY ======================&\\
@@ -333,7 +416,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
 				this.passwordForm.reset()
 				this.arePasswordsVisible = false
-				this.toastMessage.add('success', 'Contraseña actualizada', 'Úsala la próxima vez que inicies sesión.')
+				this.toastMessage.add('success', $localize`Contraseña actualizada`, $localize`Úsala la próxima vez que inicies sesión.`)
 			})
 		)
 	}
@@ -346,25 +429,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public togglePasswords(): void {
 		this.arePasswordsVisible = !this.arePasswordsVisible
-	}
-
-	/**
-	 * What the new password must have, checked against what is typed. Together
-	 * they say the same as `passwordValidator`, one piece at a time.
-	 *
-	 * @public
-	 * @returns {passwordRule[]}
-	 */
-	public get passwordRules(): passwordRule[] {
-		const password: string = this.passwordForm.controls.password.value
-
-		return [
-			{ label: 'Al menos 8 caracteres', isMet: password.length >= 8 },
-			{ label: 'Una mayúscula y una minúscula', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-			{ label: 'Un número', isMet: /\d/.test(password) },
-			{ label: 'Un símbolo, como # ! . o -', isMet: /[@$!%*?&^#_+=~.-]/.test(password) },
-			{ label: 'Sin espacios, acentos ni ñ', isMet: /^[A-Za-z\d@$!%*?&^#_+=~.-]+$/.test(password) }
-		]
 	}
 
 	/**
@@ -424,6 +488,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * How much of the line is behind the chosen size.
+	 *
+	 * @public
+	 * @returns {number} From 0 to 100.
+	 */
+	public get fontSizeProgress(): number {
+		return (this.fontSizes.findIndex(({ value }) => value === this.appearance.fontSize) / (this.fontSizes.length - 1)) * 100
+	}
+
+	/**
 	 * Turns the animations off, or back on.
 	 *
 	 * @public
@@ -432,6 +506,28 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public setReduceMotion(reduceMotion: boolean): void {
 		this.appearanceService.update({ reduceMotion: reduceMotion })
+	}
+
+	/**
+	 * Makes the texts and the colours easier to read, or goes back.
+	 *
+	 * @public
+	 * @param {boolean} highContrast - True to turn it on.
+	 * @returns {void}
+	 */
+	public setHighContrast(highContrast: boolean): void {
+		this.appearanceService.update({ highContrast: highContrast })
+	}
+
+	/**
+	 * Changes the language or the currency, which loads the page again.
+	 *
+	 * @public
+	 * @param {Partial<region>} changes - What to change.
+	 * @returns {void}
+	 */
+	public setRegion(changes: Partial<region>): void {
+		this.regionService.update(changes)
 	}
 
 	/**
@@ -497,22 +593,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		this.subscriptions.add(
 			this.profileService.updatePhoto(photo).subscribe((done: boolean) => {
 				this.isSavingPhoto = false
-				if (done) this.toastMessage.add('success', message, 'Ya se ve en toda la aplicación.')
+				if (done) this.toastMessage.add('success', message, $localize`Ya se ve en toda la aplicación.`)
 			})
 		)
-	}
-
-	/**
-	 * A date as a `yyyy-MM-dd` value for a native date input, in local time.
-	 *
-	 * @private
-	 * @param {Date} date - Date to format.
-	 * @returns {string}
-	 */
-	private toInputDate(date: Date): string {
-		const month: string = String(date.getMonth() + 1).padStart(2, '0')
-		const day: string = String(date.getDate()).padStart(2, '0')
-
-		return `${date.getFullYear()}-${month}-${day}`
 	}
 }

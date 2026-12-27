@@ -1,100 +1,145 @@
-<section class="flex w-full flex-col pb-12">
-	<form [formGroup]="formTransaction" (ngSubmit)="registerTransaction()" class="flex min-h-64 flex-col justify-between">
-		<div class="grid grid-cols-12 gap-4 gap-y-6">
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Amount</h5>
-				<div><app-input-number [control]="formTransaction.controls.amount" [icon]="icons.amount" [placeHolder]="'00.00'" /></div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Category type</h5>
-				<div>
-					<app-input-select
-						[control]="formTransaction.controls.categoryType"
-						[icon]="icons.categoryType"
-						[options]="categoryType"
-						[placeHolder]="'select a category type'"
-						[optionLabel]="'name'"
-					/>
-				</div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Category</h5>
-				<div>
-					<app-input-select
-						[control]="formTransaction.controls.category"
-						[icon]="icons.category"
-						[options]="category"
-						[placeHolder]="'select a category'"
-						[optionLabel]="'name'"
-					/>
-				</div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Account</h5>
-				<div>
-					<app-input-select
-						[control]="formTransaction.controls.account"
-						[icon]="icons.account"
-						[options]="accountsUser"
-						[placeHolder]="'select a account'"
-						[optionLabel]="'name'"
-					/>
-				</div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Transaction Date</h5>
-				<div>
-					<app-input-date
-						[control]="formTransaction.controls.transactionDate"
-						[placeHolder]="''"
-						[icon]="icons.transactionDate"
-						[dateFormat]="''"
-						[showTime]="true"
-						[appendTo]="'body'"
-						[hourFormat]="'24'"
-						[readOnly]="true"
-					/>
-				</div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Transaction Type</h5>
-				<div>
-					<app-input-select
-						[control]="formTransaction.controls.TransactionType"
-						[icon]="icons.TransactionType"
-						[options]="transactionType"
-						[placeHolder]="'select a transaction type'"
-						[optionLabel]="'name'"
-					/>
-				</div>
-			</div>
-			<div class="col-span-4 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Third Parties</h5>
-				<div>
-					<app-input-select
-						[control]="formTransaction.controls.thirdParties"
-						[icon]="icons.thirdParties"
-						[options]="thirdParties"
-						[placeHolder]="'third parties'"
-						[optionLabel]="'name'"
-					/>
-				</div>
-			</div>
+<form [formGroup]="formTransaction" (ngSubmit)="saveTransaction()" class="flex flex-col gap-6 pt-2" novalidate>
+	<!-- HOW MUCH — the figure first: it is what the user comes to write down -->
+	<div class="mp-amount">
+		<span i18n class="mp-overline">Monto</span>
+		<app-input-number class="w-full" i18n-label label="Monto" placeHolder="$0.00" [control]="formTransaction.controls.amount" [isLarge]="true" />
+		@if (errorOf('amount'); as error) {
+			<span class="text-xs text-danger" role="alert" data-field-error>{{ error }}</span>
+		} @else if (isIncome !== null) {
+			<span class="flex flex-wrap items-center justify-center gap-x-2 text-sm text-base-color-secundary" aria-live="polite">
+				<span class="font-semibold" [ngClass]="isIncome ? 'text-success' : 'text-danger'">
+					<fa-icon class="mr-1" [icon]="isIncome ? icons.income : icons.expense" />
+					@if (isIncome) {
+						<ng-container i18n>Ingreso</ng-container>
+					} @else {
+						<ng-container i18n>Gasto</ng-container>
+					}
+				</span>
+				@if (outcome !== '') {
+					<span>· {{ outcome }}</span>
+				}
+			</span>
+		}
+	</div>
 
-			<div class="col-span-8 flex flex-col gap-2 max-md:col-span-6 max-sm:col-span-12">
-				<h5>Description</h5>
-				<div>
-					<app-input
-						[control]="formTransaction.controls.description"
-						placeHolder="description optional"
-						type="text"
-						[icon]="icons.description"
-					></app-input>
-				</div>
+	<!-- WHAT IT WAS -->
+	<div class="mp-panel">
+		<div class="grid grid-cols-2 gap-x-6 gap-y-5 max-sm:grid-cols-1">
+			<app-form-field i18n-label label="Tipo de categoría" [error]="errorOf('categoryType')">
+				<app-input-select
+					i18n-label
+					label="Tipo de categoría"
+					i18n-placeHolder
+					placeHolder="Elige un tipo"
+					optionLabel="name"
+					[control]="formTransaction.controls.categoryType"
+					[hasCategories]="true"
+					[icon]="icons.categoryType"
+					[options]="categoryType"
+				/>
+			</app-form-field>
+			<app-form-field i18n-label label="Categoría" [error]="errorOf('category')">
+				<app-input-select
+					i18n-label
+					label="Categoría"
+					i18n-placeHolder
+					placeHolder="Elige una categoría"
+					optionLabel="name"
+					[control]="formTransaction.controls.category"
+					[hasCategories]="true"
+					[icon]="icons.category"
+					[options]="category"
+				/>
+			</app-form-field>
+			<app-form-field i18n-label label="Cuenta" [error]="errorOf('account')">
+				<app-input-select
+					i18n-label
+					label="Cuenta"
+					i18n-placeHolder
+					placeHolder="Elige una cuenta"
+					optionLabel="name"
+					[control]="formTransaction.controls.account"
+					[icon]="icons.account"
+					[options]="accountsUser"
+				/>
+			</app-form-field>
+			<app-form-field i18n-label label="Fecha" [error]="errorOf('transactionDate')">
+				<app-input-date
+					i18n-label
+					label="Fecha"
+					appendTo="body"
+					dateFormat=""
+					hourFormat="24"
+					placeHolder=""
+					[control]="formTransaction.controls.transactionDate"
+					[icon]="icons.transactionDate"
+					[maxDate]="lastDay"
+					[readOnly]="true"
+					[showTime]="true"
+				/>
+			</app-form-field>
+		</div>
+	</div>
+
+	<!-- WHAT HELPS TO UNDERSTAND IT LATER -->
+	<div class="mp-panel">
+		<div class="grid grid-cols-2 items-start gap-x-6 gap-y-5 max-sm:grid-cols-1">
+			<app-form-field i18n-label label="Qué tan necesario es" [error]="errorOf('TransactionType')">
+				<app-choice-field
+					i18n-label
+					label="Qué tan necesario es"
+					name="transaction-necessity"
+					[control]="formTransaction.controls.TransactionType"
+					[options]="necessities"
+				/>
+			</app-form-field>
+			<div class="flex items-center justify-between gap-4 sm:pt-7">
+				<span id="third-parties" class="flex min-w-0 flex-col">
+					<span i18n class="text-sm font-semibold text-base-color">¿Es de terceros?</span>
+					<span i18n class="text-xs text-base-color-secundary">Actívalo si el movimiento es por alguien más.</span>
+				</span>
+				<button
+					type="button"
+					role="switch"
+					class="mp-switch"
+					aria-labelledby="third-parties"
+					[attr.aria-checked]="formTransaction.controls.thirdParties.value"
+					(click)="toggleThirdParties()"
+				>
+					<span class="mp-switch-thumb"></span>
+				</button>
 			</div>
+			<app-form-field class="col-span-full" i18n-label label="Descripción" i18n-hint hint="Opcional">
+				<app-input
+					type="text"
+					i18n-label
+					label="Descripción"
+					i18n-placeHolder
+					placeHolder="Súper de la semana, regalo de Ana…"
+					[control]="formTransaction.controls.description"
+					[icon]="icons.description"
+				/>
+			</app-form-field>
+			<app-form-field class="col-span-full" i18n-label label="Foto del ticket" i18n-hint hint="Opcional">
+				<app-receipt-field [image]="receipt" [isLoading]="isLoadingReceipt" (imageChange)="changeReceipt($event)" />
+			</app-form-field>
 		</div>
-		<div class="mt-12 flex justify-end">
-			<button type="submit" class="mp-button">Add new transaction</button>
-		</div>
-	</form>
-</section>
+	</div>
+
+	@if (editing && !editing.movesBalance) {
+		<p i18n class="text-sm text-base-color-secundary">
+			Este movimiento se registró sin cambiar el saldo de la cuenta: puedes corregirlo o eliminarlo, y el saldo seguirá igual.
+		</p>
+	}
+
+	<div class="flex flex-wrap justify-end gap-4 max-sm:flex-col-reverse">
+		<button i18n type="button" class="mp-button mp-button-secondary px-5" (click)="cancel()">Cancelar</button>
+		<button type="submit" class="mp-button px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+			@if (editing) {
+				<ng-container i18n>Guardar cambios</ng-container>
+			} @else {
+				<ng-container i18n>Registrar transacción</ng-container>
+			}
+		</button>
+	</div>
+</form>

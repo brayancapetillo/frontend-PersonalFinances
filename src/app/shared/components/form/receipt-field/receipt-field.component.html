@@ -1,0 +1,35 @@
+<div class="flex flex-wrap items-center gap-4">
+	@if (image !== null) {
+		<button
+			type="button"
+			class="h-16 w-16 shrink-0 overflow-hidden rounded-xl shadow-np-input-sm transition-all duration-300 hover:-translate-y-0.5 focus:shadow-np-input-sm-focus-invert"
+			i18n-aria-label
+			aria-label="Ver la foto del ticket"
+			(click)="viewer.open(image)"
+		>
+			<img class="h-full w-full object-cover" [src]="image" alt="" />
+		</button>
+	}
+
+	<!-- The label is the button: the file input itself cannot be styled -->
+	<label
+		class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm focus-within:shadow-np-input-sm-focus"
+		[ngClass]="{ 'pointer-events-none opacity-40': isReading || isLoading }"
+	>
+		<fa-icon [icon]="icons.camera" />
+		@if (image === null) {
+			<span i18n>Agregar foto</span>
+		} @else {
+			<span i18n>Cambiar foto</span>
+		}
+		<input type="file" class="sr-only" accept="image/*" [disabled]="isReading || isLoading" (change)="choose($event)" />
+	</label>
+
+	@if (image !== null) {
+		<button type="button" class="mp-icon-button mp-icon-button-sm" i18n-aria-label aria-label="Quitar la foto" (click)="imageChange.emit(null)">
+			<fa-icon [icon]="icons.remove" />
+		</button>
+	}
+</div>
+
+<app-receipt-viewer #viewer />

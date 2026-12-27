@@ -24,6 +24,11 @@ export interface errorHttpDetail {
 type errorHttp = Record<
 	| 'signUp'
 	| 'signIn'
+	| 'signInTwoFactor'
+	| 'twoFactor'
+	| 'sendAccountLink'
+	| 'verifyEmail'
+	| 'resetPassword'
 	| 'getBank'
 	| 'getAccountsType'
 	| 'registerAccount'
@@ -46,7 +51,24 @@ type errorHttp = Record<
 	| 'updateProfile'
 	| 'changePassword'
 	| 'updatePhoto'
-	| 'getSexes',
+	| 'getSexes'
+	| 'getScheduledJobs'
+	| 'saveScheduledJob'
+	| 'deleteScheduledJob'
+	| 'saveTransaction'
+	| 'deleteTransaction'
+	| 'getTransfers'
+	| 'createTransfer'
+	| 'deleteTransfer'
+	| 'saveCategory'
+	| 'deleteCategory'
+	| 'getProjection'
+	| 'getInstallmentPlans'
+	| 'createInstallmentPlan'
+	| 'deleteInstallmentPlan'
+	| 'importTransactions'
+	| 'receipt'
+	| 'notices',
 	errorHttpDetail
 >
 

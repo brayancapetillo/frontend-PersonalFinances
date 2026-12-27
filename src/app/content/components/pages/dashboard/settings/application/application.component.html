@@ -1,0 +1,80 @@
+<div class="flex flex-col gap-6">
+	<div class="flex flex-col gap-1">
+		<h3 i18n aria-level="2" class="dark:!text-base-color">Aplicación</h3>
+		<span i18n class="text-sm text-base-color-secundary">Llévala en tu teléfono o computadora, con avisos.</span>
+	</div>
+
+	<div class="mp-board">
+		<div class="mp-panel">
+			<div class="flex flex-col">
+				<h5 i18n aria-level="3" class="dark:!text-base-color">Instalar</h5>
+				<span i18n class="text-xs text-base-color-secundary">Se abre desde su propio icono, sin la barra del navegador.</span>
+			</div>
+			@switch (install$ | async) {
+				@case ('installed') {
+					<div><span i18n class="mp-chip text-success">Instalada en este dispositivo</span></div>
+				}
+				@case ('ready') {
+					<button type="button" class="mp-button flex items-center gap-2 self-start px-4 py-2 text-sm" (click)="install()">
+						<fa-icon [icon]="installIcon" /><span i18n>Instalar aplicación</span>
+					</button>
+				}
+				@case ('manual') {
+					<p i18n class="text-sm text-base-color-secundary">
+						En Safari toca Compartir y luego "Agregar a inicio". Los avisos solo funcionan después de instalarla.
+					</p>
+				}
+				@default {
+					<p i18n class="text-sm text-base-color-secundary">
+						Este navegador no ofrece instalarla ahora. Puede que ya la tengas: búscala entre tus aplicaciones, o ábrela en Chrome o Edge.
+					</p>
+				}
+			}
+		</div>
+
+		@if (notices$ | async; as state) {
+			<div class="mp-panel">
+				<div class="flex items-center justify-between gap-4">
+					<div class="flex flex-col">
+						<h5 i18n aria-level="3" id="notices-label" class="dark:!text-base-color">Avisos</h5>
+						<span i18n class="text-xs text-base-color-secundary">Llegan a este dispositivo entre 8 y 21 h, aunque la aplicación esté cerrada.</span>
+					</div>
+					@if (state === 'on' || state === 'off') {
+						<button
+							type="button"
+							role="switch"
+							class="mp-switch"
+							aria-labelledby="notices-label"
+							[attr.aria-checked]="state === 'on'"
+							[disabled]="isChanging"
+							(click)="toggleNotices(state)"
+						>
+							<span class="mp-switch-thumb"></span>
+						</button>
+					}
+				</div>
+
+				<ul class="flex flex-col gap-3">
+					@for (topic of topics; track topic.text) {
+						<li class="flex items-center gap-3 text-sm text-base-color">
+							<fa-icon class="mp-popover-icon text-primary-400" [icon]="topic.icon" />
+							{{ topic.text }}
+						</li>
+					}
+				</ul>
+
+				@switch (state) {
+					@case ('unsupported') {
+						<p i18n class="text-sm text-base-color-secundary">Este navegador no puede recibirlos aquí.</p>
+					}
+					@case ('unavailable') {
+						<p i18n class="text-sm text-base-color-secundary">El servidor todavía no está configurado para enviarlos.</p>
+					}
+					@case ('denied') {
+						<p i18n class="text-sm text-warning">Los bloqueaste en el navegador. Permítelos desde el candado de la barra de direcciones.</p>
+					}
+				}
+			</div>
+		}
+	</div>
+</div>

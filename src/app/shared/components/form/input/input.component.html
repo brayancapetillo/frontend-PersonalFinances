@@ -7,7 +7,14 @@
 			<fa-icon [icon]="icon"></fa-icon>
 		</div>
 		<div class="flex w-full">
-			<input pInputText [type]="type" [formControl]="control" [placeholder]="placeHolder" class="flex-auto rounded-bl-none rounded-tl-none" />
+			<input
+				pInputText
+				[attr.aria-label]="label"
+				[type]="type"
+				[formControl]="control"
+				[placeholder]="placeHolder"
+				class="flex-auto rounded-bl-none rounded-tl-none"
+			/>
 		</div>
 	</div>
 </div>

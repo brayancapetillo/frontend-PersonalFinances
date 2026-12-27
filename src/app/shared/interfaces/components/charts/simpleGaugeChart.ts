@@ -1,10 +1,9 @@
 import { IconDefinition } from '@fortawesome/angular-fontawesome'
+import { statusColor } from '@shared/interfaces/appearance/themeColors'
 
 export interface dataSimpleGauge {
 	icon: IconDefinition
 	maxvalue: number
 	value: number
-	color?: colorsChart
+	color: statusColor
 }
-
-export type colorsChart = '#0bd18a' | '#2fbcfb' | '#9243f4' | '#f6c234' | '#8a92a6' | '#ff8787'

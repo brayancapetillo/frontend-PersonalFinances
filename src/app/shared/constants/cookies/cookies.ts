@@ -1,9 +1,10 @@
 export type typeCookie = (typeof cookies)[keyof typeof cookies]
 
 export const cookies = {
-	token: 'token',
-	refreshToken: 'refreshToken',
+	sessionInfo: 'sessionInfo',
 	themeDark: 'themeDark',
 	toggleBarCookie: 'toggleBarCookie',
-	appearance: 'appearance'
+	appearance: 'appearance',
+	region: 'region',
+	firstStepsHidden: 'firstStepsHidden'
 } as const

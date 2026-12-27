@@ -1,1 +1,18 @@
-<app-information-card [information]="information"></app-information-card>
+<p-toast />
+
+<app-information-card [information]="information">
+	@if (email && !isDone) {
+		<button
+			type="button"
+			class="mp-button mp-button-secondary disabled:cursor-not-allowed disabled:opacity-40"
+			[disabled]="secondsLeft > 0"
+			(click)="resend()"
+		>
+			@if (secondsLeft > 0) {
+				<ng-container i18n>Reenviar en {{ secondsLeft }} s</ng-container>
+			} @else {
+				<ng-container i18n>Reenviar correo</ng-container>
+			}
+		</button>
+	}
+</app-information-card>

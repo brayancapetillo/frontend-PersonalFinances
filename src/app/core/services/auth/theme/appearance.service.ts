@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs'
 import { accentName, accentOption, appearance } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
-import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
+import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
 import { cookies } from '@shared/constants/cookies/cookies'
 
 // - Service's Imports
@@ -56,6 +56,16 @@ export class AppearanceService {
 	 */
 	public get appearance(): Observable<appearance> {
 		return this.appearance$.asObservable()
+	}
+
+	/**
+	 * The preferences right now, for whoever only needs them once.
+	 *
+	 * @public
+	 * @returns {appearance}
+	 */
+	public get current(): appearance {
+		return this.appearance$.value
 	}
 
 	/**
@@ -110,6 +120,8 @@ export class AppearanceService {
 
 		root.style.fontSize = `${value.fontSize}px`
 		root.classList.toggle('reduce-motion', value.reduceMotion)
+		root.classList.toggle('high-contrast', value.highContrast)
+		root.style.setProperty('--accent-base', color ?? null)
 
 		for (const { shade, mix, amount } of ACCENT_SHADES) {
 			const property: string = `--color-primary-${shade}`
@@ -136,8 +148,10 @@ export class AppearanceService {
 			return {
 				followSystem: saved.followSystem === true,
 				accent: accent ?? DEFAULT_APPEARANCE.accent,
-				fontSize: fontSize >= FONT_SIZE_MIN && fontSize <= FONT_SIZE_MAX ? fontSize : DEFAULT_APPEARANCE.fontSize,
-				reduceMotion: saved.reduceMotion === true
+				fontSize: FONT_SIZES.some(({ value }) => value === fontSize) ? fontSize : DEFAULT_APPEARANCE.fontSize,
+				// Until the user decides, what the system asks for
+				reduceMotion: saved.reduceMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+				highContrast: saved.highContrast ?? window.matchMedia('(prefers-contrast: more)').matches
 			}
 		} catch {
 			return DEFAULT_APPEARANCE

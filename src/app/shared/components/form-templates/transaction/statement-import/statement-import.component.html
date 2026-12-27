@@ -1,0 +1,237 @@
+@if (isLoading) {
+	<p-skeleton height="16rem" borderRadius="1rem" />
+} @else if (accounts.length === 0) {
+	<div class="flex flex-col items-center gap-2 py-12 text-center">
+		<h5 i18n aria-level="2" class="dark:!text-base-color">Primero agrega una cuenta</h5>
+		<p i18n class="max-w-md text-sm text-base-color-secundary">El estado de cuenta necesita saber de qué cuenta es.</p>
+	</div>
+} @else {
+	<form class="flex flex-col gap-6 pb-6" (ngSubmit)="save()">
+		<!-- ACCOUNT AND FILE -->
+		<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
+			<div class="flex flex-col gap-2">
+				<label i18n class="mp-label" for="import-account">De qué cuenta es</label>
+				<select id="import-account" name="account" class="mp-field mp-field-select" [(ngModel)]="idAccount" (ngModelChange)="refresh()">
+					@for (account of accounts; track account.id) {
+						<option [ngValue]="account.id">{{ account.name }}</option>
+					}
+				</select>
+			</div>
+			<div class="flex flex-col gap-2">
+				<span i18n class="mp-label">Archivo del banco</span>
+				<!-- The label is the button: the file input itself cannot be styled -->
+				<label
+					class="mp-field flex cursor-pointer items-center gap-3 focus-within:shadow-np-input-sm-focus-invert"
+					(dragover)="$event.preventDefault()"
+					(drop)="drop($event)"
+				>
+					<fa-icon class="text-primary-400" [icon]="fileIcon" />
+					<span class="min-w-0 truncate text-sm">
+						@if (fileName === '') {
+							<ng-container i18n>Elige o arrastra un CSV o Excel</ng-container>
+						} @else {
+							{{ fileName }}
+						}
+					</span>
+					<input
+						type="file"
+						class="sr-only"
+						accept=".csv,.txt,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+						(change)="choose($event)"
+					/>
+				</label>
+			</div>
+		</div>
+
+		<!-- COLUMNS -->
+		@if (guess !== null) {
+			<div class="flex flex-col gap-4 rounded-xl p-4 shadow-np-input-sm-focus-invert">
+				<div class="flex flex-col">
+					<span i18n class="text-sm font-semibold text-base-color">Columnas del archivo</span>
+					<span i18n class="text-xs text-base-color-secundary">Las encontramos solas. Cámbialas si algo no cuadra.</span>
+				</div>
+				<div class="grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+					@for (field of fields; track field.id) {
+						<div class="flex min-w-0 flex-col gap-1">
+							<label class="text-xs text-base-color-secundary" [for]="'import-' + field.id">{{ field.label }}</label>
+							<select
+								class="mp-field mp-field-select"
+								[id]="'import-' + field.id"
+								[name]="field.id"
+								[ngModel]="guess.columns[field.id]"
+								(ngModelChange)="setColumn(field.id, $event)"
+							>
+								<option i18n [ngValue]="-1">No tiene</option>
+								@for (header of guess.headers; track $index) {
+									<option [ngValue]="$index">{{ header }}</option>
+								}
+							</select>
+						</div>
+					}
+				</div>
+				<div class="flex items-center justify-between gap-4">
+					<div class="flex flex-col">
+						<span i18n id="inverted-label" class="text-sm font-semibold text-base-color">Los gastos vienen en positivo</span>
+						<span i18n class="text-xs text-base-color-secundary">Algunas tarjetas los escriben así. Actívalo si ves tus compras como ingresos.</span>
+					</div>
+					<button
+						type="button"
+						role="switch"
+						class="mp-switch"
+						aria-labelledby="inverted-label"
+						[attr.aria-checked]="isInverted"
+						(click)="isInverted = !isInverted; refresh()"
+					>
+						<span class="mp-switch-thumb"></span>
+					</button>
+				</div>
+			</div>
+		}
+
+		@if (error !== null) {
+			<p class="text-sm text-danger" role="alert">{{ error }}</p>
+		}
+		@if (isReading) {
+			<p-skeleton height="12rem" borderRadius="1rem" />
+		}
+
+		<!-- LINES -->
+		@if (rows.length > 0) {
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<label class="flex cursor-pointer items-center gap-3 text-sm font-semibold text-base-color">
+					<input type="checkbox" name="all" class="h-4 w-4 accent-primary-400" [ngModel]="areAllSelected" (ngModelChange)="selectAll($event)" />
+					<span i18n>{{ summary.count }} de {{ rows.length }} para importar</span>
+				</label>
+				@if (duplicateCount > 0) {
+					<span i18n class="mp-chip text-warning">Ya registrados: {{ duplicateCount }}</span>
+				}
+			</div>
+
+			@if (isMissingCategory(false) || isMissingCategory(true)) {
+				<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+					@if (isMissingCategory(false)) {
+						<div class="flex flex-col gap-2">
+							<label i18n class="text-xs text-base-color-secundary" for="fill-expense">Poner a los gastos sin categoría</label>
+							<select
+								id="fill-expense"
+								name="fillExpense"
+								class="mp-field mp-field-select"
+								[ngModel]="0"
+								(ngModelChange)="fillCategories(false, $event)"
+							>
+								<option i18n [ngValue]="0" disabled>Elige una categoría</option>
+								@for (item of expenseCategories; track item.id) {
+									<option [ngValue]="item.id">{{ item.name }}</option>
+								}
+							</select>
+						</div>
+					}
+					@if (isMissingCategory(true)) {
+						<div class="flex flex-col gap-2">
+							<label i18n class="text-xs text-base-color-secundary" for="fill-income">Poner a los ingresos sin categoría</label>
+							<select
+								id="fill-income"
+								name="fillIncome"
+								class="mp-field mp-field-select"
+								[ngModel]="0"
+								(ngModelChange)="fillCategories(true, $event)"
+							>
+								<option i18n [ngValue]="0" disabled>Elige una categoría</option>
+								@for (item of incomeCategories; track item.id) {
+									<option [ngValue]="item.id">{{ item.name }}</option>
+								}
+							</select>
+						</div>
+					}
+				</div>
+			}
+
+			<ul class="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto rounded-xl p-3 shadow-np-input-sm-focus-invert">
+				@for (row of rows | slice: 0 : visibleCount; track row; let index = $index) {
+					<li
+						class="grid grid-cols-[auto_minmax(0,1fr)_auto_13rem] items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2 shadow-np-input-sm max-md:grid-cols-[auto_minmax(0,1fr)_auto]"
+						[ngClass]="{ 'opacity-60': !row.isSelected }"
+					>
+						<input
+							type="checkbox"
+							class="h-4 w-4 accent-primary-400"
+							[name]="'row' + index"
+							[attr.aria-label]="row.description"
+							[(ngModel)]="row.isSelected"
+							(ngModelChange)="summarize()"
+						/>
+						<div class="flex min-w-0 flex-col">
+							<span class="truncate text-sm text-base-color" [title]="row.description">{{ row.description || '—' }}</span>
+							<span class="flex flex-wrap items-center gap-x-3 text-xs text-base-color-secundary">
+								{{ toDate(row.day) | date: 'd MMM y' }}
+								@if (row.isDuplicate) {
+									<span i18n class="font-semibold text-warning">Ya está registrado</span>
+								}
+							</span>
+						</div>
+						<span class="text-right text-sm font-semibold" [ngClass]="row.amount > 0 ? 'text-success' : 'text-danger'">
+							{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+						</span>
+						<select
+							class="mp-field mp-field-select max-md:col-span-full"
+							i18n-aria-label
+							aria-label="Categoría"
+							[name]="'category' + index"
+							[(ngModel)]="row.idCategory"
+							(ngModelChange)="summarize()"
+						>
+							<option i18n [ngValue]="0" disabled>Elige una categoría</option>
+							@for (item of categoriesFor(row.amount); track item.id) {
+								<option [ngValue]="item.id">{{ item.name }}</option>
+							}
+						</select>
+					</li>
+				}
+				@if (rows.length > visibleCount) {
+					<li class="flex justify-center py-2">
+						<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="showMore()">Ver más</button>
+					</li>
+				}
+			</ul>
+
+			<!-- BALANCE -->
+			<div class="flex items-center justify-between gap-4">
+				<div class="flex flex-col">
+					<span i18n id="balance-label" class="text-sm font-semibold text-base-color">Cambiar también el saldo de la cuenta</span>
+					<span i18n class="text-xs text-base-color-secundary">Déjalo apagado si el saldo que tienes registrado ya incluye estos movimientos.</span>
+				</div>
+				<button
+					type="button"
+					role="switch"
+					class="mp-switch"
+					aria-labelledby="balance-label"
+					[attr.aria-checked]="movesBalance"
+					(click)="movesBalance = !movesBalance"
+				>
+					<span class="mp-switch-thumb"></span>
+				</button>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<div class="flex flex-col text-sm text-base-color-secundary" aria-live="polite">
+					<span i18n>
+						Ingresos {{ summary.income | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} · Gastos
+						{{ summary.expense | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+					</span>
+					<span>{{ outcome }}</span>
+					@if (summary.withoutCategory > 0) {
+						<span i18n class="text-warning">Sin categoría: {{ summary.withoutCategory }}</span>
+					}
+				</div>
+				<button
+					i18n
+					type="submit"
+					class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+					[disabled]="isSaving || summary.count === 0 || summary.withoutCategory > 0"
+				>
+					Importar
+				</button>
+			</div>
+		}
+	</form>
+}

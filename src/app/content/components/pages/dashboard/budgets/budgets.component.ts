@@ -2,6 +2,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
+import { ActivatedRoute } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switchMap } from 'rxjs'
 
 // - FontAwesome Imports
@@ -25,11 +26,24 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
+// - Constant's Imports
+import { QUICK_ACTION } from '@shared/constants/global/routes/quickAction'
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MS_PER_DAY } from '@shared/constants/global/date/date'
+import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
+
 // - Component's Imports
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
+// - Util's Imports
+import { roundMoney } from '@shared/utils/format/money'
+import { buildMonthPeriod } from '@shared/utils/date/date'
+
 // - Service's Imports
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
 import { BudgetService } from '@core/services/api/budget/budget.service'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
@@ -52,12 +66,6 @@ import {
 
 // - Constant's Imports
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
-
-/** Share of a budget from which it is worth warning about, as a percentage. */
-const WARNING_THRESHOLD: number = 80
 
 /**
  * How far the spending may run ahead of the elapsed time, in percentage
@@ -85,13 +93,16 @@ const PACE_TOLERANCE: number = 10
 @Component({
 	selector: 'app-budgets',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, ToastModule, TooltipModule],
 	templateUrl: './budgets.component.html',
 	styleUrl: './budgets.component.scss'
 })
 export class BudgetsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
+	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
+	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly budgetService: BudgetService = inject(BudgetService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
@@ -148,6 +159,10 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
+	constructor() {
+		this.unsavedChanges.watch(() => this.hasChanges)
+	}
+
 	/**
 	 * Resolves the signed in user, then loads the current month.
 	 *
@@ -155,7 +170,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -167,8 +182,12 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 						return this.request()
 					})
 				)
-				.subscribe((result: budgetPayload) => this.apply(result))
+				.subscribe((result: budgetPayload) => {
+					this.apply(result)
+					if (this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create) this.openForm()
+				})
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -264,10 +283,10 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public stateLabel(state: budgetState): string {
-		if (state === 'exceeded') return 'Excedido'
-		if (state === 'warning') return 'Cerca del límite'
+		if (state === 'exceeded') return $localize`Excedido`
+		if (state === 'warning') return $localize`Cerca del límite`
 
-		return 'Al día'
+		return $localize`Al día`
 	}
 
 	/**
@@ -278,12 +297,12 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public verdictLabel(verdict: budgetVerdict): string {
-		if (verdict === 'noPlan') return 'Sin presupuesto definido'
-		if (verdict === 'exceeded') return 'Excediste el plan'
-		if (verdict === 'overspending') return 'Vas gastando de más'
-		if (verdict === 'under') return 'Vas por debajo del plan'
+		if (verdict === 'noPlan') return $localize`Sin presupuesto definido`
+		if (verdict === 'exceeded') return $localize`Excediste el plan`
+		if (verdict === 'overspending') return $localize`Vas gastando de más`
+		if (verdict === 'under') return $localize`Vas por debajo del plan`
 
-		return 'Vas al ritmo'
+		return $localize`Vas al ritmo`
 	}
 
 	/**
@@ -397,9 +416,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto actualizado', `Se actualizó el presupuesto de ${card.categoryName}.`)
+				this.toastMessage.add('success', $localize`Presupuesto actualizado`, $localize`Se actualizó el presupuesto de ${card.categoryName}.`)
 				this.cancelEdit()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -442,13 +461,28 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.pendingRemoval = null
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto eliminado', `Se eliminó el presupuesto de ${card.categoryName}.`)
-				this.reload()
+				this.toastMessage.add('success', $localize`Presupuesto eliminado`, $localize`Se eliminó el presupuesto de ${card.categoryName}.`)
+				this.dataEvents.notify()
 			})
 		)
 	}
 
 	//&====================== PRIVATE ======================&\\
+	/**
+	 * Whether something typed, in the form or in the row being edited, is not
+	 * saved yet.
+	 *
+	 * @private
+	 * @returns {boolean}
+	 */
+	private get hasChanges(): boolean {
+		if (this.isFormOpen && (this.formCategory !== null || this.formAmount !== null)) return true
+
+		const edited: budgetCard | undefined = this.cards.find((card: budgetCard) => card.id === this.editingId)
+
+		return edited !== undefined && this.editAmount !== edited.amount
+	}
+
 	/**
 	 * Requests the overview plus the category catalogue.
 	 *
@@ -517,9 +551,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				this.isSaving = false
 				if (!done) return
 
-				this.toastMessage.add('success', 'Presupuesto creado', 'El presupuesto se registró correctamente.')
+				this.toastMessage.add('success', $localize`Presupuesto creado`, $localize`El presupuesto se registró correctamente.`)
 				if (onDone !== undefined) onDone()
-				this.reload()
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -545,14 +579,16 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 					id: budget.id,
 					idCategory: budget.idCategory,
 					categoryName: budget.categoryName,
+					isOwnCategory: budget.isOwnCategory,
+					idCategoryType: budget.idCategoryType,
 					amount: budget.amount,
 					spent: budget.spent,
-					remaining: this.round(remaining),
-					overspent: this.round(Math.max(budget.spent - budget.amount, 0)),
+					remaining: roundMoney(remaining),
+					overspent: roundMoney(Math.max(budget.spent - budget.amount, 0)),
 					usage: Math.round(usage),
 					usageBar: Math.min(Math.round(usage), 100),
 					state: this.stateOf(usage),
-					dailyAllowance: daysLeft > 0 ? this.round(remaining / daysLeft) : 0
+					dailyAllowance: daysLeft > 0 ? roundMoney(remaining / daysLeft) : 0
 				}
 			})
 			.sort((first: budgetCard, second: budgetCard) => {
@@ -572,9 +608,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {budgetPace}
 	 */
 	private toPace(budgets: budgetListItem[]): budgetPace {
-		const budgeted: number = this.round(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.amount, 0))
-		const spent: number = this.round(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.spent, 0))
-		const available: number = this.round(budgeted - spent)
+		const budgeted: number = roundMoney(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.amount, 0))
+		const spent: number = roundMoney(budgets.reduce((sum: number, budget: budgetListItem) => sum + budget.spent, 0))
+		const available: number = roundMoney(budgeted - spent)
 
 		const usage: number = budgeted > 0 ? (spent / budgeted) * 100 : 0
 		const elapsed: number = this.elapsedShare()
@@ -588,7 +624,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 			usageBar: Math.min(Math.round(usage), 100),
 			elapsed: Math.round(elapsed),
 			daysLeft: daysLeft,
-			dailyAllowance: available > 0 && daysLeft > 0 ? this.round(available / daysLeft) : 0,
+			dailyAllowance: available > 0 && daysLeft > 0 ? roundMoney(available / daysLeft) : 0,
 			verdict: this.verdictOf(budgeted, usage, elapsed)
 		}
 	}
@@ -618,7 +654,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 */
 	private stateOf(usage: number): budgetState {
 		if (usage > 100) return 'exceeded'
-		if (usage >= WARNING_THRESHOLD) return 'warning'
+		if (usage >= BUDGET_WARNING_USAGE) return 'warning'
 
 		return 'onTrack'
 	}
@@ -676,23 +712,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 		const start: Date = this.period.from > startOfToday ? this.period.from : startOfToday
 		const endOfDay: Date = new Date(end.getFullYear(), end.getMonth(), end.getDate())
 
-		const days: number = Math.round((endOfDay.getTime() - start.getTime()) / 86400000) + 1
+		const days: number = Math.round((endOfDay.getTime() - start.getTime()) / MS_PER_DAY) + 1
 
 		return Math.max(days, 0)
-	}
-
-	/**
-	 * Builds the range for the month a date falls in.
-	 *
-	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
-	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
-
-		return { from: from, to: to, label: from.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) }
 	}
 
 	/**
@@ -705,7 +727,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private shiftPeriod(months: number): void {
 		if (this.idUser === 0) return
 
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.closeForm()
 		this.cancelEdit()
 		this.cancelRemove()
@@ -731,16 +753,5 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 			dailyAllowance: 0,
 			verdict: 'noPlan'
 		}
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
 	}
 }

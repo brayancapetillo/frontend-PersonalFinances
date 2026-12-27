@@ -26,6 +26,8 @@ export interface userProfile extends userAddress {
 	/** Serialised as an ISO string over the wire, at midnight UTC */
 	birthday: string | null
 	phone: string | null
+	/** Whether signing in also asks for a code */
+	twoFactorEnabled: boolean
 	/** Serialised as an ISO string over the wire */
 	createdAt: string
 }

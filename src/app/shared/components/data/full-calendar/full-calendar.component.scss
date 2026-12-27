@@ -113,3 +113,29 @@
 ::ng-deep .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-end) {
 	@apply rounded-md;
 }
+
+/* One finger twice on a day opens the form: without this a phone would zoom in */
+::ng-deep .fc .fc-daygrid-day {
+	@apply cursor-pointer touch-manipulation select-none;
+}
+
+/* A DAY WITH MOVEMENT — its figure and the colours of its categories */
+::ng-deep .fc .mp-day .fc-event-main {
+	@apply flex flex-col items-center gap-0.5 py-0.5;
+}
+
+::ng-deep .mp-day-amount {
+	@apply font-semibold leading-tight text-success;
+}
+
+::ng-deep .mp-day-negative .mp-day-amount {
+	@apply text-danger;
+}
+
+::ng-deep .mp-day-dots {
+	@apply flex flex-wrap items-center justify-center gap-0.5;
+}
+
+::ng-deep .mp-day-more {
+	@apply text-[0.6rem] leading-none text-base-color-secundary;
+}

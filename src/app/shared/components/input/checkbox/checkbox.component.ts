@@ -18,6 +18,9 @@ import { CommonModule } from '@angular/common'
 })
 export class CheckboxComponent implements ControlValueAccessor {
 	@Input() disabled: boolean = false
+
+	/** What it is for, when the text next to it is not part of it. */
+	@Input() label: string = ''
 	@Output() checkedChange: EventEmitter<boolean> = new EventEmitter<boolean>()
 
 	checked: boolean = false

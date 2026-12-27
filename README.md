@@ -10,6 +10,21 @@ Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The appli
 
 Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
 
+## Texts and languages
+
+The screens are written in Spanish and translated into English when the application starts.
+
+- In a template, mark the text with `i18n`, or `i18n-<attribute>` for an attribute. In TypeScript, write it as `` $localize`…` ``.
+- Run `yarn i18n:extract`. It updates `src/locale/messages.json` and lists what is missing in `src/locale/messages.en.json`, which is translated by hand.
+- A unit test fails while a text has no English version.
+- The categories come in English from the API and take their name from `catalogLabels.ts`.
+
+## Installable application
+
+The service worker only exists in a production build, so `ng serve` never installs the application nor receives notices. To try them, publish the application from the backend with `npm run service:publish`. It compiles both projects and serves them from the same address.
+
+`ngsw-config.json` keeps the files of the application, never the answers of the API. The notices need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in the backend.
+
 ## Build
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.

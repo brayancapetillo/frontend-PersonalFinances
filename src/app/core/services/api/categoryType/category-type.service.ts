@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core'
 import { ErrorHandlerService } from '../http/error/error-handler.service'
 import { HttpClient } from '@angular/common/http'
-import { environment } from '../../../../../environments/environment.development'
+import { environment } from '../../../../../environments/environment'
 import { categoryType } from '@shared/models/categoryType/categoryType'
 import { catchError, map, Observable, of } from 'rxjs'
 import { successResponse } from '@shared/interfaces/api/successResponse'

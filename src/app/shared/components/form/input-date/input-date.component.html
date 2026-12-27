@@ -8,6 +8,7 @@
 		</div>
 		<div class="flex w-full">
 			<p-calendar
+				[ariaLabel]="label"
 				[formControl]="control"
 				[placeholder]="placeHolder"
 				[dateFormat]="dateFormat"
@@ -15,6 +16,7 @@
 				[showTime]="showTime"
 				[appendTo]="appendTo"
 				[hourFormat]="hourFormat"
+				[maxDate]="maxDate"
 			/>
 		</div>
 	</div>

@@ -1,0 +1,205 @@
+<app-card [customClasses]="'px-6 py-5'">
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<div class="flex flex-col gap-1">
+			<div class="flex items-center gap-2">
+				<fa-icon class="text-base-color-secundary" [icon]="icons.plans" />
+				<h4 i18n aria-level="2" class="!text-base-color-secundary">Compras a meses sin intereses</h4>
+			</div>
+			@if (plans.length > 0) {
+				<span i18n class="text-sm text-base-color-secundary">
+					{{ monthlyTotal | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} al mes ·
+					{{ remainingTotal | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} por pagar
+				</span>
+			}
+		</div>
+		@if (!isLoading && !isFormOpen && plans.length > 0) {
+			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="openForm()">
+				<fa-icon [icon]="icons.add" /><span i18n>Nueva compra</span>
+			</button>
+		}
+	</div>
+
+	@if (isLoading) {
+		<p-skeleton height="8rem" borderRadius="0.75rem" styleClass="mt-4" />
+	} @else {
+		<!-- FORM -->
+		@if (isFormOpen) {
+			<form class="mp-panel mt-6" [formGroup]="form" (ngSubmit)="save()">
+				<h5 i18n aria-level="3" class="dark:!text-base-color">Nueva compra a meses</h5>
+				<div class="grid grid-cols-4 gap-x-5 gap-y-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+					<div class="col-span-2 flex flex-col gap-2 max-sm:col-span-1">
+						<label i18n class="mp-label" for="plan-description">Qué compraste</label>
+						<input
+							id="plan-description"
+							type="text"
+							class="mp-field"
+							[attr.maxlength]="limits.name"
+							i18n-placeholder
+							placeholder="Refrigerador, celular, vuelo…"
+							formControlName="description"
+						/>
+						@if (form.controls.description.touched && form.controls.description.invalid) {
+							<span i18n class="text-xs text-danger">Ponle un nombre para reconocerla.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-amount">Precio total</label>
+						<input
+							id="plan-amount"
+							type="number"
+							inputmode="decimal"
+							step="0.01"
+							min="0"
+							class="mp-field"
+							placeholder="0.00"
+							formControlName="totalAmount"
+						/>
+						@if (form.controls.totalAmount.touched && form.controls.totalAmount.invalid) {
+							<span i18n class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-months">Meses</label>
+						<select id="plan-months" class="mp-field mp-field-select" formControlName="months">
+							@for (count of months; track count) {
+								<option [ngValue]="count">{{ count }}</option>
+							}
+						</select>
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-account">Tarjeta</label>
+						<select id="plan-account" class="mp-field mp-field-select" formControlName="idAccount">
+							@for (card of cards; track card.id) {
+								<option [ngValue]="card.id">{{ card.name }}</option>
+							}
+						</select>
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-category">Categoría</label>
+						<select id="plan-category" class="mp-field mp-field-select" formControlName="idCategory">
+							<option i18n [ngValue]="0" disabled>Elige una categoría</option>
+							@for (item of categories; track item.id) {
+								<option [ngValue]="item.id">{{ item.name }}</option>
+							}
+						</select>
+						@if (form.controls.idCategory.touched && form.controls.idCategory.invalid) {
+							<span i18n class="text-xs text-danger">Elige una categoría.</span>
+						}
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-type">Qué tan necesario es</label>
+						<select id="plan-type" class="mp-field mp-field-select" formControlName="idTransactionType">
+							@for (type of types; track type.id) {
+								<option [ngValue]="type.id">{{ typeLabel(type) }}</option>
+							}
+						</select>
+					</div>
+					<div class="flex flex-col gap-2">
+						<label i18n class="mp-label" for="plan-date">Fecha de compra</label>
+						<app-date-field inputId="plan-date" [max]="today" formControlName="purchaseDate" />
+					</div>
+					<div class="col-span-2 flex flex-col gap-2 max-sm:col-span-1">
+						<label i18n class="mp-label" for="plan-paid">Pagos hechos antes de hoy</label>
+						<input id="plan-paid" type="number" inputmode="numeric" step="1" min="0" class="mp-field" formControlName="paidBefore" />
+						@if (hasTooManyPaid) {
+							<span i18n class="text-xs text-danger">Debe ser menor a los meses de la compra.</span>
+						} @else {
+							<span i18n class="text-xs text-base-color-secundary">Esos no se registran ni se suman a tu deuda.</span>
+						}
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<span class="text-sm text-base-color-secundary" aria-live="polite">{{ outcome }}</span>
+					<div class="flex flex-wrap gap-3">
+						<button i18n type="button" class="mp-button mp-button-secondary px-5 py-2 text-sm" (click)="closeForm()">Cancelar</button>
+						<button i18n type="submit" class="mp-button px-5 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+							Registrar compra
+						</button>
+					</div>
+				</div>
+			</form>
+		}
+
+		<!-- LIST -->
+		@if (plans.length > 0) {
+			<ul class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-6">
+				@for (plan of plans; track plan.id) {
+					<li class="mp-panel">
+						<div class="flex items-start justify-between gap-3">
+							<div class="flex min-w-0 flex-col">
+								<h5 aria-level="3" class="truncate dark:!text-base-color" [title]="plan.description">{{ plan.description }}</h5>
+								<span class="flex min-w-0 items-center gap-1 text-xs text-base-color-secundary">
+									<span class="truncate">{{ plan.accountName }}</span> ·
+									<app-category-label [idCategoryType]="plan.idCategoryType" [name]="plan.categoryName" [isOwn]="plan.isOwnCategory" />
+								</span>
+							</div>
+							<div class="flex shrink-0 flex-col text-right">
+								<span class="font-semibold text-base-color">{{ plan.monthlyAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+								<span i18n class="text-xs text-base-color-secundary">al mes</span>
+							</div>
+						</div>
+						<div class="flex flex-col gap-2">
+							<div class="mp-meter">
+								<div class="mp-meter-value bg-primary-400" [style.width.%]="progressOf(plan)"></div>
+							</div>
+							<div class="flex flex-wrap justify-between gap-2 text-xs text-base-color-secundary">
+								<span i18n>{{ plan.chargedCount }} de {{ plan.months }} pagos</span>
+								@if (plan.nextChargeDate !== null) {
+									<span i18n>Faltan {{ plan.remainingAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+								} @else {
+									<span i18n class="font-semibold text-success">Terminada</span>
+								}
+							</div>
+						</div>
+						<div class="mt-auto flex min-h-8 items-center justify-between gap-3">
+							@if (pendingRemoval === plan.id) {
+								<span i18n class="text-sm text-base-color">¿Eliminarla con sus pagos?</span>
+								<div class="flex gap-3">
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										i18n-aria-label
+										aria-label="No, conservarla"
+										(click)="askRemove(null)"
+									>
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+										i18n-aria-label
+										aria-label="Sí, eliminarla"
+										(click)="confirmRemove(plan)"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								</div>
+							} @else {
+								<span class="text-xs text-base-color-secundary">
+									@if (plan.nextChargeDate !== null) {
+										<ng-container i18n>Próximo pago: {{ toDate(plan.nextChargeDate) | date: 'd MMM y' }}</ng-container>
+									}
+								</span>
+								<button
+									type="button"
+									class="mp-icon-button mp-icon-button-sm"
+									[attr.aria-label]="removeLabel(plan.description)"
+									(click)="askRemove(plan.id)"
+								>
+									<fa-icon [icon]="icons.remove" />
+								</button>
+							}
+						</div>
+					</li>
+				}
+			</ul>
+		} @else if (!isFormOpen) {
+			<div class="flex flex-col items-center gap-3 py-8 text-center">
+				<p i18n class="max-w-md text-sm text-base-color-secundary">
+					Registra una compra una sola vez: la deuda se suma a tu tarjeta y cada mes se registra su pago como gasto.
+				</p>
+				<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="openForm()">Agregar una compra</button>
+			</div>
+		}
+	}
+</app-card>

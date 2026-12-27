@@ -1,20 +1,23 @@
 // - Angular Imports
 import { RouterOutlet } from '@angular/router'
-import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { Subscription } from 'rxjs'
 
 // - Component's Imports
 import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.component'
+import { UnsavedChangesDialogComponent } from '@shared/components/layout/unsaved-changes-dialog/unsaved-changes-dialog.component'
+import { UpdateNoticeComponent } from '@shared/components/layout/update-notice/update-notice.component'
 import { NavbarComponent } from '@shared/components/layout/navbar/navbar.component'
+
+// - Constant's Imports
+import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboardSections'
 
 // - Interface's Imports
 import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 
 // - Service's Imports
 import { ProfileService } from '@core/services/api/user/profile.service'
-
-// -FontAwesome imports
-import { faHouse, faChartSimple, faGears, faCreditCard, faCoins, faBullseye, faHandHoldingDollar } from '@fortawesome/free-solid-svg-icons'
+import { NoticeService } from '@core/services/pwa/notice.service'
 
 /**
  * Dashboard component of the application.
@@ -30,13 +33,16 @@ import { faHouse, faChartSimple, faGears, faCreditCard, faCoins, faBullseye, faH
 @Component({
 	selector: 'app-dashboard',
 	standalone: true,
-	imports: [SidebarComponent, NavbarComponent, RouterOutlet],
+	imports: [SidebarComponent, NavbarComponent, UnsavedChangesDialogComponent, UpdateNoticeComponent, RouterOutlet],
 	templateUrl: './dashboard.component.html',
 	styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly profileService: ProfileService = inject(ProfileService)
+	private readonly noticeService: NoticeService = inject(NoticeService)
+
+	@ViewChild('content', { static: true }) private readonly content!: ElementRef<HTMLElement>
 
 	private readonly subscriptions: Subscription = new Subscription()
 
@@ -46,15 +52,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 *
 	 * @type {sidebarRoute[]}
 	 */
-	public sidebarRoute: sidebarRoute[] = [
-		{ icon: faHouse, name: 'home', routeLink: 'home' },
-		{ icon: faChartSimple, name: 'analitycs', routeLink: 'analitycs' },
-		{ icon: faCreditCard, name: 'cards', routeLink: 'cards' },
-		{ icon: faCoins, name: 'transactions', routeLink: 'transactions' },
-		{ icon: faHandHoldingDollar, name: 'budgets', routeLink: 'budgets' },
-		{ icon: faBullseye, name: 'goals', routeLink: 'goals' },
-		{ icon: faGears, name: 'settings', routeLink: 'settings' }
-	]
+	public sidebarRoute: sidebarRoute[] = [...DASHBOARD_SECTIONS]
 
 	/**
 	 * Loads the profile once for the whole section: the navbar, the sidebar and
@@ -65,6 +63,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.subscriptions.add(this.profileService.load().subscribe())
+		this.noticeService.start()
+	}
+
+	/**
+	 * Takes whoever uses the keyboard past the menu and the bar. The address
+	 * does not change: it belongs to the router.
+	 *
+	 * @public
+	 * @param {Event} event - Click or key on the link.
+	 * @returns {void}
+	 */
+	public skipToContent(event: Event): void {
+		event.preventDefault()
+		this.content.nativeElement.focus()
 	}
 
 	/**

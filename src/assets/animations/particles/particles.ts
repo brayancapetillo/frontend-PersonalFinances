@@ -1,7 +1,14 @@
 import { MoveDirection, OutMode, ParticlesOptions, RecursivePartial } from '@tsparticles/engine'
 
-export const particlesOptionsConfig: RecursivePartial<ParticlesOptions> = {
-	fpsLimit: 120,
+/**
+ * Particles behind the sign in screen.
+ *
+ * @param {string} color - Colour of the dots and of the lines that join them.
+ * @param {boolean} isLight - Fewer and slower to draw, so a phone does not pay for them with its battery.
+ * @returns {RecursivePartial<ParticlesOptions>}
+ */
+export const particlesOptions = (color: string, isLight: boolean): RecursivePartial<ParticlesOptions> => ({
+	fpsLimit: isLight ? 30 : 120,
 	interactivity: {
 		events: {
 			onClick: {
@@ -33,10 +40,10 @@ export const particlesOptionsConfig: RecursivePartial<ParticlesOptions> = {
 	},
 	particles: {
 		color: {
-			value: '#f1d46c'
+			value: color
 		},
 		links: {
-			color: '#f1d46c',
+			color: color,
 			distance: 150,
 			enable: true,
 			opacity: 0.8,
@@ -57,7 +64,7 @@ export const particlesOptionsConfig: RecursivePartial<ParticlesOptions> = {
 				enable: true,
 				area: 800
 			},
-			value: 80
+			value: isLight ? 25 : 80
 		},
 		opacity: {
 			value: 0.8
@@ -69,5 +76,5 @@ export const particlesOptionsConfig: RecursivePartial<ParticlesOptions> = {
 			value: { min: 1, max: 5 }
 		}
 	},
-	detectRetina: true
-}
+	detectRetina: !isLight
+})

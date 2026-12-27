@@ -12,6 +12,8 @@ import { InputTextModule } from 'primeng/inputtext'
 	styleUrl: './input.component.scss'
 })
 export class InputComponent {
+	/** What a screen reader calls it: the title over the field is not tied to it. */
+	@Input() label: string = ''
 	@Input({ required: true }) control!: FormControl
 	@Input({ required: true }) type!: HTMLInputElement['type']
 	@Input({ required: true }) placeHolder!: string

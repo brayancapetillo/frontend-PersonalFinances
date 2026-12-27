@@ -27,19 +27,26 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/manifest.webmanifest"
             ],
             "styles": [
               "node_modules/primeng/resources/primeng.min.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "externalDependencies": [
+              "canvg",
+              "dompurify",
+              "html2canvas"
+            ]
           },
           "configurations": {
             "production": {
@@ -55,7 +62,8 @@
                   "maximumError": "16kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,
@@ -65,6 +73,17 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
+                }
+              ]
+            },
+            "e2e": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.e2e.ts"
                 }
               ]
             }
@@ -79,6 +98,9 @@
             },
             "development": {
               "buildTarget": "frontend-PersonalFinances:build:development"
+            },
+            "e2e": {
+              "buildTarget": "frontend-PersonalFinances:build:e2e"
             }
           },
           "defaultConfiguration": "development"
@@ -86,7 +108,10 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "frontend-PersonalFinances:build"
+            "buildTarget": "frontend-PersonalFinances:build",
+            "format": "json",
+            "outputPath": "src/locale",
+            "outFile": "messages.json"
           }
         },
         "test": {
@@ -94,7 +119,8 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing"
+              "zone.js/testing",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
@@ -120,4 +146,4 @@
       }
     }
   }
-}
+}

@@ -18,21 +18,14 @@ import {
 } from 'echarts/components'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataBar, dataDBarChart } from '@shared/interfaces/components/charts/dataDBarChart'
 
 // - Constant's Imports
-import {
-	myHighlightTextColor,
-	mySurfaceGround,
-	mySurfaceGroundDark,
-	myTextColorSecondary,
-	shadownp,
-	shadownpDark,
-	themeColors
-} from '@shared/constants/colors/themeColors'
+import { TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
 /**
  * Component for rendering a double bar chart using ECharts.
@@ -64,7 +57,7 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 	}
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== CHARTS ======================+\\
 	private myChart!: echarts.EChartsType
@@ -73,7 +66,7 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	private colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -160,40 +153,43 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			title: {
 				text: this.optionChartBar.title,
 				textStyle: {
-					color: myHighlightTextColor
+					color: this.colors.highlight
 				}
 			},
 			tooltip: {
 				trigger: 'axis',
-				backgroundColor: this.darkTheme ? mySurfaceGroundDark : mySurfaceGround,
-				borderColor: this.darkTheme ? mySurfaceGroundDark : mySurfaceGround,
+				backgroundColor: this.colors.surface,
+				borderColor: this.colors.surface,
 				textStyle: {
-					color: myTextColorSecondary
+					color: this.colors.textSecondary
 				},
-				extraCssText: `box-shadow: ${this.darkTheme ? shadownpDark : shadownp}`
+				extraCssText: TOOLTIP_SHADOW
 			},
 			legend: {
 				show: this.optionChartBar.showLegend,
 				left: 'right',
 				textStyle: {
-					color: myTextColorSecondary
+					color: this.colors.textSecondary
 				}
 			},
 
 			grid: {
-				bottom: '10%'
+				left: 8,
+				right: 8,
+				bottom: 8,
+				containLabel: true
 			},
 			calculable: true,
 			xAxis: [
 				{
 					type: 'category',
 					axisLabel: {
-						color: myTextColorSecondary
+						color: this.colors.textSecondary
 					},
 					axisLine: {
 						show: true,
 						lineStyle: {
-							color: myTextColorSecondary
+							color: this.colors.textSecondary
 						}
 					},
 					data: this.generateXdataChart()
@@ -249,8 +245,8 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 	 * @returns {echarts.graphic.LinearGradient} A linear gradient configuration for the bar.
 	 */
 	private createLinearGradientBar(index: number): echarts.graphic.LinearGradient {
-		const colorBarOne: string = themeColors[(index + 1) % themeColors.length]
-		const colorBarOneSub: string = themeColors[(index + 2) % themeColors.length]
+		const colorBarOne: string = this.colors.primary[(index + 1) % this.colors.primary.length]
+		const colorBarOneSub: string = this.colors.primary[(index + 2) % this.colors.primary.length]
 
 		return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
 			{ offset: 0, color: colorBarOne },
@@ -273,14 +269,14 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}

@@ -10,16 +10,14 @@ import * as echarts from 'echarts/core'
 import { SeriesOption } from 'echarts'
 
 // - Interface's Imports
+import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataSimpleGauge } from '@shared/interfaces/components/charts/simpleGaugeChart'
 
 // -FontAwesome imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 
-// - Constant's Imports
-import * as themeColors from '@shared/constants/colors/themeColors'
-
 // - Service's Imports
-import { ThemeService } from '@core/services/auth/theme/theme.service'
+import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
 @Component({
 	selector: 'app-simple-gauge-chart',
@@ -37,7 +35,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 	@Input({ required: true }) dataSimpleGauge!: dataSimpleGauge
 
 	//+===================== SERVICES =====================+\\
-	private readonly themeService: ThemeService = inject(ThemeService)
+	private readonly themeColorsService: ThemeColorsService = inject(ThemeColorsService)
 
 	//+====================== CHARTS ======================+\\
 	private myChart!: echarts.EChartsType
@@ -46,7 +44,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 	//+====================== GLOBAL ======================+\\
 	private themeSubscription!: Subscription
 	private resizeContainer!: ResizeObserver
-	public darkTheme: boolean = false
+	public colors!: themeColors
 
 	//&====================== LIFE CYCLES ======================&\\
 	/**
@@ -142,8 +140,8 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 			axisLine: {
 				lineStyle: {
 					width: 1000,
-					color: [[10, this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround]],
-					shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor,
+					color: [[10, this.colors.surface]],
+					shadowColor: this.colors.shadow,
 					shadowBlur: 16,
 					shadowOffsetX: 0,
 					shadowOffsetY: 0
@@ -181,7 +179,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 			radius: '85%',
 			name: 'Perfect',
 			title: {
-				color: this.darkTheme ? themeColors.myTextColorSecondaryDark : themeColors.myTextColorSecondaryDark,
+				color: this.colors.textSecondary,
 				fontSize: 18,
 				offsetCenter: ['0%', '-15%'],
 				fontWeight: 'bold'
@@ -199,8 +197,8 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				roundCap: true,
 				lineStyle: {
 					width: 16,
-					color: [[1, this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround]],
-					shadowColor: this.darkTheme ? themeColors.shadowColorDark : themeColors.shadowColor,
+					color: [[1, this.colors.surface]],
+					shadowColor: this.colors.shadow,
 					shadowBlur: 16,
 					shadowOffsetX: -10,
 					shadowOffsetY: -10
@@ -222,7 +220,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				formatter: '${value}',
 				fontSize: 20,
 				fontWeight: 'normal',
-				color: this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround
+				color: this.colors.surface
 			}
 		}
 	}
@@ -242,7 +240,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 			max: this.dataSimpleGauge.maxvalue,
 			name: 'Perfect',
 			itemStyle: {
-				color: this.dataSimpleGauge.color
+				color: this.colors[this.dataSimpleGauge.color]
 			},
 			progress: {
 				show: true,
@@ -256,8 +254,8 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				roundCap: true,
 				lineStyle: {
 					width: 22,
-					color: [[1, this.darkTheme ? themeColors.mySurfaceGroundDark : themeColors.mySurfaceGround]],
-					shadowColor: this.darkTheme ? themeColors.shadowColorInsetDark : themeColors.shadowColorInset,
+					color: [[1, this.colors.surface]],
+					shadowColor: this.colors.shadowInset,
 					shadowBlur: 16,
 					shadowOffsetX: 10,
 					shadowOffsetY: 10
@@ -310,14 +308,14 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 	//&==================== SUSCRIPTION TO THEME SERVICE ====================&\\
 	/**
 	 * Initializes the subscription to monitor theme changes.
-	 * Updates the chart when the theme changes (e.g., light or dark mode).
+	 * Updates the chart when the theme changes (light, dark or another accent).
 	 *
 	 * @private
 	 * @returns {void}
 	 */
 	private initializeThemeSubscription(): void {
-		this.themeSubscription = this.themeService.darkTheme.subscribe((isDark: boolean) => {
-			this.darkTheme = isDark
+		this.themeSubscription = this.themeColorsService.colors.subscribe((colors: themeColors) => {
+			this.colors = colors
 			this.updateChart()
 		})
 	}

@@ -3,6 +3,7 @@ import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink } from '@angular/router'
 import { distinctUntilChanged, filter, Subscription, switchMap } from 'rxjs'
+import { CookieService } from 'ngx-cookie-service'
 
 // - FontAwesome Imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
@@ -23,21 +24,31 @@ import {
 
 // - PrimeNG Imports
 import { Carousel, CarouselModule } from 'primeng/carousel'
-import { DialogService } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
+// - Directive's Imports
+import { RegionNameDirective } from '@shared/directives/region-name.directive'
+
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
+import { BalanceProjectionComponent } from './balance-projection/balance-projection.component'
+import { FirstStepsComponent } from './first-steps/first-steps.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
-import { AccountFormComponent } from '@shared/components/form-templates/account/account-form/account-form.component'
-import { TransactionFormComponent } from '@shared/components/form-templates/transaction/transaction-form/transaction-form.component'
+
+// - Util's Imports
+import { formatMoney } from '@shared/utils/format/money'
+import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
+import { categoryColor } from '@shared/utils/color/categoryColor'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { SummaryService } from '@core/services/api/summary/summary.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
@@ -63,13 +74,23 @@ import { tableTransaction } from '@shared/interfaces/components/data/table/table
 import { dataColumn } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
 // - Constant's Imports
+import { cookies } from '@shared/constants/cookies/cookies'
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
 
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
-
 /** Rows shown in the last movements table. */
-const LAST_MOVEMENTS: number = 5
+const LAST_MOVEMENTS: number = 8
+
+/** Column widths, in rem: the shared ones add up to more than the card has. */
+const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
+	transactionDate: 7,
+	description: 7.5,
+	nameCategory: 9.5,
+	nameAccount: 7.5,
+	idTransactionType: 6,
+	amount: 6
+}
 
 /**
  * Dashboard landing screen.
@@ -83,12 +104,16 @@ const LAST_MOVEMENTS: number = 5
 	selector: 'app-home',
 	standalone: true,
 	imports: [
+		RegionNameDirective,
 		CommonModule,
 		RouterLink,
 		FontAwesomeModule,
 		CardComponent,
 		CreditCardComponent,
+		FirstStepsComponent,
+		BalanceProjectionComponent,
 		DottedBarChartComponent,
+		CategoryLabelComponent,
 		TableSimpleComponent,
 		CarouselModule,
 		SkeletonModule,
@@ -101,15 +126,19 @@ const LAST_MOVEMENTS: number = 5
 export class HomeComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly summaryService: SummaryService = inject(SummaryService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
-	private readonly dialogService: DialogService = inject(DialogService)
+	private readonly cookieService: CookieService = inject(CookieService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	public readonly routes = APP_ROUTES
 
 	public readonly icons = {
 		previous: faAngleLeft,
@@ -133,6 +162,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * too narrow to read.
 	 */
 	public readonly accountsResponsive = [{ breakpoint: '768px', numVisible: 1, numScroll: 1 }]
+
+	/** So the bar of a category has the same colour as its name. */
+	public readonly categoryColor = categoryColor
 
 	//+================== VIEW CHILDREN ===================+\\
 	@ViewChild('accountsCarousel') private readonly accountsCarousel?: Carousel
@@ -163,8 +195,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 		showLegend: true,
 		data: {
 			labels: [],
-			barSerie: { title: 'Gastos', data: [] },
-			lineSerie: { title: 'Ingresos', data: [] }
+			barSerie: { title: $localize`Gastos`, data: [] },
+			lineSerie: { title: $localize`Ingresos`, data: [] }
 		}
 	}
 
@@ -175,11 +207,14 @@ export class HomeComponent implements OnInit, OnDestroy {
 	public paymentsPage: number = 0
 
 	private idUser: number = 0
+
+	/** Users of this browser that closed the guide. */
+	private hiddenFirstSteps: string[] = this.cookieService.get(cookies.firstStepsHidden).split('.')
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFECYCLE =====================&\\
 	public ngOnInit(): void {
-		this.period = this.buildPeriod(new Date())
+		this.period = buildMonthPeriod(new Date())
 
 		this.subscriptions.add(
 			this.userService.getUser
@@ -197,6 +232,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 					this.loadPeriodData()
 				})
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	public ngOnDestroy(): void {
@@ -269,6 +305,28 @@ export class HomeComponent implements OnInit, OnDestroy {
 		this.loadPeriodData()
 	}
 
+	//&=================== FIRST STEPS ====================&\\
+	/**
+	 * Whether the user asked not to see the guide again.
+	 *
+	 * @public
+	 * @returns {boolean}
+	 */
+	public get areFirstStepsHidden(): boolean {
+		return this.hiddenFirstSteps.includes(String(this.idUser))
+	}
+
+	/**
+	 * Hides the guide for this user. More than one can use the same browser.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public hideFirstSteps(): void {
+		this.hiddenFirstSteps = [...this.hiddenFirstSteps, String(this.idUser)]
+		this.cookieService.set(cookies.firstStepsHidden, this.hiddenFirstSteps.join('.'), { path: '/', expires: 365 })
+	}
+
 	//&===================== ACTIONS ======================&\\
 	/**
 	 * Opens the transaction form and reloads the screen when one is created.
@@ -277,16 +335,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addTransaction(): void {
-		const reference = this.dialogService.open(TransactionFormComponent, {
-			header: 'Nueva transacción',
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addTransaction()
 	}
 
 	/**
@@ -296,17 +345,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addAccount(): void {
-		const reference = this.dialogService.open(AccountFormComponent, {
-			header: 'Nueva cuenta',
-			contentStyle: { height: '100%', overflow: 'auto' },
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addAccount()
 	}
 
 	//&==================== CAROUSELS =====================&\\
@@ -474,10 +513,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public usageClass(card: creditCardStatus): string {
-		if (card.usagePercent >= 80) return 'bg-danger'
-		if (card.usagePercent >= 50) return 'bg-warning'
-
-		return 'bg-success'
+		return this.accountMetrics.usageClass(card.usagePercent)
 	}
 
 	/**
@@ -488,16 +524,16 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public dueLabel(card: creditCardStatus): string {
-		if (card.daysToDue === undefined) return 'Sin fecha de pago registrada'
-		if (card.daysToDue === 0) return 'Se paga hoy'
-		if (card.daysToDue === 1) return 'Se paga mañana'
+		if (card.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
+		if (card.daysToDue === 0) return $localize`Se paga hoy`
+		if (card.daysToDue === 1) return $localize`Se paga mañana`
 
 		if (card.daysToDue < 0) {
 			const overdue: number = this.absolute(card.daysToDue)
-			return `Venció hace ${overdue} ${overdue === 1 ? 'día' : 'días'}`
+			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
 		}
 
-		return `Faltan ${card.daysToDue} días`
+		return $localize`Faltan ${card.daysToDue} días`
 	}
 
 	//&===================== PRIVATE ======================&\\
@@ -543,7 +579,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 		this.subscriptions.add(
 			this.transactionService.getTransactionsForTable(this.period, LAST_MOVEMENTS).subscribe((rows: Partial<tableTransaction>[]) => {
 				this.dataTable = rows
-				this.columnTable = this.tableGeneratorService.generateColumns<tableTransaction, typetableTransaction>(rows, TableTransactionColumns)
+				this.columnTable = this.tableGeneratorService
+					.generateColumns<tableTransaction, typetableTransaction>(rows, TableTransactionColumns)
+					.map((column: dataColumn<typetableTransaction>) => ({ ...column, width: COLUMN_WIDTHS[column.field] ?? column.width }))
 				this.isLoadingTransactions = false
 			})
 		)
@@ -566,16 +604,16 @@ export class HomeComponent implements OnInit, OnDestroy {
 			{
 				key: 'balance',
 				icon: faWallet,
-				label: 'Saldo disponible',
+				label: $localize`Saldo disponible`,
 				amount: liquid,
-				caption: `En ${liquidAccounts} ${liquidAccounts === 1 ? 'cuenta' : 'cuentas'} de débito y efectivo`,
+				caption: $localize`En ${liquidAccounts} ${liquidAccounts === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
 				percent: null,
 				inverse: false
 			},
 			{
 				key: 'income',
 				icon: faArrowTrendUp,
-				label: 'Ingresos del periodo',
+				label: $localize`Ingresos del periodo`,
 				amount: this.summary?.totals.income ?? 0,
 				caption: undefined,
 				percent: this.percentChange(this.summary?.totals.income, this.summary?.totals.previousIncome),
@@ -584,18 +622,18 @@ export class HomeComponent implements OnInit, OnDestroy {
 			{
 				key: 'expense',
 				icon: faArrowTrendDown,
-				label: 'Gastos del periodo',
+				label: $localize`Gastos del periodo`,
 				amount: this.summary?.totals.expense ?? 0,
-				caption: this.summary !== null ? `Te quedan ${this.money(this.summary.totals.net)} del periodo` : undefined,
+				caption: this.summary !== null ? $localize`Te quedan ${formatMoney(this.summary.totals.net)} del periodo` : undefined,
 				percent: this.percentChange(this.summary?.totals.expense, this.summary?.totals.previousExpense),
 				inverse: true
 			},
 			{
 				key: 'debt',
 				icon: faCreditCard,
-				label: 'Deuda en tarjetas',
+				label: $localize`Deuda en tarjetas`,
 				amount: debt,
-				caption: `${this.money(available)} de línea disponible`,
+				caption: $localize`${formatMoney(available)} de línea disponible`,
 				percent: null,
 				inverse: true
 			}
@@ -617,45 +655,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 			title: '',
 			showLegend: true,
 			data: {
-				labels: summary.flow.map((point: monthlyFlowPoint) => this.monthLabel(point.month)),
-				barSerie: { title: 'Gastos', data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
-				lineSerie: { title: 'Ingresos', data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
+				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
+				barSerie: { title: $localize`Gastos`, data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
+				lineSerie: { title: $localize`Ingresos`, data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
 			}
-		}
-	}
-
-	/**
-	 * Turns the API's YYYY-MM key into a short month name. The API stays
-	 * locale agnostic on purpose, so the formatting belongs here.
-	 *
-	 * @private
-	 * @param {string} month - Month key, as YYYY-MM.
-	 * @returns {string}
-	 */
-	private monthLabel(month: string): string {
-		const [year, monthNumber] = month.split('-').map(Number)
-
-		return new Date(year, monthNumber - 1, 1).toLocaleDateString('es-MX', { month: 'short' })
-	}
-
-	/**
-	 * Builds the range for the month a date falls in.
-	 *
-	 * @private
-	 * @param {Date} reference - Any date inside the wanted month.
-	 * @returns {periodRange}
-	 */
-	private buildPeriod(reference: Date): periodRange {
-		const from: Date = new Date(reference.getFullYear(), reference.getMonth(), 1, 0, 0, 0, 0)
-		const to: Date = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 23, 59, 59, 999)
-
-		return {
-			from: from,
-			to: to,
-			label: from.toLocaleDateString('es-MX', {
-				month: 'long',
-				year: 'numeric'
-			})
 		}
 	}
 
@@ -667,7 +670,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	private shiftPeriod(months: number): void {
-		this.period = this.buildPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
+		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
 		this.loadPeriodData()
 	}
 
@@ -683,23 +686,5 @@ export class HomeComponent implements OnInit, OnDestroy {
 		if (current === undefined || previous === undefined || previous === 0) return null
 
 		return Math.round(((current - previous) / previous) * 1000) / 10
-	}
-
-	/**
-	 * Formats an amount the same way the template's currency pipe does, for the
-	 * places where the figure is embedded in a sentence.
-	 *
-	 * @private
-	 * @param {number} value - Amount to format.
-	 * @returns {string}
-	 */
-	private money(value: number): string {
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: CURRENCY_CODE,
-			currencyDisplay: 'narrowSymbol',
-			minimumFractionDigits: 2,
-			maximumFractionDigits: 2
-		}).format(value)
 	}
 }

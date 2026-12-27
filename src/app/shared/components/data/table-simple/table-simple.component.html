@@ -1,5 +1,5 @@
-<div class="flex w-full">
-	<p-table [columns]="columns" [value]="dataTable" class="w-full">
+<div class="mp-table flex w-full">
+	<p-table [appRegionName]="name" [columns]="columns" [value]="dataTable" class="w-full">
 		<ng-template pTemplate="header" let-columns>
 			<tr>
 				@for (col of columns; track $index) {
@@ -7,23 +7,52 @@
 						{{ col.header }}
 					</th>
 				}
+				@if (actions) {
+					<!-- It stays in sight when the table is wider than its card -->
+					<th class="sticky right-0"><span i18n class="sr-only">Acciones</span></th>
+				}
 			</tr>
 		</ng-template>
-		<ng-template pTemplate="body" let-rowData let-columns="columns">
-			<tr>
+		<ng-template pTemplate="body" let-rowData let-columns="columns" let-index="rowIndex">
+			<!-- The roles keep it a table for a screen reader when a phone shows each row as a card -->
+			<tr role="row">
 				@for (col of columns; track $index) {
 					@if (rowData[col.field].typeRow === typeRow.STRING) {
-						<td>
-							{{ rowData[col.field].value }}
+						<td role="cell" [attr.data-label]="col.header">
+							<ng-container
+								[ngTemplateOutlet]="lines"
+								[ngTemplateOutletContext]="{ $implicit: rowData[col.field].value, detail: rowData[col.field].detail }"
+							/>
 						</td>
 					}
+					<!-- With a detail, the hour goes under the day -->
 					@if (rowData[col.field].typeRow === typeRow.DATE) {
-						<td>
-							{{ rowData[col.field].value | dateFormat }}
+						<td role="cell" [attr.data-label]="col.header">
+							<ng-container
+								[ngTemplateOutlet]="lines"
+								[ngTemplateOutletContext]="{
+									$implicit: rowData[col.field].value | dateFormat: (rowData[col.field].detail ? 'date' : 'dateTime'),
+									detail: rowData[col.field].detail
+								}"
+							/>
+						</td>
+					}
+					@if (rowData[col.field].typeRow === typeRow.CATEGORY) {
+						<td role="cell" [attr.data-label]="col.header">
+							<div class="flex min-w-0 flex-col max-sm:items-end">
+								<app-category-label
+									[name]="rowData[col.field].value"
+									[idCategoryType]="rowData[col.field].category?.idCategoryType ?? null"
+									[isOwn]="rowData[col.field].category?.isOwn ?? false"
+								/>
+								@if (rowData[col.field].detail) {
+									<span class="pl-4 text-xs text-base-color-secundary">{{ rowData[col.field].detail }}</span>
+								}
+							</div>
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.NUMBER) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
@@ -33,12 +62,17 @@
 						direction: a wall of raw numbers never says which way it went.
 					-->
 					@if (rowData[col.field].typeRow === typeRow.BALANCE) {
-						<td class="font-semibold {{ rowData[col.field].value < 0 ? 'text-danger' : 'text-success' }}">
+						<td role="cell" [attr.data-label]="col.header" class="font-semibold {{ rowData[col.field].value < 0 ? 'text-danger' : 'text-success' }}">
+							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+						</td>
+					}
+					@if (rowData[col.field].typeRow === typeRow.MONEY) {
+						<td role="cell" [attr.data-label]="col.header" class="font-semibold">
 							{{ rowData[col.field].value | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.STATUS) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							<p-tag
 								[value]="getValueStatus(rowData[col.field].value, rowData[col.field].tagValue)"
 								[severity]="getSeverity(rowData[col.field].value, rowData[col.field].tagValue)"
@@ -46,18 +80,33 @@
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.ACTIVITY) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
 
 					@if (rowData[col.field].typeRow === typeRow.BOOLEAN) {
-						<td>
+						<td role="cell" [attr.data-label]="col.header">
 							{{ rowData[col.field].value }}
 						</td>
 					}
+				}
+				@if (actions) {
+					<td role="cell" class="sticky right-0 bg-surface-section">
+						<ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: index }" />
+					</td>
 				}
 			</tr>
 		</ng-template>
 	</p-table>
 </div>
+
+<!-- A value, with something smaller under it when there is more to say -->
+<ng-template #lines let-value let-detail="detail">
+	<div class="flex min-w-0 flex-col">
+		<span>{{ value }}</span>
+		@if (detail) {
+			<span class="text-xs text-base-color-secundary">{{ detail }}</span>
+		}
+	</div>
+</ng-template>

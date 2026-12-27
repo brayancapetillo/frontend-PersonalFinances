@@ -6,6 +6,10 @@ export interface budgetListItem {
 	id: number
 	idCategory: number
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
+	/** Its type, which is what gives it a colour */
+	idCategoryType: number
 	amount: number
 	spent: number
 	/** Serialised as an ISO string over the wire */
@@ -23,6 +27,10 @@ export interface budgetListItem {
 export interface unbudgetedCategory {
 	idCategory: number
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
+	/** Its type, which is what gives it a colour */
+	idCategoryType: number
 	spent: number
 	suggested: number
 }
@@ -63,6 +71,10 @@ export interface budgetCard {
 	id: number
 	idCategory: number
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
+	/** Its type, which is what gives it a colour */
+	idCategoryType: number
 	amount: number
 	spent: number
 	/** What is left, floored at zero. */

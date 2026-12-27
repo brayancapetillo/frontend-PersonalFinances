@@ -24,21 +24,26 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { DialogService } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
+import { InstallmentPlansComponent } from './installment-plans/installment-plans.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { AreaBumpChartComponent } from '@shared/components/chart/area-bump-chart/area-bump-chart.component'
 import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
 import { HalfDoughnutChartComponent } from '@shared/components/chart/half-doughnut-chart/half-doughnut-chart.component'
-import { AccountFormComponent } from '@shared/components/form-templates/account/account-form/account-form.component'
+
+// - Util's Imports
+import { roundMoney } from '@shared/utils/format/money'
+import { monthLabel } from '@shared/utils/date/date'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
+import { DataEventsService } from '@core/services/events/data-events.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { AccountService } from '@core/services/api/account/account.service'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
@@ -59,16 +64,13 @@ import { dataHalfDoughnutChart, typeHalfDough } from '@shared/interfaces/compone
 import { accountsPayload, wealthSlice } from '@shared/interfaces/dtos/account/accountsOverview'
 
 // - Constant's Imports
+import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
+import { MAX_PAGE_SIZE } from '@shared/constants/global/api/pagination'
+import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
-
-/** Currency every figure on this screen is expressed in. */
-const CURRENCY_CODE: string = 'MXN'
 
 /** Months of history the two time charts cover, including the running one. */
 const HISTORY_MONTHS: number = 6
-
-/** Ceiling the API applies to a single page of transactions. */
-const PAGE_SIZE: number = 500
 
 /** Accounts shown as their own band in the spend chart. */
 const TOP_ACCOUNT_SERIES: number = 4
@@ -94,6 +96,7 @@ const TOP_ACCOUNT_SERIES: number = 4
 		FontAwesomeModule,
 		CardComponent,
 		CreditCardComponent,
+		InstallmentPlansComponent,
 		AreaBumpChartComponent,
 		DottedBarChartComponent,
 		HalfDoughnutChartComponent,
@@ -107,15 +110,18 @@ const TOP_ACCOUNT_SERIES: number = 4
 export class CardsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
+	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly accountService: AccountService = inject(AccountService)
 	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly toastMessageService: ToastMessageService = inject(ToastMessageService)
-	private readonly dialogService: DialogService = inject(DialogService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	public readonly routes = APP_ROUTES
 
 	public readonly icons = {
 		add: faPlus,
@@ -160,8 +166,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public dataDebtRatio: dataHalfDoughnutChart = {
 		caracter: '%',
 		data: [
-			{ value: 0, name: 'Deuda', type: typeHalfDough.expenditure },
-			{ value: 0, name: 'Patrimonio', type: typeHalfDough.remaining }
+			{ value: 0, name: $localize`Deuda`, type: typeHalfDough.expenditure },
+			{ value: 0, name: $localize`Patrimonio`, type: typeHalfDough.remaining }
 		]
 	}
 
@@ -169,7 +175,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public dataNetWorth: dataDottedChart = {
 		title: '',
 		showLegend: true,
-		data: { labels: [], barSerie: { title: 'Movimiento del mes', data: [] }, lineSerie: { title: 'Patrimonio', data: [] } }
+		data: { labels: [], barSerie: { title: $localize`Movimiento del mes`, data: [] }, lineSerie: { title: $localize`Patrimonio`, data: [] } }
 	}
 
 	/** Expense per account across the history window. */
@@ -207,6 +213,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: accountsPayload) => this.apply(result))
 		)
+		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
 	}
 
 	/**
@@ -251,17 +258,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public addAccount(): void {
-		const reference = this.dialogService.open(AccountFormComponent, {
-			header: 'Nueva cuenta',
-			contentStyle: { height: '100%', overflow: 'auto' },
-			styleClass: 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
-		})
-
-		this.subscriptions.add(
-			reference.onClose.subscribe((result: { register: boolean } | undefined) => {
-				if (result?.register === true) this.reload()
-			})
-		)
+		this.quickActions.addAccount()
 	}
 
 	/**
@@ -308,8 +305,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 				if (!removed) return
 
-				this.toastMessageService.add('success', 'Cuenta eliminada', `Se eliminó ${account.name}`)
-				this.reload()
+				this.toastMessageService.add('success', $localize`Cuenta eliminada`, $localize`Se eliminó ${account.name}`)
+				this.dataEvents.notify()
 			})
 		)
 	}
@@ -363,10 +360,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public usageClass(cycle: creditCardStatus): string {
-		if (cycle.usagePercent >= 80) return 'bg-danger'
-		if (cycle.usagePercent >= 50) return 'bg-warning'
-
-		return 'bg-success'
+		return this.accountMetrics.usageClass(cycle.usagePercent)
 	}
 
 	/**
@@ -377,16 +371,16 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public dueLabel(cycle: creditCardStatus): string {
-		if (cycle.daysToDue === undefined) return 'Sin fecha de pago registrada'
-		if (cycle.daysToDue === 0) return 'Se paga hoy'
-		if (cycle.daysToDue === 1) return 'Se paga mañana'
+		if (cycle.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
+		if (cycle.daysToDue === 0) return $localize`Se paga hoy`
+		if (cycle.daysToDue === 1) return $localize`Se paga mañana`
 
 		if (cycle.daysToDue < 0) {
 			const overdue: number = Math.abs(cycle.daysToDue)
-			return `Venció hace ${overdue} ${overdue === 1 ? 'día' : 'días'}`
+			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
 		}
 
-		return `Faltan ${cycle.daysToDue} días`
+		return $localize`Faltan ${cycle.daysToDue} días`
 	}
 
 	//&===================== PRIVATE ======================&\\
@@ -408,7 +402,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 		return forkJoin({
 			accounts: this.userApiService.getAccountsUser(this.idUser),
-			history: this.transactionService.getTransactions(history, PAGE_SIZE)
+			history: this.transactionService.getTransactions(history, MAX_PAGE_SIZE)
 		})
 	}
 
@@ -426,7 +420,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 
 		this.grossAssets = this.accountMetrics.liquidBalance(result.accounts)
 		this.totalDebt = this.accountMetrics.creditDebt(result.accounts)
-		this.netWorth = this.round(this.grossAssets - this.totalDebt)
+		this.netWorth = roundMoney(this.grossAssets - this.totalDebt)
 		this.historyIsEmpty = result.history.length === 0
 
 		this.buildKpis()
@@ -485,27 +479,27 @@ export class CardsComponent implements OnInit, OnDestroy {
 			{
 				key: 'balance',
 				icon: this.icons.wallet,
-				label: 'Saldo disponible',
+				label: $localize`Saldo disponible`,
 				amount: this.grossAssets,
-				caption: `En ${liquidCount} ${liquidCount === 1 ? 'cuenta' : 'cuentas'} de débito y efectivo`,
+				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
 				percent: null,
 				inverse: false
 			},
 			{
 				key: 'debt',
 				icon: this.icons.card,
-				label: 'Deuda en tarjetas',
+				label: $localize`Deuda en tarjetas`,
 				amount: this.totalDebt,
-				caption: `Repartida en ${creditCount} ${creditCount === 1 ? 'tarjeta' : 'tarjetas'} de crédito`,
+				caption: $localize`Repartida en ${creditCount} ${creditCount === 1 ? $localize`tarjeta` : $localize`tarjetas`} de crédito`,
 				percent: null,
 				inverse: true
 			},
 			{
 				key: 'available',
 				icon: this.icons.credit,
-				label: 'Línea disponible',
+				label: $localize`Línea disponible`,
 				amount: available,
-				caption: 'Capacidad de crédito sin usar, no es dinero tuyo',
+				caption: $localize`Capacidad de crédito sin usar, no es dinero tuyo`,
 				percent: null,
 				inverse: false
 			}
@@ -527,9 +521,15 @@ export class CardsComponent implements OnInit, OnDestroy {
 		const base: number = this.grossAssets > 0 ? this.grossAssets : 1
 
 		return [
-			{ key: 'debit', label: 'En débito', amount: this.round(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
-			{ key: 'cash', label: 'En efectivo', amount: this.round(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
-			{ key: 'debt', label: 'Debes', amount: this.round(this.totalDebt), share: Math.round((this.totalDebt / base) * 100), colorClass: 'bg-danger' }
+			{ key: 'debit', label: $localize`En débito`, amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
+			{ key: 'cash', label: $localize`En efectivo`, amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
+			{
+				key: 'debt',
+				label: $localize`Debes`,
+				amount: roundMoney(this.totalDebt),
+				share: Math.round((this.totalDebt / base) * 100),
+				colorClass: 'bg-danger'
+			}
 		]
 	}
 
@@ -561,8 +561,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 		return {
 			caracter: '%',
 			data: [
-				{ value: this.round(this.totalDebt), name: 'Deuda', type: typeHalfDough.expenditure },
-				{ value: this.round(Math.max(this.netWorth, 0)), name: 'Patrimonio', type: typeHalfDough.remaining }
+				{ value: roundMoney(this.totalDebt), name: $localize`Deuda`, type: typeHalfDough.expenditure },
+				{ value: roundMoney(Math.max(this.netWorth, 0)), name: $localize`Patrimonio`, type: typeHalfDough.remaining }
 			]
 		}
 	}
@@ -591,16 +591,16 @@ export class CardsComponent implements OnInit, OnDestroy {
 		netWorthByMonth[months.length - 1] = this.netWorth
 
 		for (let index = months.length - 2; index >= 0; index--) {
-			netWorthByMonth[index] = this.round(netWorthByMonth[index + 1] - netByMonth[index + 1])
+			netWorthByMonth[index] = roundMoney(netWorthByMonth[index + 1] - netByMonth[index + 1])
 		}
 
 		return {
 			title: '',
 			showLegend: true,
 			data: {
-				labels: months.map((month: Date) => this.monthLabel(month)),
-				barSerie: { title: 'Movimiento del mes', data: netByMonth },
-				lineSerie: { title: 'Patrimonio', data: netWorthByMonth }
+				labels: months.map((month: Date) => monthLabel(month)),
+				barSerie: { title: $localize`Movimiento del mes`, data: netByMonth },
+				lineSerie: { title: $localize`Patrimonio`, data: netWorthByMonth }
 			}
 		}
 	}
@@ -618,7 +618,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	private buildSpendByAccount(history: transactionListItem[]): dataAreaBumpChart {
 		const expenses: transactionListItem[] = history.filter((item: transactionListItem) => !item.isIncome)
 		const months: Date[] = this.historyMonths()
-		const labels: string[] = months.map((month: Date) => this.monthLabel(month))
+		const labels: string[] = months.map((month: Date) => monthLabel(month))
 
 		const totals = new Map<string, number>()
 		for (const item of expenses) {
@@ -670,7 +670,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 			.filter((item: transactionListItem) => this.isSameMonth(new Date(item.transactionDate), month))
 			.reduce((sum: number, item: transactionListItem) => sum + (item.isIncome ? item.amount : -item.amount), 0)
 
-		return this.round(total)
+		return roundMoney(total)
 	}
 
 	/**
@@ -687,18 +687,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 			.filter((item: transactionListItem) => item.accountName === accountName && this.isSameMonth(new Date(item.transactionDate), month))
 			.reduce((sum: number, item: transactionListItem) => sum + item.amount, 0)
 
-		return this.round(total)
-	}
-
-	/**
-	 * Short month name for a chart axis.
-	 *
-	 * @private
-	 * @param {Date} month - Month to label.
-	 * @returns {string}
-	 */
-	private monthLabel(month: Date): string {
-		return month.toLocaleDateString('es-MX', { month: 'short' })
+		return roundMoney(total)
 	}
 
 	/**
@@ -711,16 +700,5 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 */
 	private isSameMonth(first: Date, second: Date): boolean {
 		return first.getFullYear() === second.getFullYear() && first.getMonth() === second.getMonth()
-	}
-
-	/**
-	 * Rounds to two decimals, so adding floats leaves no trailing noise.
-	 *
-	 * @private
-	 * @param {number} value - Value to round.
-	 * @returns {number}
-	 */
-	private round(value: number): number {
-		return Math.round(value * 100) / 100
 	}
 }

@@ -1,11 +1,27 @@
-<div class="flex">
-	<div
-		class="flex w-10 items-center justify-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300"
-		[ngClass]="{ 'text-danger': control.invalid && control.touched }"
-	>
-		<fa-icon [icon]="icon"></fa-icon>
+@if (isLarge) {
+	<ng-container [ngTemplateOutlet]="field" />
+} @else {
+	<div class="flex">
+		<div
+			class="flex w-10 items-center justify-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300"
+			[ngClass]="{ 'text-danger': control.invalid && control.touched }"
+		>
+			<fa-icon [icon]="icon"></fa-icon>
+		</div>
+		<div class="w-[calc(100%-2.5rem)]">
+			<ng-container [ngTemplateOutlet]="field" />
+		</div>
 	</div>
-	<div class="w-[calc(100%-2.5rem)]">
-		<p-inputNumber [formControl]="control" [placeholder]="placeHolder" mode="currency" currency="USD" locale="en-US" />
-	</div>
-</div>
+}
+
+<ng-template #field>
+	<p-inputNumber
+		[ariaLabel]="label"
+		[formControl]="control"
+		[placeholder]="placeHolder"
+		mode="currency"
+		[currency]="currencyCode"
+		[locale]="locale"
+		currencyDisplay="narrowSymbol"
+	/>
+</ng-template>

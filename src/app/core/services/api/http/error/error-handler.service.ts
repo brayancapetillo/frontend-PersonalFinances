@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
 
 // - Interface's Imports
-import { errorHttp, errorSelector } from '@shared/types/api/error/errorHttp'
+import { customHttpErrorResponse, errorHttp, errorSelector } from '@shared/types/api/error/errorHttp'
 import { typeToastMessage } from '@shared/types/toastMessage/toastMessage'
 
 // - Constant's Imports
@@ -12,6 +12,80 @@ import { serverErrorStatusCodes } from '@shared/constants/http/serverStatusCode'
 
 // - Service's Imports
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+
+/** The API stops answering for a while to whoever tries too many times. */
+const TOO_MANY_ATTEMPTS: customHttpErrorResponse = {
+	customTitle: $localize`Demasiados intentos`,
+	customMessage: $localize`Por seguridad, espera 15 minutos antes de volver a intentarlo.`,
+	status: clientErrorStatusCodes.TOO_MANY_REQUESTS,
+	error: {
+		message: 'too many attempts',
+		error: {
+			status: clientErrorStatusCodes.TOO_MANY_REQUESTS,
+			name: 'HttpError'
+		}
+	}
+}
+
+/** Asked for before touching how the account is protected. */
+const WRONG_PASSWORD: customHttpErrorResponse = {
+	customTitle: $localize`Contraseña actual incorrecta`,
+	customMessage: $localize`La contraseña actual no coincide. Revísala e inténtalo de nuevo.`,
+	status: clientErrorStatusCodes.BAD_REQUEST,
+	error: {
+		message: 'current password is incorrect',
+		error: {
+			status: clientErrorStatusCodes.BAD_REQUEST,
+			name: 'HttpError'
+		}
+	}
+}
+
+/**
+ * An error of the server that has something of its own to say.
+ *
+ * @param {number} status - Status it comes with.
+ * @param {string} message - Its message, in the words of the server.
+ * @param {string} customTitle - What happened.
+ * @param {string} customMessage - What to do about it.
+ * @returns {customHttpErrorResponse}
+ */
+const failure = (status: number, message: string, customTitle: string, customMessage: string): customHttpErrorResponse => ({
+	customTitle,
+	customMessage,
+	status,
+	error: { message, error: { status, name: 'HttpError' } }
+})
+
+/** The categories of the user can be deleted from another window */
+const CATEGORY_NOT_FOUND: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.NOT_FOUND,
+	'category not found',
+	$localize`La categoría ya no existe`,
+	$localize`Es posible que la hayas eliminado desde otra ventana. Recarga la página.`
+)
+
+/** One payment cannot change without the rest of its purchase */
+const IS_INSTALLMENT: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.CONFLICT,
+	'the transaction belongs to a purchase in installments',
+	$localize`Es parte de una compra a meses`,
+	$localize`Para quitarla, elimina la compra completa en Cuentas.`
+)
+
+/**
+ * A code of the two-step verification that is wrong. The API answers with one
+ * status when signing in and with another one inside the application.
+ *
+ * @param {number} status - Status it comes with.
+ * @returns {customHttpErrorResponse}
+ */
+const wrongCode = (status: number): customHttpErrorResponse => ({
+	customTitle: $localize`Código incorrecto`,
+	customMessage: $localize`Cada código sirve una vez y cambia cada 30 segundos. Escribe el que se ve ahora en tu aplicación.`,
+	status,
+	error: { message: 'incorrect code', error: { status, name: 'HttpError' } }
+})
 
 @Injectable({
 	providedIn: 'root'
@@ -24,12 +98,11 @@ export class ErrorHandlerService {
 
 	private errorsHttp: errorHttp = {
 		signUp: {
-			title: 'Errores en el registro del usuario',
+			title: $localize`Errores en el registro del usuario`,
 			errors: [
 				{
-					customTitle: 'Correo electrónico ya registrado',
-					customMessage:
-						'El correo electrónico proporcionado ya está asociado con una cuenta existente. Por favor, intente con otro correo electrónico.',
+					customTitle: $localize`Correo electrónico ya registrado`,
+					customMessage: $localize`Ese correo ya tiene una cuenta. Inicia sesión o usa otro.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'email address is already registered',
@@ -40,9 +113,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Número de teléfono ya registrado',
-					customMessage:
-						'El número de teléfono proporcionado ya está asociado con una cuenta existente. Por favor, intente con otro número de teléfono.',
+					customTitle: $localize`Número de teléfono ya registrado`,
+					customMessage: $localize`Ese número de teléfono ya está asociado con otra cuenta.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'phone number is already registered',
@@ -51,52 +123,62 @@ export class ErrorHandlerService {
 							name: 'HttpError'
 						}
 					}
-				}
+				},
+				TOO_MANY_ATTEMPTS
 			]
 		},
 		signIn: {
-			title: 'Errores al iniciar sesión',
+			title: $localize`Errores al iniciar sesión`,
 			errors: [
 				{
-					customTitle: 'Usuario no registrado',
-					customMessage: 'Aún no estás registrado en el sistema, por favor regístrate.',
+					customTitle: $localize`Correo o contraseña incorrectos`,
+					customMessage: $localize`Revísalos e inténtalo de nuevo. Si no recuerdas tu contraseña, puedes recuperarla.`,
 					status: clientErrorStatusCodes.FORBIDDEN,
 					error: {
-						message: 'user not found',
+						message: 'incorrect email or password',
 						error: {
 							status: clientErrorStatusCodes.FORBIDDEN,
 							name: 'HttpError'
 						}
 					}
 				},
-				{
-					customTitle: 'Contraseña incorrecta',
-					customMessage: 'La contraseña es incorrecta, por favor inténtalo nuevamente.',
-					status: clientErrorStatusCodes.FORBIDDEN,
-					error: {
-						message: 'incorrect password',
-						error: {
-							status: clientErrorStatusCodes.FORBIDDEN,
-							name: 'HttpError'
-						}
-					}
-				}
+				TOO_MANY_ATTEMPTS
 			]
 		},
+		signInTwoFactor: {
+			title: $localize`Error al comprobar el código`,
+			errors: [wrongCode(clientErrorStatusCodes.FORBIDDEN), TOO_MANY_ATTEMPTS]
+		},
+		twoFactor: {
+			title: $localize`Error en la verificación en dos pasos`,
+			errors: [WRONG_PASSWORD, wrongCode(clientErrorStatusCodes.BAD_REQUEST), TOO_MANY_ATTEMPTS]
+		},
+		sendAccountLink: {
+			title: $localize`Error al enviar el correo`,
+			errors: [TOO_MANY_ATTEMPTS]
+		},
+		verifyEmail: {
+			title: $localize`Error al confirmar el correo`,
+			errors: [TOO_MANY_ATTEMPTS]
+		},
+		resetPassword: {
+			title: $localize`Error al cambiar la contraseña`,
+			errors: [TOO_MANY_ATTEMPTS]
+		},
 		getBank: {
-			title: 'Error en bancos',
+			title: $localize`Error en bancos`,
 			errors: []
 		},
 		getAccountsType: {
-			title: 'Error en tipos de cuenta',
+			title: $localize`Error en tipos de cuenta`,
 			errors: []
 		},
 		registerAccount: {
-			title: 'Error al registrar una cuenta',
+			title: $localize`Error al registrar una cuenta`,
 			errors: [
 				{
-					customTitle: 'usuario invalido',
-					customMessage: 'El usuario que creo la cuenta no se encuentra en el sistema, por favor inténtalo nuevamente.',
+					customTitle: $localize`Usuario inválido`,
+					customMessage: $localize`El usuario de la cuenta ya no existe. Inicia sesión otra vez.`,
 					status: clientErrorStatusCodes.UNPROCESSABLE_ENTITY,
 					error: {
 						message: 'invalid user Id',
@@ -107,8 +189,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'numero de cuenta registrador',
-					customMessage: 'El numero de cuenta proporcionado ya esta registrado, por favor inténtalo nuevamente con un numero de cuenta diferente.',
+					customTitle: $localize`Número de cuenta ya registrado`,
+					customMessage: $localize`Ya hay una cuenta con ese número. Revísalo e inténtalo de nuevo.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'account number is already registered',
@@ -119,8 +201,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Datos incompletos o invalidos para registro de cuenta',
-					customMessage: 'Los datos para crear una cuenta son invalidos o estan incompletos, intentelo nuevamente.',
+					customTitle: $localize`Datos incompletos o inválidos`,
+					customMessage: $localize`Revisa los datos de la cuenta e inténtalo de nuevo.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'account number is already registered',
@@ -133,39 +215,222 @@ export class ErrorHandlerService {
 			]
 		},
 		getCategories: {
-			title: 'Error en categorias',
+			title: $localize`Error en categorías`,
 			errors: []
 		},
 		getCategoriesType: {
-			title: 'Error en tipos de categorias',
+			title: $localize`Error en tipos de categorías`,
 			errors: []
 		},
 		getAccountsUser: {
-			title: 'Error al obtener las cuentas del usuario',
+			title: $localize`Error al obtener las cuentas del usuario`,
+			errors: []
+		},
+		saveCategory: {
+			title: $localize`Error al guardar la categoría`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'a category with that name already exists',
+					$localize`Nombre ya usado`,
+					$localize`Ya tienes una categoría con ese nombre.`
+				),
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'a category in use cannot change between income and expense',
+					$localize`La categoría está en uso`,
+					$localize`Tiene movimientos, así que no puede pasar de gasto a ingreso ni al revés. Crea otra.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		deleteCategory: {
+			title: $localize`Error al eliminar la categoría`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'the category is in use',
+					$localize`La categoría está en uso`,
+					$localize`Cambia antes la categoría de sus movimientos, presupuestos y programados.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		getProjection: {
+			title: $localize`Error al calcular la proyección`,
+			errors: []
+		},
+		getInstallmentPlans: {
+			title: $localize`Error al obtener las compras a meses`,
+			errors: []
+		},
+		createInstallmentPlan: {
+			title: $localize`Error al guardar la compra a meses`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.BAD_REQUEST,
+					'installments need a credit card',
+					$localize`Necesita una tarjeta de crédito`,
+					$localize`Elige la tarjeta con la que hiciste la compra.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		deleteInstallmentPlan: {
+			title: $localize`Error al eliminar la compra a meses`,
+			errors: []
+		},
+		importTransactions: {
+			title: $localize`Error al importar`,
+			errors: [CATEGORY_NOT_FOUND]
+		},
+		receipt: {
+			title: $localize`Error con la foto del ticket`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.NOT_FOUND,
+					'receipt not found',
+					$localize`Este movimiento ya no tiene foto`,
+					$localize`Es posible que la hayas quitado desde otra ventana. Recarga la página.`
+				)
+			]
+		},
+		notices: {
+			title: $localize`Error con los avisos`,
 			errors: []
 		},
 		getTransactions: {
-			title: 'Error al obtener los movimientos',
+			title: $localize`Error al obtener los movimientos`,
 			errors: []
 		},
+		saveTransaction: {
+			title: $localize`Error al guardar el movimiento`,
+			errors: [
+				IS_INSTALLMENT,
+				{
+					customTitle: $localize`La cuenta ya no existe`,
+					customMessage: $localize`Elige otra cuenta para este movimiento.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'account not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: $localize`Este movimiento ya no existe`,
+					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transaction not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: $localize`Este movimiento cambió`,
+					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.CONFLICT,
+					error: {
+						message: 'the transaction was changed by another request',
+						error: {
+							status: clientErrorStatusCodes.CONFLICT,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteTransaction: {
+			title: $localize`Error al eliminar el movimiento`,
+			errors: [
+				IS_INSTALLMENT,
+				{
+					customTitle: $localize`Este movimiento ya no existe`,
+					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transaction not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				},
+				{
+					customTitle: $localize`Este movimiento cambió`,
+					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.CONFLICT,
+					error: {
+						message: 'the transaction was changed by another request',
+						error: {
+							status: clientErrorStatusCodes.CONFLICT,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		getTransfers: {
+			title: $localize`Error al obtener las transferencias`,
+			errors: []
+		},
+		createTransfer: {
+			title: $localize`Error al guardar la transferencia`,
+			errors: [
+				{
+					customTitle: $localize`La cuenta ya no existe`,
+					customMessage: $localize`Elige otra cuenta para este movimiento.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'account not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteTransfer: {
+			title: $localize`Error al eliminar la transferencia`,
+			errors: [
+				{
+					customTitle: $localize`Esta transferencia ya no existe`,
+					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'transfer not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
 		deleteAccount: {
-			title: 'Error al eliminar la cuenta',
+			title: $localize`Error al eliminar la cuenta`,
 			errors: []
 		},
 		getSummary: {
-			title: 'Error al obtener el resumen del dashboard',
+			title: $localize`Error al obtener el resumen`,
 			errors: []
 		},
 		getBudgets: {
-			title: 'Error al obtener los presupuestos',
+			title: $localize`Error al obtener los presupuestos`,
 			errors: []
 		},
 		createBudget: {
-			title: 'Error al crear el presupuesto',
+			title: $localize`Error al crear el presupuesto`,
 			errors: [
 				{
-					customTitle: 'Categoría ya presupuestada',
-					customMessage: 'Esta categoría ya tiene un presupuesto para ese periodo. Edita el existente en lugar de crear uno nuevo.',
+					customTitle: $localize`Categoría ya presupuestada`,
+					customMessage: $localize`Esta categoría ya tiene un presupuesto para ese periodo. Edita el existente en lugar de crear uno nuevo.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'category is already budgeted for that period',
@@ -176,8 +441,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Categoría de ingreso',
-					customMessage: 'Un presupuesto limita gastos, así que no puede aplicarse a una categoría de ingreso.',
+					customTitle: $localize`Categoría de ingreso`,
+					customMessage: $localize`Un presupuesto limita gastos, así que no puede aplicarse a una categoría de ingreso.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'an income category cannot be budgeted',
@@ -190,11 +455,11 @@ export class ErrorHandlerService {
 			]
 		},
 		updateBudget: {
-			title: 'Error al actualizar el presupuesto',
+			title: $localize`Error al actualizar el presupuesto`,
 			errors: [
 				{
-					customTitle: 'Categoría ya presupuestada',
-					customMessage: 'Ese periodo se encima con otro presupuesto de la misma categoría.',
+					customTitle: $localize`Categoría ya presupuestada`,
+					customMessage: $localize`Ese periodo se encima con otro presupuesto de la misma categoría.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'category is already budgeted for that period',
@@ -207,19 +472,19 @@ export class ErrorHandlerService {
 			]
 		},
 		deleteBudget: {
-			title: 'Error al eliminar el presupuesto',
+			title: $localize`Error al eliminar el presupuesto`,
 			errors: []
 		},
 		getGoals: {
-			title: 'Error al obtener las metas',
+			title: $localize`Error al obtener las metas`,
 			errors: []
 		},
 		createGoal: {
-			title: 'Error al crear la meta',
+			title: $localize`Error al crear la meta`,
 			errors: [
 				{
-					customTitle: 'Nombre ya usado',
-					customMessage: 'Ya tienes una meta con ese nombre. Usa otro para poder distinguirlas.',
+					customTitle: $localize`Nombre ya usado`,
+					customMessage: $localize`Ya tienes una meta con ese nombre. Usa otro para poder distinguirlas.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'a goal with that name already exists',
@@ -230,8 +495,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Fecha límite pasada',
-					customMessage: 'La fecha límite tiene que ser posterior a hoy.',
+					customTitle: $localize`Fecha límite pasada`,
+					customMessage: $localize`La fecha límite tiene que ser posterior a hoy.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'targetDate must be in the future',
@@ -244,11 +509,11 @@ export class ErrorHandlerService {
 			]
 		},
 		updateGoal: {
-			title: 'Error al actualizar la meta',
+			title: $localize`Error al actualizar la meta`,
 			errors: [
 				{
-					customTitle: 'Nombre ya usado',
-					customMessage: 'Ya tienes otra meta con ese nombre.',
+					customTitle: $localize`Nombre ya usado`,
+					customMessage: $localize`Ya tienes otra meta con ese nombre.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'a goal with that name already exists',
@@ -259,8 +524,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Objetivo menor a lo ahorrado',
-					customMessage: 'El objetivo no puede quedar por debajo de lo que ya llevas ahorrado en la meta.',
+					customTitle: $localize`Objetivo menor a lo ahorrado`,
+					customMessage: $localize`El objetivo no puede quedar por debajo de lo que ya llevas ahorrado en la meta.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'currentAmount cannot exceed targetAmount',
@@ -273,11 +538,11 @@ export class ErrorHandlerService {
 			]
 		},
 		contributeGoal: {
-			title: 'Error al registrar el movimiento',
+			title: $localize`Error al registrar el movimiento`,
 			errors: [
 				{
-					customTitle: 'Abono mayor al objetivo',
-					customMessage: 'El abono deja la meta por encima de su objetivo. Sube el objetivo o abona menos.',
+					customTitle: $localize`Abono mayor al objetivo`,
+					customMessage: $localize`El abono deja la meta por encima de su objetivo. Sube el objetivo o abona menos.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'the contribution exceeds the target amount',
@@ -288,8 +553,8 @@ export class ErrorHandlerService {
 					}
 				},
 				{
-					customTitle: 'Retiro mayor a lo ahorrado',
-					customMessage: 'No puedes retirar más de lo que lleva la meta.',
+					customTitle: $localize`Retiro mayor a lo ahorrado`,
+					customMessage: $localize`No puedes retirar más de lo que lleva la meta.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'the goal cannot hold a negative balance',
@@ -302,19 +567,19 @@ export class ErrorHandlerService {
 			]
 		},
 		deleteGoal: {
-			title: 'Error al eliminar la meta',
+			title: $localize`Error al eliminar la meta`,
 			errors: []
 		},
 		getProfile: {
-			title: 'Error al obtener el perfil',
+			title: $localize`Error al obtener el perfil`,
 			errors: []
 		},
 		updateProfile: {
-			title: 'Error al actualizar el perfil',
+			title: $localize`Error al actualizar el perfil`,
 			errors: [
 				{
-					customTitle: 'Teléfono ya registrado',
-					customMessage: 'Ese número de teléfono ya está asociado con otra cuenta.',
+					customTitle: $localize`Teléfono ya registrado`,
+					customMessage: $localize`Ese número de teléfono ya está asociado con otra cuenta.`,
 					status: clientErrorStatusCodes.CONFLICT,
 					error: {
 						message: 'phone number is already registered',
@@ -327,31 +592,57 @@ export class ErrorHandlerService {
 			]
 		},
 		updatePhoto: {
-			title: 'Error al actualizar la foto',
+			title: $localize`Error al actualizar la foto`,
 			errors: []
 		},
 		getSexes: {
-			title: 'Error al obtener las opciones de sexo',
+			title: $localize`Error al obtener las opciones de sexo`,
 			errors: []
 		},
-		changePassword: {
-			title: 'Error al cambiar la contraseña',
+		getScheduledJobs: {
+			title: $localize`Error al obtener los movimientos programados`,
+			errors: []
+		},
+		saveScheduledJob: {
+			title: $localize`Error al guardar el movimiento programado`,
 			errors: [
 				{
-					customTitle: 'Contraseña actual incorrecta',
-					customMessage: 'La contraseña actual no coincide. Revísala e inténtalo de nuevo.',
-					status: clientErrorStatusCodes.BAD_REQUEST,
+					customTitle: $localize`La cuenta ya no existe`,
+					customMessage: $localize`Elige otra cuenta para este movimiento programado.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
 					error: {
-						message: 'current password is incorrect',
+						message: 'account not found',
 						error: {
-							status: clientErrorStatusCodes.BAD_REQUEST,
+							status: clientErrorStatusCodes.NOT_FOUND,
 							name: 'HttpError'
 						}
 					}
 				},
 				{
-					customTitle: 'Es la misma contraseña',
-					customMessage: 'La contraseña nueva tiene que ser distinta de la actual.',
+					customTitle: $localize`Este programado ya no existe`,
+					customMessage: $localize`Es posible que lo hayas eliminado desde otra ventana. Recarga la página.`,
+					status: clientErrorStatusCodes.NOT_FOUND,
+					error: {
+						message: 'scheduled job not found',
+						error: {
+							status: clientErrorStatusCodes.NOT_FOUND,
+							name: 'HttpError'
+						}
+					}
+				}
+			]
+		},
+		deleteScheduledJob: {
+			title: $localize`Error al eliminar el movimiento programado`,
+			errors: []
+		},
+		changePassword: {
+			title: $localize`Error al cambiar la contraseña`,
+			errors: [
+				WRONG_PASSWORD,
+				{
+					customTitle: $localize`Es la misma contraseña`,
+					customMessage: $localize`La contraseña nueva tiene que ser distinta de la actual.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'new password must be different',
@@ -368,25 +659,22 @@ export class ErrorHandlerService {
 	public errorHandleHttp(severity: typeToastMessage, error: unknown, errorSelector: errorSelector) {
 		if (error instanceof HttpErrorResponse) {
 			if (error.status === serverErrorStatusCodes.INTERNAL_SERVER_ERROR) {
-				this.messagePNG.add(
-					'error',
-					'Error del servidor',
-					'Se ha producido un error interno en el servidor. Le recomendamos intentar nuevamente más tarde.'
-				)
+				this.messagePNG.add('error', $localize`Error del servidor`, $localize`Algo falló de nuestro lado. Inténtalo de nuevo más tarde.`)
 			}
 
-			if (error.status === 0) {
-				this.messagePNG.add('error', 'Sin conexión', 'No se pudo conectar con el servidor. Verifique su conexión a internet.')
+			// With the application installed, its service worker answers 504 when there is no connection
+			if (error.status === 0 || error.status === serverErrorStatusCodes.GATEWAY_TIMEOUT) {
+				this.messagePNG.add('error', $localize`Sin conexión`, $localize`No se pudo conectar con el servidor. Revisa tu conexión a internet.`)
 			}
 
 			for (const localError of this.errorsHttp[errorSelector].errors) {
-				if (localError.status === error.status && localError.error.message.toLocaleUpperCase() === error.error.message.toLocaleUpperCase()) {
+				if (localError.status === error.status && localError.error.message.toLocaleUpperCase() === error.error?.message?.toLocaleUpperCase()) {
 					this.messagePNG.add(severity, localError.customTitle, localError.customMessage)
 					break
 				}
 			}
 		} else {
-			this.messagePNG.add('error', 'Error desconocido', `${JSON.stringify(error)}`)
+			this.messagePNG.add('error', $localize`Error desconocido`, `${JSON.stringify(error)}`)
 		}
 	}
 }

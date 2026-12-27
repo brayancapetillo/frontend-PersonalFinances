@@ -23,13 +23,6 @@
 
 	/* never swallow the hover that opened it */
 	pointer-events: none;
-
-	/*
-	 * A short fade and lift on appear. Kept under 150ms so it never delays the
-	 * answer the user is hovering for, and dropped for anyone who asked the
-	 * system to reduce motion.
-	 */
-	animation: mp-tooltip-in 140ms ease-out;
 }
 
 /* breathing room between the pill and the element it describes */
@@ -62,22 +55,27 @@
 
 	white-space: pre-line;
 	word-break: break-word;
+
+	/*
+	 * Only the lift, and on the pill. PrimeNG already fades the container in by
+	 * writing its opacity: a second fade here ended first, and the tooltip went
+	 * from solid to half transparent and back, which was seen as a flicker.
+	 */
+	animation: mp-tooltip-in 140ms ease-out;
 }
 
 @keyframes mp-tooltip-in {
 	from {
-		opacity: 0;
 		transform: translateY(4px);
 	}
 
 	to {
-		opacity: 1;
 		transform: none;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.p-tooltip {
+	.p-tooltip .p-tooltip-text {
 		animation: none;
 	}
 }

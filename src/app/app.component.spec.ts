@@ -1,29 +1,18 @@
+// - Angular Imports
 import { TestBed } from '@angular/core/testing'
+
+// - Component's Imports
 import { AppComponent } from './app.component'
 
+// - Util's Imports
+import { provideTesting } from '@testing/provideTesting'
+
 describe('AppComponent', () => {
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [AppComponent]
-		}).compileComponents()
-	})
-
-	it('should create the app', () => {
-		const fixture = TestBed.createComponent(AppComponent)
-		const app = fixture.componentInstance
-		expect(app).toBeTruthy()
-	})
-
-	it(`should have the 'frontend-PersonalFinances' title`, () => {
-		const fixture = TestBed.createComponent(AppComponent)
-		const app = fixture.componentInstance
-		expect(app.title).toEqual('frontend-PersonalFinances')
-	})
-
-	it('should render title', () => {
+	it('should leave the page to the router', () => {
+		TestBed.configureTestingModule({ imports: [AppComponent], providers: provideTesting() })
 		const fixture = TestBed.createComponent(AppComponent)
 		fixture.detectChanges()
-		const compiled = fixture.nativeElement as HTMLElement
-		expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend-PersonalFinances')
+
+		expect(fixture.nativeElement.querySelector('router-outlet')).not.toBeNull()
 	})
 })
