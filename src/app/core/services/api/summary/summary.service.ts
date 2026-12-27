@@ -7,6 +7,7 @@ import { catchError, map, Observable, of } from 'rxjs'
 import { environment } from '../../../../../environments/environment'
 
 // - Interface's Imports
+import { balanceProjection } from '@shared/interfaces/dtos/dashboard/balanceProjection'
 import { dashboardSummary, periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 
@@ -51,6 +52,22 @@ export class SummaryService {
 			catchError((error: unknown) => {
 				this.errorHandleService.errorHandleHttp('error', error, 'getSummary')
 				return of(this.emptySummary())
+			})
+		)
+	}
+
+	/**
+	 * How much money there will be at the end of the month.
+	 *
+	 * @public
+	 * @returns {Observable<balanceProjection | null>} Null when it failed, already reported.
+	 */
+	public getProjection(): Observable<balanceProjection | null> {
+		return this.http.get<successResponse<balanceProjection>>(`${this.generalUrlSummary}/projection`).pipe(
+			map((response: successResponse<balanceProjection>) => response.data),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'getProjection')
+				return of(null)
 			})
 		)
 	}
