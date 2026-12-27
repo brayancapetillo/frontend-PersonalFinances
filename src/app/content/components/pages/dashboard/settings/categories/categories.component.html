@@ -69,7 +69,7 @@
 			<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4" i18n-aria-label aria-label="Tus categorías">
 				@for (item of own; track item.id) {
 					<li class="flex items-center gap-3 rounded-xl p-3 shadow-np-input-sm">
-						<span class="mp-popover-icon" [ngClass]="isIncome(item) ? 'text-success' : 'text-primary-400'">
+						<span class="mp-popover-icon" [style.color]="categoryColor(item.idCategoryType)">
 							<fa-icon class="flex" [icon]="icons.tag" />
 						</span>
 						<div class="flex min-w-0 flex-1 flex-col">
@@ -123,9 +123,11 @@
 				<span i18n class="text-xs text-base-color-secundary">Las tienen todos los usuarios y no se pueden cambiar.</span>
 			</div>
 			<dl class="flex flex-col gap-4">
-				@for (group of shared; track group.name) {
+				@for (group of shared; track group.id) {
 					<div class="flex flex-col gap-2">
-						<dt class="mp-overline">{{ group.name }}</dt>
+						<dt class="mp-overline flex items-center gap-2">
+							<span class="mp-dot" [style.background-color]="categoryColor(group.id)" aria-hidden="true"></span>{{ group.name }}
+						</dt>
 						<dd class="flex flex-wrap gap-2">
 							@for (item of group.items; track item.id) {
 								<span class="mp-chip text-base-color-secundary">{{ item.name }}</span>
