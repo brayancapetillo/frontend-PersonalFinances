@@ -1,0 +1,28 @@
+<div role="radiogroup" [attr.aria-label]="label" [ngClass]="isTiles ? 'grid gap-4 sm:grid-cols-3' : 'mp-segment w-full'">
+	@for (option of options; track option.label) {
+		<label
+			[ngClass]="[
+				isTiles ? 'mp-tile' : 'mp-segment-option flex-1 text-center has-[:focus-visible]:text-primary-400',
+				option.value === control.value ? (isTiles ? 'mp-tile-active' : 'mp-segment-option-active') : ''
+			]"
+		>
+			<input
+				type="radio"
+				class="sr-only"
+				[name]="name"
+				[checked]="option.value === control.value"
+				(change)="choose(option.value)"
+				(blur)="control.markAsTouched()"
+			/>
+			@if (option.icon) {
+				<span class="mp-popover-icon"><fa-icon class="flex" [icon]="option.icon" /></span>
+			}
+			<span class="flex min-w-0 flex-col">
+				<span>{{ option.label }}</span>
+				@if (option.hint) {
+					<span class="text-xs font-normal text-base-color-secundary">{{ option.hint }}</span>
+				}
+			</span>
+		</label>
+	}
+</div>
