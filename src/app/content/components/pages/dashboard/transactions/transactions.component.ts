@@ -1,5 +1,5 @@
 // - Angular Imports
-import { Component, inject, OnDestroy, OnInit } from '@angular/core'
+import { Component, HostListener, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, ParamMap, Router } from '@angular/router'
@@ -15,7 +15,12 @@ import {
 	faArrowTrendUp,
 	faCalendarDay,
 	faCheck,
+	faFileArrowDown,
+	faFileArrowUp,
+	faFileExcel,
+	faFilePdf,
 	faFilterCircleXmark,
+	faImage,
 	faMagnifyingGlass,
 	faPen,
 	faPlus,
@@ -33,6 +38,7 @@ import { TooltipModule } from 'primeng/tooltip'
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { FullCalendarComponent } from '@shared/components/data/full-calendar/full-calendar.component'
+import { ReceiptViewerComponent } from '@shared/components/media/receipt-viewer/receipt-viewer.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
 // - Util's Imports
@@ -48,6 +54,7 @@ import { TransactionService } from '@core/services/api/transaction/transaction.s
 import { TransferService } from '@core/services/api/transfer/transfer.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { CategoryService } from '@core/services/api/category/category.service'
+import { ExportService } from '@shared/services/files/export.service'
 import { TableGeneratorService } from '@shared/services/data/table-generator.service'
 
 // - Model's Imports
@@ -60,6 +67,7 @@ import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { transferListItem } from '@shared/interfaces/dtos/transfer/transfer'
 import { ledgerEntry, ledgerFilters, ledgerPayload, ledgerTotals, transactionDirection } from '@shared/interfaces/dtos/transaction/ledger'
+import { movementReport, reportRow } from '@shared/interfaces/report/movementReport'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
 import { dataColumn, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
@@ -102,6 +110,7 @@ const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 		CardComponent,
 		FullCalendarComponent,
 		TableSimpleComponent,
+		ReceiptViewerComponent,
 		SkeletonModule,
 		ToastModule,
 		TooltipModule
@@ -122,6 +131,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
+	private readonly exportService: ExportService = inject(ExportService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
@@ -141,7 +151,12 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		edit: faPen,
 		remove: faTrash,
 		confirm: faCheck,
-		cancel: faXmark
+		cancel: faXmark,
+		receipt: faImage,
+		import: faFileArrowUp,
+		export: faFileArrowDown,
+		excel: faFileExcel,
+		pdf: faFilePdf
 	}
 
 	/** Fixed length list so the template can repeat a skeleton. */
@@ -158,6 +173,14 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 	/** What survives the filters, newest first. */
 	public visible: ledgerEntry[] = []
+
+	/** Whether the menu of the files is open. */
+	public isExportOpen: boolean = false
+
+	/** While a file is being made. */
+	public isExporting: boolean = false
+
+	@ViewChild(ReceiptViewerComponent, { static: true }) private readonly receiptViewer!: ReceiptViewerComponent
 
 	/** Row waiting for its delete to be confirmed, if any. */
 	public pendingRemoval: ledgerEntry | null = null
@@ -453,7 +476,13 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	private textsOf(entry: ledgerEntry): { description: string; category: string; account: string } {
 		if (entry.kind === 'transaction') {
-			return { description: entry.item.description, category: entry.item.categoryName, account: entry.item.accountName }
+			const { description, categoryName, accountName, installment } = entry.item
+
+			return {
+				description: installment === null ? description : $localize`${description} · pago ${installment.number} de ${installment.months}`,
+				category: categoryName,
+				account: accountName
+			}
 		}
 
 		return {
@@ -666,6 +695,132 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Opens the import of a bank statement.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public importStatement(): void {
+		this.quickActions.importStatement()
+	}
+
+	/**
+	 * Shows the photo of the receipt of a row.
+	 *
+	 * @public
+	 * @param {transactionListItem} item - Transaction it belongs to.
+	 * @returns {void}
+	 */
+	public viewReceipt(item: transactionListItem): void {
+		this.subscriptions.add(
+			this.transactionService.getReceipt(item.id).subscribe((image: string | null) => {
+				if (image !== null) this.receiptViewer.open(image)
+			})
+		)
+	}
+
+	/**
+	 * Downloads what is on screen, with the filters it has.
+	 *
+	 * @public
+	 * @param {'excel' | 'pdf'} format - Kind of file.
+	 * @returns {Promise<void>}
+	 */
+	public async export(format: 'excel' | 'pdf'): Promise<void> {
+		this.isExportOpen = false
+		if (this.isExporting) return
+
+		this.isExporting = true
+		try {
+			const report: movementReport = this.buildReport()
+			await (format === 'excel' ? this.exportService.toExcel(report) : this.exportService.toPdf(report))
+		} catch {
+			this.toastMessage.add('error', $localize`No se pudo crear el archivo`, $localize`Revisa tu conexión e inténtalo de nuevo.`)
+		} finally {
+			this.isExporting = false
+		}
+	}
+
+	/**
+	 * Closes the menu of the files when the user goes elsewhere.
+	 *
+	 * @public
+	 * @param {Event} event - Click on the page.
+	 * @returns {void}
+	 */
+	@HostListener('document:click', ['$event'])
+	public closeExport(event: Event): void {
+		if (!this.isExportOpen || (event.target as Element).closest('[data-export-menu]') !== null) return
+
+		this.isExportOpen = false
+	}
+
+	/**
+	 * Closes the menu of the files with the keyboard.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	@HostListener('document:keydown.escape')
+	public closeExportByKey(): void {
+		this.isExportOpen = false
+	}
+
+	/**
+	 * What is on screen, ready to go to a file.
+	 *
+	 * @private
+	 * @returns {movementReport}
+	 */
+	private buildReport(): movementReport {
+		const { income, expense, net, count } = this.totals
+		const month: string = this.dayKey(this.period.from).slice(0, 7)
+
+		return {
+			title: $localize`Movimientos de ${this.period.label}`,
+			detail: [$localize`Movimientos: ${count}`, ...this.filterLabels()].join(' · '),
+			fileName: $localize`movimientos-${month}`,
+			rows: this.visible.map((entry: ledgerEntry): reportRow => {
+				const isIncome: boolean = entry.kind === 'transaction' && entry.item.isIncome
+
+				return {
+					...this.textsOf(entry),
+					date: entry.date,
+					amount: entry.kind === 'transfer' || isIncome ? entry.item.amount : -entry.item.amount,
+					kind: entry.kind === 'transfer' ? 'transfer' : isIncome ? 'income' : 'expense'
+				}
+			}),
+			income,
+			expense,
+			net
+		}
+	}
+
+	/**
+	 * The filters in use, in words, so the file says what it leaves out.
+	 *
+	 * @private
+	 * @returns {string[]}
+	 */
+	private filterLabels(): string[] {
+		const { search, idAccount, idCategory, direction } = this.filters
+		const directions: Record<transactionDirection, string> = {
+			all: '',
+			income: $localize`Ingresos`,
+			expense: $localize`Gastos`,
+			transfer: $localize`Transferencias`
+		}
+
+		return [
+			this.accountOptions.find((option) => option.value === idAccount)?.label ?? '',
+			this.categoryOptions.find((option) => option.value === idCategory)?.label ?? '',
+			directions[direction],
+			this.dayLabel,
+			search.trim() === '' ? '' : `"${search.trim()}"`
+		].filter((label: string) => label !== '')
+	}
+
+	/**
 	 * Opens the form with a transaction of the table.
 	 *
 	 * @public
@@ -726,7 +881,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	private removalDetail(entry: ledgerEntry): string {
 		if (entry.kind === 'transfer') return $localize`Los saldos de ${entry.item.fromAccountName} y ${entry.item.toAccountName} se corrigieron.`
-		if (!entry.item.movesBalance) return $localize`Era anterior a los saldos automáticos, así que el saldo de la cuenta no cambió.`
+		if (!entry.item.movesBalance) return $localize`Se registró sin cambiar el saldo de la cuenta, así que sigue igual.`
 
 		return $localize`El saldo de ${entry.item.accountName} se corrigió.`
 	}
