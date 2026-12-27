@@ -5,6 +5,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter } from '@angular/router'
+import { provideServiceWorker } from '@angular/service-worker'
 import localeEsMx from '@angular/common/locales/es-MX'
 
 // - PrimeNG Imports
@@ -30,6 +31,7 @@ export const provideTesting = (): (Provider | EnvironmentProviders)[] => [
 	provideHttpClient(),
 	provideHttpClientTesting(),
 	provideNoopAnimations(),
+	provideServiceWorker('', { enabled: false }),
 	MessageService,
 	DialogService,
 	DynamicDialogConfig,
