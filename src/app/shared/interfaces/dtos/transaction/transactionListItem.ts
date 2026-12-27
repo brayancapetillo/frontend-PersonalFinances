@@ -14,6 +14,8 @@ export interface transactionListItem {
 	createdAt: string
 	idCategory: number
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
 	idCategoryType: number
 	categoryTypeName: string
 	/** True when the movement adds money, derived from the category type */
