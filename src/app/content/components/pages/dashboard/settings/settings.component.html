@@ -164,7 +164,7 @@
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
 												<label i18n class="mp-label" for="profile-birthday">Fecha de nacimiento</label>
-												<input id="profile-birthday" type="date" class="mp-field" autocomplete="bday" [max]="today" formControlName="birthday" />
+												<app-date-field inputId="profile-birthday" [max]="today" [startAt]="adultBirthday" formControlName="birthday" />
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
 												<label i18n class="mp-label" for="profile-sex">Sexo</label
@@ -416,22 +416,30 @@
 									<h5 i18n aria-level="3" class="dark:!text-base-color">Tamaño de texto</h5>
 									<span i18n class="text-xs text-base-color-secundary">Cambia también el tamaño de los controles.</span>
 								</div>
-								<div class="flex items-center gap-4">
-									<span class="text-xs text-base-color-secundary" aria-hidden="true">Aa</span>
-									<input
-										type="range"
-										class="mp-range"
-										step="1"
-										i18n-aria-label
-										aria-label="Tamaño de texto"
-										[min]="fontSizeMin"
-										[max]="fontSizeMax"
-										[ngModel]="appearance.fontSize"
-										(ngModelChange)="setFontSize($event)"
-									/>
-									<span class="text-xl font-semibold text-base-color-secundary" aria-hidden="true">Aa</span
-									><span i18n class="w-10 shrink-0 text-right text-sm font-semibold text-primary-400">{{ appearance.fontSize }}px</span>
-								</div>
+								<fieldset class="mp-steps" [style.--steps]="fontSizes.length">
+									<legend i18n class="sr-only">Tamaño de texto</legend>
+									<span class="mp-steps-line" aria-hidden="true"><span class="mp-steps-fill" [style.width.%]="fontSizeProgress"></span></span>
+									@for (size of fontSizes; track size.value) {
+										<label class="mp-step" [class.is-done]="size.value <= appearance.fontSize">
+											<input
+												type="radio"
+												class="sr-only"
+												name="font-size"
+												[value]="size.value"
+												[checked]="size.value === appearance.fontSize"
+												(change)="setFontSize(size.value)"
+											/>
+											<span class="mp-step-dot" aria-hidden="true"></span>
+											<!-- Each one at its own size, whatever the chosen one is -->
+											<span class="font-semibold text-base-color" [style.font-size.px]="size.value" aria-hidden="true">Aa</span>
+											<span
+												class="text-xs"
+												[ngClass]="size.value === appearance.fontSize ? 'font-semibold text-primary-400' : 'text-base-color-secundary'"
+												>{{ size.label }}</span
+											>
+										</label>
+									}
+								</fieldset>
 							</div>
 
 							<div class="mp-panel">
