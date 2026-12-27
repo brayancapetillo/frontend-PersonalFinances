@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs'
 import { accentName, accentOption, appearance } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
-import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
+import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
 import { cookies } from '@shared/constants/cookies/cookies'
 
 // - Service's Imports
@@ -148,7 +148,7 @@ export class AppearanceService {
 			return {
 				followSystem: saved.followSystem === true,
 				accent: accent ?? DEFAULT_APPEARANCE.accent,
-				fontSize: fontSize >= FONT_SIZE_MIN && fontSize <= FONT_SIZE_MAX ? fontSize : DEFAULT_APPEARANCE.fontSize,
+				fontSize: FONT_SIZES.some(({ value }) => value === fontSize) ? fontSize : DEFAULT_APPEARANCE.fontSize,
 				// Until the user decides, what the system asks for
 				reduceMotion: saved.reduceMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 				highContrast: saved.highContrast ?? window.matchMedia('(prefers-contrast: more)').matches
