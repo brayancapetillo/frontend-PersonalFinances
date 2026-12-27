@@ -174,55 +174,66 @@
 						@if (isLoadingAccounts) {
 							<p-skeleton width="100%" height="12rem" />
 						} @else {
-							<p-carousel
-								i18n-appRegionName
-								appRegionName="Mis cuentas"
-								#accountsCarousel
-								[value]="accountCards"
-								[numVisible]="2"
-								[numScroll]="1"
-								[responsiveOptions]="accountsResponsive"
-								[circular]="true"
-								[showIndicators]="false"
-							>
-								<ng-template let-account pTemplate="item">
-									<!-- each slide is its own raised surface, so two side by side never
+							<ng-template #accountSlide let-account>
+								<!-- each account is its own raised surface, so two side by side never
 									     read as a single two column block -->
-									<div class="h-full px-3 py-2">
-										<div class="flex h-full flex-col gap-3 rounded-xl bg-surface-section p-3 shadow-np-input-sm">
-											<app-credit-card [dataAccountCard]="account" />
+								<div class="h-full px-3 py-2">
+									<div class="flex h-full flex-col gap-3 rounded-xl bg-surface-section p-3 shadow-np-input-sm">
+										<app-credit-card [dataAccountCard]="account" />
 
-											<div class="flex items-end justify-between gap-3 px-1">
-												@if (isCreditAccount(account)) {
-													<div class="flex min-w-0 flex-col">
-														<span i18n class="mp-overline">Usado</span>
-														<span class="truncate text-lg font-semibold text-base-color">
-															{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-														</span>
-													</div>
-													<div class="flex shrink-0 flex-col text-right">
-														<span i18n class="mp-overline">Línea</span>
-														<span class="font-semibold text-base-color-secundary">
-															{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
-														</span>
-													</div>
-												} @else {
-													<div class="flex min-w-0 flex-col">
-														<span i18n class="mp-overline">Saldo</span>
-														<span class="truncate text-lg font-semibold text-base-color">
-															{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-														</span>
-													</div>
-													<div class="flex shrink-0 flex-col text-right">
-														<span i18n class="mp-overline">Banco</span>
-														<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
-													</div>
-												}
-											</div>
+										<div class="flex items-end justify-between gap-3 px-1">
+											@if (isCreditAccount(account)) {
+												<div class="flex min-w-0 flex-col">
+													<span i18n class="mp-overline">Usado</span>
+													<span class="truncate text-lg font-semibold text-base-color">
+														{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+													</span>
+												</div>
+												<div class="flex shrink-0 flex-col text-right">
+													<span i18n class="mp-overline">Línea</span>
+													<span class="font-semibold text-base-color-secundary">
+														{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
+													</span>
+												</div>
+											} @else {
+												<div class="flex min-w-0 flex-col">
+													<span i18n class="mp-overline">Saldo</span>
+													<span class="truncate text-lg font-semibold text-base-color">
+														{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+													</span>
+												</div>
+												<div class="flex shrink-0 flex-col text-right">
+													<span i18n class="mp-overline">Banco</span>
+													<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
+												</div>
+											}
 										</div>
 									</div>
-								</ng-template>
-							</p-carousel>
+								</div>
+							</ng-template>
+
+							@if (accountCards.length === 1) {
+								<!-- alone it keeps the size of a card, in the middle: stretched it stopped looking like one -->
+								<div class="mx-auto w-full max-w-md">
+									<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: accountCards[0] }" />
+								</div>
+							} @else {
+								<p-carousel
+									i18n-appRegionName
+									appRegionName="Mis cuentas"
+									#accountsCarousel
+									[value]="accountCards"
+									[numVisible]="2"
+									[numScroll]="1"
+									[responsiveOptions]="accountsResponsive"
+									[circular]="true"
+									[showIndicators]="false"
+								>
+									<ng-template let-account pTemplate="item">
+										<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: account }" />
+									</ng-template>
+								</p-carousel>
+							}
 						}
 
 						<a
@@ -379,8 +390,9 @@
 		</app-card>
 
 		<!-- +============= LAST MOVEMENTS + CATEGORIES =============+ -->
-		<div class="flex flex-col gap-6 xl:flex-row">
-			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
+		<!-- Side by side only when the table fits whole: a figure that has to be scrolled to is not seen -->
+		<div class="flex flex-col gap-6 2xl:flex-row">
+			<app-card class="min-w-0 2xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="flex items-center gap-2">
 						<fa-icon class="text-base-color-secundary" [icon]="icons.receipt" />
@@ -415,12 +427,12 @@
 				</div>
 			</app-card>
 
-			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
+			<app-card class="min-w-0 2xl:flex-1" [customClasses]="'px-6 py-4'">
 				<div class="flex items-center justify-between gap-2">
 					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gastos por categoría</h4>
 				</div>
 
-				<div class="mt-6 flex flex-col gap-5">
+				<div class="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2 2xl:grid-cols-1">
 					@if (isLoadingSummary) {
 						@for (item of skeletonSlots; track $index) {
 							<p-skeleton width="100%" height="2.5rem" />
@@ -429,16 +441,25 @@
 						@for (category of categories; track category.idCategory) {
 							<div class="flex flex-col gap-2">
 								<div class="flex items-baseline justify-between gap-2">
-									<span class="font-semibold text-base-color-secundary">{{ category.name }}</span>
+									<app-category-label
+										class="font-semibold text-base-color-secundary"
+										[idCategoryType]="category.idCategoryType"
+										[name]="category.name"
+										[isOwn]="category.isOwnCategory"
+									/>
 									<span class="font-semibold text-base-color">{{ category.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 								</div>
 								<div class="mp-meter">
-									<div class="mp-meter-value bg-primary-400" [style.width.%]="categoryShare(category)"></div>
+									<div
+										class="mp-meter-value"
+										[style.width.%]="categoryShare(category)"
+										[style.background-color]="categoryColor(category.idCategoryType)"
+									></div>
 								</div>
 							</div>
 						}
 					} @else {
-						<p i18n class="py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+						<p i18n class="col-span-full py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
 					}
 				</div>
 			</app-card>
