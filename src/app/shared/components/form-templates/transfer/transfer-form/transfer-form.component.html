@@ -11,25 +11,35 @@
 	<form class="flex flex-col gap-6 pb-6" [formGroup]="form" (ngSubmit)="save()">
 		<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
 			<div class="flex flex-col gap-2">
-				<label i18n class="mp-label" for="transfer-from">Desde</label>
-				<select id="transfer-from" class="mp-field mp-field-select" formControlName="idFromAccount">
-					<option i18n [ngValue]="0" disabled>Elige una cuenta</option>
-					@for (account of accounts; track account.id) {
-						<option [ngValue]="account.id">{{ account.name }}</option>
-					}
-				</select>
+				<span i18n class="mp-label">Desde</span>
+				<app-input-select
+					i18n-label
+					label="Desde"
+					i18n-placeHolder
+					placeHolder="Elige una cuenta"
+					optionLabel="name"
+					optionValue="id"
+					[control]="form.controls.idFromAccount"
+					[icon]="icons.from"
+					[options]="accounts"
+				/>
 				@if (form.controls.idFromAccount.touched && form.controls.idFromAccount.invalid) {
 					<span i18n class="text-xs text-danger">Elige de dónde sale el dinero.</span>
 				}
 			</div>
 			<div class="flex flex-col gap-2">
-				<label i18n class="mp-label" for="transfer-to">Hacia</label>
-				<select id="transfer-to" class="mp-field mp-field-select" formControlName="idToAccount">
-					<option i18n [ngValue]="0" disabled>Elige una cuenta</option>
-					@for (account of destinations; track account.id) {
-						<option [ngValue]="account.id">{{ account.name }}</option>
-					}
-				</select>
+				<span i18n class="mp-label">Hacia</span>
+				<app-input-select
+					i18n-label
+					label="Hacia"
+					i18n-placeHolder
+					placeHolder="Elige una cuenta"
+					optionLabel="name"
+					optionValue="id"
+					[control]="form.controls.idToAccount"
+					[icon]="icons.to"
+					[options]="destinations"
+				/>
 				@if (form.controls.idToAccount.touched && form.controls.idToAccount.invalid) {
 					<span i18n class="text-xs text-danger">Elige a dónde llega el dinero.</span>
 				}
@@ -57,7 +67,7 @@
 			</div>
 			<div class="flex flex-col gap-2">
 				<label i18n class="mp-label" for="transfer-date">Fecha</label>
-				<input id="transfer-date" type="date" class="mp-field" [max]="today" formControlName="transferDate" />
+				<app-date-field inputId="transfer-date" [max]="today" formControlName="transferDate" />
 				@if (form.controls.transferDate.touched && form.controls.transferDate.invalid) {
 					<span i18n class="text-xs text-danger">Elige una fecha.</span>
 				}
