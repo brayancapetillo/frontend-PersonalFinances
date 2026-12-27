@@ -360,10 +360,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public usageClass(cycle: creditCardStatus): string {
-		if (cycle.usagePercent >= 80) return 'bg-danger'
-		if (cycle.usagePercent >= 50) return 'bg-warning'
-
-		return 'bg-success'
+		return this.accountMetrics.usageClass(cycle.usagePercent)
 	}
 
 	/**
