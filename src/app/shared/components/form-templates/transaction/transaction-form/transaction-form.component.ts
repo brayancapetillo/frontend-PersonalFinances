@@ -31,6 +31,9 @@ import { TransactionTypeService } from '@core/services/api/transactionType/trans
 import { ValidateFormService } from '@shared/services/forms/validate-form.service'
 import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/createTransactionDTO'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
+import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
+import { fromInputDate, toInputDate } from '@shared/utils/date/date'
+import { ReceiptFieldComponent } from '@shared/components/form/receipt-field/receipt-field.component'
 import { transaction } from '@shared/models/transaction/transaction'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
@@ -39,7 +42,8 @@ import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/s
 
 /**
  * Form of a transaction. It registers a new one, or edits the one its dialog
- * was opened with.
+ * was opened with. With a draft, what is already known comes filled in and the
+ * user confirms it.
  *
  * @component
  * @example
@@ -48,7 +52,7 @@ import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/s
 @Component({
 	selector: 'app-transaction-form',
 	standalone: true,
-	imports: [ReactiveFormsModule, InputNumberComponent, InputSelectComponent, InputDateComponent, InputComponent, ToastModule],
+	imports: [ReactiveFormsModule, InputNumberComponent, InputSelectComponent, InputDateComponent, InputComponent, ReceiptFieldComponent, ToastModule],
 	templateUrl: './transaction-form.component.html',
 	styleUrl: './transaction-form.component.scss'
 })
@@ -57,7 +61,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
 	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
-	private readonly dialogConfig: DynamicDialogConfig<{ transaction?: transactionListItem }> = inject(DynamicDialogConfig)
+	private readonly dialogConfig: DynamicDialogConfig<{ transaction?: transactionListItem; draft?: transactionDraft }> = inject(DynamicDialogConfig)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
 
@@ -127,11 +131,20 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	public isSaving: boolean = false
 
+	/** Photo of the receipt, as a data URL. */
+	public receipt: string | null = null
+
+	/** Whether the photo is another one, or was removed. */
+	public isReceiptChanged: boolean = false
+
+	/** While the photo it already had is on its way. */
+	public isLoadingReceipt: boolean = false
+
 	//+============= DATA USER ACTIVE ===============+\\
 	private userData!: signInSummary
 
 	constructor() {
-		this.unsavedChanges.watch(() => this.formTransaction.dirty, 'dialog')
+		this.unsavedChanges.watch(() => this.formTransaction.dirty || this.isReceiptChanged, 'dialog')
 	}
 
 	public async ngOnInit(): Promise<void> {
@@ -144,6 +157,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			this.initFormSubscriptions()
 			await Promise.all([this.loadCategories(), this.loadCategoriesType(), this.loadTransactionsType(), this.loadAccountsUser()])
 			if (this.editing !== undefined) this.fillForm(this.editing)
+			if (this.dialogConfig.data?.draft !== undefined) this.fillDraft(this.dialogConfig.data.draft)
 		} catch (error: unknown) {
 			this.messagePNG.add('warn', $localize`No se pudo cargar el formulario.`, $localize`Inténtalo de nuevo más tarde.`)
 		}
@@ -167,6 +181,54 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			thirdParties: this.thirdParties.find((option: { value: boolean; name: string }) => option.value === item.thirdParties) ?? null,
 			description: item.description
 		})
+		if (item.hasReceipt) this.loadReceipt(item.id)
+	}
+
+	/**
+	 * Fills the form with what is known of a new transaction. What is missing
+	 * stays empty, and nothing is saved until the user says so.
+	 *
+	 * @private
+	 * @param {transactionDraft} draft - What is known.
+	 * @returns {void}
+	 */
+	private fillDraft(draft: transactionDraft): void {
+		this.formTransaction.patchValue({
+			amount: draft.amount,
+			category: this.categoryCopy.find((option: category) => option.id === draft.idCategory) ?? null,
+			account: this.accountsUser.find((option: Account) => option.id === draft.idAccount) ?? null,
+			transactionDate: toInputDate(draft.date) === toInputDate(new Date()) ? new Date() : fromInputDate(toInputDate(draft.date)),
+			TransactionType: this.transactionType.find((option: transactionType) => option.name === TRANSACTION_TYPE_LABELS['required']) ?? null,
+			thirdParties: this.thirdParties.find((option: { value: boolean; name: string }) => !option.value) ?? null,
+			description: draft.description
+		})
+		this.formTransaction.markAsDirty()
+	}
+
+	/**
+	 * Brings the photo the transaction already has.
+	 *
+	 * @private
+	 * @param {number} id - Transaction it belongs to.
+	 * @returns {Promise<void>}
+	 */
+	private async loadReceipt(id: number): Promise<void> {
+		this.isLoadingReceipt = true
+		const image: string | null = await firstValueFrom(this.transactionService.getReceipt(id))
+		this.isLoadingReceipt = false
+		if (!this.isReceiptChanged) this.receipt = image
+	}
+
+	/**
+	 * Keeps the new photo until the transaction is saved.
+	 *
+	 * @public
+	 * @param {string | null} image - The photo, as a data URL; null to remove it.
+	 * @returns {void}
+	 */
+	public changeReceipt(image: string | null): void {
+		this.receipt = image
+		this.isReceiptChanged = true
 	}
 
 	private getUserData(): void {
@@ -206,7 +268,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		})
 
 		this.CategoryTypeSubscription = this.formTransaction.controls.categoryType.valueChanges.subscribe(() => {
-			//this.updateSelectCategoryType()
+			this.updateSelectCategoryType()
 		})
 	}
 
@@ -259,6 +321,8 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 		this.isSaving = true
 		const saved: transaction | null = await firstValueFrom(this.transactionService.save(values, this.editing?.id ?? null))
+		// The photo needs the transaction to exist; if it fails, the transaction is already saved
+		if (saved !== null && this.hasReceiptToSave) await firstValueFrom(this.transactionService.saveReceipt(saved.id, this.receipt))
 		this.isSaving = false
 
 		if (saved === null) return
@@ -269,6 +333,16 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			this.messagePNG.add('success', $localize`Transacción actualizada`, $localize`Los cambios se guardaron.`)
 		}
 		this.refDinamicDialog.close({ register: true })
+	}
+
+	/**
+	 * Whether the photo has to be sent: a new one, or without the one it had.
+	 *
+	 * @private
+	 * @returns {boolean}
+	 */
+	private get hasReceiptToSave(): boolean {
+		return this.isReceiptChanged && (this.receipt !== null || this.editing?.hasReceipt === true)
 	}
 
 	private validateRegisterTransactionForm(): void {
