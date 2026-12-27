@@ -1,19 +1,12 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { Component, ElementRef, inject, OnInit, OnDestroy } from '@angular/core'
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { Account } from '@shared/models/account/account'
 import { category } from '@shared/models/category/category'
 import { transactionType } from '@shared/models/transactionType/transactionType'
 import { InputNumberComponent } from '../../../form/input-number/input-number.component'
-import {
-	faBusinessTime,
-	faCircleExclamation,
-	faComment,
-	faCreditCard,
-	faIcons,
-	faLayerGroup,
-	faMoneyBill,
-	faUsers
-} from '@fortawesome/free-solid-svg-icons'
+import { faArrowTrendDown, faArrowTrendUp, faBusinessTime, faComment, faCreditCard, faIcons, faLayerGroup } from '@fortawesome/free-solid-svg-icons'
 import { InputSelectComponent } from '../../../form/input-select/input-select.component'
 import { categoryType } from '@shared/models/categoryType/categoryType'
 import { InputDateComponent } from '../../../form/input-date/input-date.component'
@@ -23,7 +16,6 @@ import { ToastMessageService } from '@core/services/messageService/toast-message
 import { firstValueFrom, Subscription } from 'rxjs'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { CategoryTypeService } from '@core/services/api/categoryType/category-type.service'
-import { ToastModule } from 'primeng/toast'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
@@ -33,7 +25,14 @@ import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/crea
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
 import { fromInputDate, toInputDate } from '@shared/utils/date/date'
+import { ChoiceFieldComponent } from '@shared/components/form/choice-field/choice-field.component'
+import { FormFieldComponent } from '@shared/components/form/form-field/form-field.component'
 import { ReceiptFieldComponent } from '@shared/components/form/receipt-field/receipt-field.component'
+import { choiceOption } from '@shared/interfaces/components/form/choiceOption'
+import { AccountMetricsService } from '@shared/services/finance/account-metrics.service'
+import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
+import { controlSelector } from '@shared/types/forms/errorControl'
+import { showFirstError } from '@shared/utils/forms/showFirstError'
 import { transaction } from '@shared/models/transaction/transaction'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
@@ -52,7 +51,18 @@ import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/s
 @Component({
 	selector: 'app-transaction-form',
 	standalone: true,
-	imports: [ReactiveFormsModule, InputNumberComponent, InputSelectComponent, InputDateComponent, InputComponent, ReceiptFieldComponent, ToastModule],
+	imports: [
+		CommonModule,
+		ReactiveFormsModule,
+		FontAwesomeModule,
+		ChoiceFieldComponent,
+		FormFieldComponent,
+		InputNumberComponent,
+		InputSelectComponent,
+		InputDateComponent,
+		InputComponent,
+		ReceiptFieldComponent
+	],
 	templateUrl: './transaction-form.component.html',
 	styleUrl: './transaction-form.component.scss'
 })
@@ -61,9 +71,12 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
 	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
 	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
-	private readonly dialogConfig: DynamicDialogConfig<{ transaction?: transactionListItem; draft?: transactionDraft }> = inject(DynamicDialogConfig)
+	private readonly dialogConfig: DynamicDialogConfig<{ transaction?: transactionListItem; draft?: transactionDraft; day?: Date }> =
+		inject(DynamicDialogConfig)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly formBuilder: FormBuilder = inject(FormBuilder)
+	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
+	private readonly host: ElementRef<HTMLElement> = inject(ElementRef)
 
 	private readonly transactionTypeService: TransactionTypeService = inject(TransactionTypeService)
 	private readonly categoryTypeService: CategoryTypeService = inject(CategoryTypeService)
@@ -82,9 +95,9 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		categoryType: this.formBuilder.control<categoryType | null>(null, Validators.required),
 		category: this.formBuilder.control<category | null>(null, Validators.required),
 		account: this.formBuilder.control<Account | null>(null, Validators.required),
-		transactionDate: this.formBuilder.control<Date | null>(null, Validators.required),
+		transactionDate: this.formBuilder.control<Date | null>(this.firstDate(), Validators.required),
 		TransactionType: this.formBuilder.control<transactionType | null>(null, Validators.required),
-		thirdParties: this.formBuilder.control<{ value: boolean; name: string } | null>(null, Validators.required),
+		thirdParties: this.formBuilder.nonNullable.control<boolean>(false),
 		description: this.formBuilder.control<string | null>(null)
 	})
 
@@ -94,13 +107,12 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	//+============== ICONS FOR FORM ===============+\\
 	public icons = {
-		amount: faMoneyBill,
+		income: faArrowTrendUp,
+		expense: faArrowTrendDown,
 		categoryType: faLayerGroup,
 		category: faIcons,
 		account: faCreditCard,
 		transactionDate: faBusinessTime,
-		TransactionType: faCircleExclamation,
-		thirdParties: faUsers,
 		description: faComment
 	}
 
@@ -114,13 +126,11 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	//+=============== ACOUNTS USER =================+\\
 	public accountsUser: Account[] = []
 
-	//+============== THIRD PARTIES ================+\\
-	public thirdParties: { value: boolean; name: string }[] = [
-		{ value: true, name: $localize`Sí` },
-		{ value: false, name: $localize`No` }
-	]
 	//+============ TRANSACTION TYPES ==============+\\
 	public transactionType: transactionType[] = []
+
+	/** The same ones, as the options of their field. */
+	public necessities: choiceOption<transactionType>[] = []
 
 	//+================== STATE ====================+\\
 	/** Transaction being edited, if any. */
@@ -178,7 +188,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			account: this.accountsUser.find((option: Account) => option.id === item.idAccount) ?? null,
 			transactionDate: new Date(item.transactionDate),
 			TransactionType: this.transactionType.find((option: transactionType) => option.id === item.idTransactionType) ?? null,
-			thirdParties: this.thirdParties.find((option: { value: boolean; name: string }) => option.value === item.thirdParties) ?? null,
+			thirdParties: item.thirdParties,
 			description: item.description
 		})
 		if (item.hasReceipt) this.loadReceipt(item.id)
@@ -197,9 +207,8 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			amount: draft.amount,
 			category: this.categoryCopy.find((option: category) => option.id === draft.idCategory) ?? null,
 			account: this.accountsUser.find((option: Account) => option.id === draft.idAccount) ?? null,
-			transactionDate: toInputDate(draft.date) === toInputDate(new Date()) ? new Date() : fromInputDate(toInputDate(draft.date)),
+			transactionDate: fromInputDate(toInputDate(draft.date)),
 			TransactionType: this.transactionType.find((option: transactionType) => option.name === TRANSACTION_TYPE_LABELS['required']) ?? null,
-			thirdParties: this.thirdParties.find((option: { value: boolean; name: string }) => !option.value) ?? null,
 			description: draft.description
 		})
 		this.formTransaction.markAsDirty()
@@ -231,6 +240,76 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		this.isReceiptChanged = true
 	}
 
+	/**
+	 * Closes the form. If there is something unsaved, it is asked first.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public cancel(): void {
+		this.refDinamicDialog.close()
+	}
+
+	/**
+	 * Says whether the movement is on behalf of someone else, or not anymore.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public toggleThirdParties(): void {
+		const { thirdParties } = this.formTransaction.controls
+		thirdParties.setValue(!thirdParties.value)
+		thirdParties.markAsDirty()
+	}
+
+	//&================= TEMPLATE HELPERS =================&\\
+	/**
+	 * What to write under a field.
+	 *
+	 * @public
+	 * @param {keyof typeof this.formTransaction.controls} name - The field.
+	 * @returns {string} Empty when there is nothing wrong with it.
+	 */
+	public errorOf(name: controlSelector & keyof typeof this.formTransaction.controls): string {
+		return this.validateForm.messageOf(this.formTransaction.controls[name], name)
+	}
+
+	/**
+	 * Whether the money comes in, by the chosen type.
+	 *
+	 * @public
+	 * @returns {boolean | null} Null while there is no type.
+	 */
+	public get isIncome(): boolean | null {
+		const type: categoryType | null = this.formTransaction.controls.categoryType.value
+
+		return type === null ? null : isIncomeCategoryType(type.id)
+	}
+
+	/**
+	 * How the account is left, to check it before saving. Not when editing: its
+	 * balance already has the movement as it was.
+	 *
+	 * @public
+	 * @returns {string} Empty until the account, the amount and the type are there.
+	 */
+	public get outcome(): string {
+		const { amount, account } = this.formTransaction.controls
+		if (this.editing !== undefined || this.isIncome === null || account.value === null || !amount.value) return ''
+
+		return this.accountMetrics.outcomeOf(account.value, this.isIncome ? amount.value : -amount.value)
+	}
+
+	/**
+	 * Day the form starts with: the one it was opened for, at noon, or now.
+	 *
+	 * @private
+	 * @returns {Date}
+	 */
+	private firstDate(): Date {
+		return fromInputDate(toInputDate(this.dialogConfig.data?.day ?? new Date()))
+	}
+
 	private getUserData(): void {
 		this.userSubscription = this.userService.getUser.subscribe({
 			next: (userData: signInSummary) => {
@@ -256,6 +335,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 		// They are seeded in English
 		this.transactionType = types.map((type: transactionType) => ({ ...type, name: TRANSACTION_TYPE_LABELS[type.name] ?? type.name }))
+		this.necessities = this.transactionType.map((type: transactionType) => ({ value: type, label: type.name }))
 	}
 
 	private async loadAccountsUser(): Promise<void> {
@@ -303,7 +383,8 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		if (this.isSaving) return
 
 		if (this.formTransaction.invalid) {
-			this.validateRegisterTransactionForm()
+			this.formTransaction.markAllAsTouched()
+			showFirstError(this.host.nativeElement)
 			return
 		}
 
@@ -312,7 +393,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		const values: createTransactionPFDTO = {
 			amount: amount.value ?? 0,
 			transactionDate: transactionDate.value ?? new Date(),
-			thirdParties: thirdParties.value?.value ?? false,
+			thirdParties: thirdParties.value,
 			description: description.value ?? '',
 			idCategory: category.value?.id ?? 0,
 			idAccount: account.value?.id ?? 0,
@@ -343,17 +424,6 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	 */
 	private get hasReceiptToSave(): boolean {
 		return this.isReceiptChanged && (this.receipt !== null || this.editing?.hasReceipt === true)
-	}
-
-	private validateRegisterTransactionForm(): void {
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.amount, 'amount')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.categoryType, 'categoryType')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.category, 'category')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.account, 'account')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.transactionDate, 'transactionDate')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.TransactionType, 'TransactionType')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.thirdParties, 'thirdParties')
-		this.validateForm.notifyErrorFormControl('error', this.formTransaction.controls.description, 'description')
 	}
 
 	ngOnDestroy(): void {
