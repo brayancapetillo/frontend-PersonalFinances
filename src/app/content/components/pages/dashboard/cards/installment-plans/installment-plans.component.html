@@ -96,7 +96,7 @@
 					</div>
 					<div class="flex flex-col gap-2">
 						<label i18n class="mp-label" for="plan-date">Fecha de compra</label>
-						<input id="plan-date" type="date" class="mp-field" [max]="today" formControlName="purchaseDate" />
+						<app-date-field inputId="plan-date" [max]="today" formControlName="purchaseDate" />
 					</div>
 					<div class="col-span-2 flex flex-col gap-2 max-sm:col-span-1">
 						<label i18n class="mp-label" for="plan-paid">Pagos hechos antes de hoy</label>
@@ -128,7 +128,10 @@
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex min-w-0 flex-col">
 								<h5 aria-level="3" class="truncate dark:!text-base-color" [title]="plan.description">{{ plan.description }}</h5>
-								<span class="truncate text-xs text-base-color-secundary">{{ plan.accountName }} · {{ plan.categoryName }}</span>
+								<span class="flex min-w-0 items-center gap-1 text-xs text-base-color-secundary">
+									<span class="truncate">{{ plan.accountName }}</span> ·
+									<app-category-label [idCategoryType]="plan.idCategoryType" [name]="plan.categoryName" [isOwn]="plan.isOwnCategory" />
+								</span>
 							</div>
 							<div class="flex shrink-0 flex-col text-right">
 								<span class="font-semibold text-base-color">{{ plan.monthlyAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
