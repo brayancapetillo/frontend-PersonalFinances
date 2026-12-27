@@ -14,7 +14,9 @@ import {
 	faCheck,
 	faEye,
 	faEyeSlash,
+	faIcons,
 	faLock,
+	faMobileScreen,
 	faPalette,
 	faRightFromBracket,
 	faTrash,
@@ -26,6 +28,8 @@ import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
+import { ApplicationComponent } from '@content/components/pages/dashboard/settings/application/application.component'
+import { CategoriesComponent } from '@content/components/pages/dashboard/settings/categories/categories.component'
 import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
 import { TwoFactorComponent } from '@content/components/pages/dashboard/settings/two-factor/two-factor.component'
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
@@ -60,7 +64,7 @@ import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 import { passwordMatchValidator, passwordValidator } from '@shared/validators/forms/passwordValidator'
 
 /** The sections of the screen, one visible at a time. */
-type settingsSection = 'profile' | 'security' | 'appearance' | 'jobs'
+type settingsSection = 'profile' | 'security' | 'appearance' | 'categories' | 'jobs' | 'application'
 
 /** One entry of the section menu. */
 interface settingsMenuItem {
@@ -92,6 +96,8 @@ interface settingsMenuItem {
 		FontAwesomeModule,
 		UserAvatarComponent,
 		ScheduledJobsComponent,
+		CategoriesComponent,
+		ApplicationComponent,
 		TwoFactorComponent,
 		SkeletonModule,
 		ToastModule
@@ -134,7 +140,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		{ id: 'profile', name: $localize`Perfil`, icon: faUser },
 		{ id: 'security', name: $localize`Seguridad`, icon: faLock },
 		{ id: 'appearance', name: $localize`Apariencia`, icon: faPalette },
-		{ id: 'jobs', name: $localize`Programados`, icon: faCalendarCheck }
+		{ id: 'categories', name: $localize`Categorías`, icon: faIcons },
+		{ id: 'jobs', name: $localize`Programados`, icon: faCalendarCheck },
+		{ id: 'application', name: $localize`Aplicación`, icon: faMobileScreen }
 	]
 
 	public readonly accents = ACCENTS
@@ -169,6 +177,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
 	/** The scheduled movements, while their section is open. */
 	@ViewChild(ScheduledJobsComponent) private readonly scheduledJobs?: ScheduledJobsComponent
+
+	/** The section of the categories, while it is open. */
+	@ViewChild(CategoriesComponent) private readonly categoriesSection?: CategoriesComponent
 
 	//+====================== STATE =======================+\\
 	/** Section on screen. */
@@ -267,6 +278,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public addJob(): void {
 		this.scheduledJobs?.openForm()
+	}
+	/**
+	 * Opens the form of a new category.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addCategory(): void {
+		this.categoriesSection?.openForm()
 	}
 
 	//&====================== PROFILE ======================&\\
