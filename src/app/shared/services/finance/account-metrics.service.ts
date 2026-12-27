@@ -13,6 +13,9 @@ import { MS_PER_DAY } from '@shared/constants/global/date/date'
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
 import { AccountTypeDetails } from '@shared/constants/global/account/accountDetails'
 
+// - Util's Imports
+import { formatMoney, roundMoney } from '@shared/utils/format/money'
+
 // - Type's Imports
 import { AccountDetails } from '@shared/types/global/account/accountTypeType'
 
@@ -113,6 +116,38 @@ export class AccountMetricsService {
 			...account,
 			AccountDetails: this.detailsFor(account)
 		}))
+	}
+
+	/**
+	 * Colour for the bar of a credit line: green under half the limit, amber up
+	 * to 80 percent, red above it. A literal class name, so Tailwind finds it.
+	 *
+	 * @public
+	 * @param {number} usagePercent - Share of the line already used.
+	 * @returns {string}
+	 */
+	public usageClass(usagePercent: number): string {
+		if (usagePercent >= 80) return 'bg-danger'
+		if (usagePercent >= 50) return 'bg-warning'
+
+		return 'bg-success'
+	}
+
+	/**
+	 * How an account is left after money enters or leaves it, in words.
+	 *
+	 * @public
+	 * @param {Account} account - Account that changes.
+	 * @param {number} delta - Money that enters (positive) or leaves (negative).
+	 * @returns {string}
+	 */
+	public outcomeOf(account: Account, delta: number): string {
+		if (!this.isCredit(account)) return $localize`${account.name} quedará en ${formatMoney(roundMoney(this.toNumber(account.balance) + delta))}`
+
+		const debt: number = roundMoney(this.toNumber(account.creditUsed) - delta)
+		if (debt < 0) return $localize`${account.name} quedará con ${formatMoney(-debt)} a favor`
+
+		return debt === 0 ? $localize`${account.name} quedará sin deuda` : $localize`${account.name} quedará debiendo ${formatMoney(debt)}`
 	}
 
 	/**
