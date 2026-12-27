@@ -32,6 +32,7 @@ import { ApplicationComponent } from '@content/components/pages/dashboard/settin
 import { CategoriesComponent } from '@content/components/pages/dashboard/settings/categories/categories.component'
 import { ScheduledJobsComponent } from '@content/components/pages/dashboard/settings/scheduled-jobs/scheduled-jobs.component'
 import { TwoFactorComponent } from '@content/components/pages/dashboard/settings/two-factor/two-factor.component'
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
@@ -57,7 +58,7 @@ import { accentName, appearance } from '@shared/interfaces/appearance/appearance
 import { APP_REGION } from '@shared/constants/global/locale/locale'
 import { CURRENCY_OPTIONS, LANGUAGE_OPTIONS } from '@shared/constants/global/locale/regionOptions'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
-import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZE_MAX, FONT_SIZE_MIN } from '@shared/constants/global/appearance/appearance'
+import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 
 // - Validator's Imports
@@ -65,6 +66,9 @@ import { passwordMatchValidator, passwordValidator } from '@shared/validators/fo
 
 /** The sections of the screen, one visible at a time. */
 type settingsSection = 'profile' | 'security' | 'appearance' | 'categories' | 'jobs' | 'application'
+
+/** Years back the calendar of an empty birthday opens at. */
+const ADULT_AGE: number = 25
 
 /** One entry of the section menu. */
 interface settingsMenuItem {
@@ -92,6 +96,7 @@ interface settingsMenuItem {
 		CommonModule,
 		FormsModule,
 		ReactiveFormsModule,
+		DateFieldComponent,
 		PasswordRulesComponent,
 		FontAwesomeModule,
 		UserAvatarComponent,
@@ -146,11 +151,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	]
 
 	public readonly accents = ACCENTS
-	public readonly fontSizeMin: number = FONT_SIZE_MIN
-	public readonly fontSizeMax: number = FONT_SIZE_MAX
+	public readonly fontSizes = FONT_SIZES
 
-	/** Latest birthday the date input offers: today. */
+	/** Latest birthday the calendar offers: today. */
 	public readonly today: string = toInputDate(new Date())
+
+	/** Where the calendar of an empty birthday opens: nobody was born this month. */
+	public readonly adultBirthday: string = toInputDate(new Date(new Date().getFullYear() - ADULT_AGE, 0, 1))
 
 	//+====================== FORMS =======================+\\
 	public readonly profileForm = this.formBuilder.nonNullable.group({
@@ -478,6 +485,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public setFontSize(fontSize: number): void {
 		this.appearanceService.update({ fontSize: fontSize })
+	}
+
+	/**
+	 * How much of the line is behind the chosen size.
+	 *
+	 * @public
+	 * @returns {number} From 0 to 100.
+	 */
+	public get fontSizeProgress(): number {
+		return (this.fontSizes.findIndex(({ value }) => value === this.appearance.fontSize) / (this.fontSizes.length - 1)) * 100
 	}
 
 	/**
