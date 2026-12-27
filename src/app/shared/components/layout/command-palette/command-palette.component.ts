@@ -11,9 +11,13 @@ import {
 	faArrowRightArrowLeft,
 	faArrowTrendDown,
 	faArrowTrendUp,
+	faBell,
 	faCalendarCheck,
+	faFileArrowUp,
+	faIcons,
 	faLock,
 	faMagnifyingGlass,
+	faMicrophone,
 	faPalette,
 	faPlus,
 	faWallet
@@ -335,6 +339,22 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				run: () => this.quickActions.addTransaction()
 			},
 			{
+				id: 'search-action-voice',
+				icon: faMicrophone,
+				title: $localize`Registrar con voz`,
+				detail: $localize`Di qué pagaste y se llena el formulario`,
+				haystack: this.normalize($localize`registrar con voz hablar dictar micrófono transacción gasto ingreso`),
+				run: () => this.quickActions.addByVoice()
+			},
+			{
+				id: 'search-action-import',
+				icon: faFileArrowUp,
+				title: $localize`Importar estado de cuenta`,
+				detail: $localize`Traer los movimientos de un CSV o Excel del banco`,
+				haystack: this.normalize($localize`importar estado de cuenta banco csv excel subir archivo movimientos`),
+				run: () => this.quickActions.importStatement()
+			},
+			{
 				id: 'search-action-transfer',
 				icon: faArrowRightArrowLeft,
 				title: $localize`Transferir entre cuentas`,
@@ -357,6 +377,22 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 				detail: $localize`Configuración · Programados`,
 				haystack: this.normalize($localize`movimientos programados programar nómina quincena renta suscripción automático recurrente jobs`),
 				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'jobs' } })
+			},
+			{
+				id: 'search-action-categories',
+				icon: faIcons,
+				title: $localize`Mis categorías`,
+				detail: $localize`Configuración · Categorías`,
+				haystack: this.normalize($localize`mis categorías propias crear nueva categoría`),
+				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'categories' } })
+			},
+			{
+				id: 'search-action-notices',
+				icon: faBell,
+				title: $localize`Avisos e instalación`,
+				detail: $localize`Configuración · Aplicación`,
+				haystack: this.normalize($localize`avisos notificaciones instalar aplicación app teléfono celular`),
+				run: () => this.router.navigate([APP_ROUTES.settings], { queryParams: { section: 'application' } })
 			},
 			{
 				id: 'search-action-password',
