@@ -19,12 +19,36 @@
 				@for (col of columns; track $index) {
 					@if (rowData[col.field].typeRow === typeRow.STRING) {
 						<td role="cell" [attr.data-label]="col.header">
-							{{ rowData[col.field].value }}
+							<ng-container
+								[ngTemplateOutlet]="lines"
+								[ngTemplateOutletContext]="{ $implicit: rowData[col.field].value, detail: rowData[col.field].detail }"
+							/>
 						</td>
 					}
+					<!-- With a detail, the hour goes under the day -->
 					@if (rowData[col.field].typeRow === typeRow.DATE) {
 						<td role="cell" [attr.data-label]="col.header">
-							{{ rowData[col.field].value | dateFormat }}
+							<ng-container
+								[ngTemplateOutlet]="lines"
+								[ngTemplateOutletContext]="{
+									$implicit: rowData[col.field].value | dateFormat: (rowData[col.field].detail ? 'date' : 'dateTime'),
+									detail: rowData[col.field].detail
+								}"
+							/>
+						</td>
+					}
+					@if (rowData[col.field].typeRow === typeRow.CATEGORY) {
+						<td role="cell" [attr.data-label]="col.header">
+							<div class="flex min-w-0 flex-col max-sm:items-end">
+								<app-category-label
+									[name]="rowData[col.field].value"
+									[idCategoryType]="rowData[col.field].category?.idCategoryType ?? null"
+									[isOwn]="rowData[col.field].category?.isOwn ?? false"
+								/>
+								@if (rowData[col.field].detail) {
+									<span class="pl-4 text-xs text-base-color-secundary">{{ rowData[col.field].detail }}</span>
+								}
+							</div>
 						</td>
 					}
 					@if (rowData[col.field].typeRow === typeRow.NUMBER) {
@@ -76,3 +100,13 @@
 		</ng-template>
 	</p-table>
 </div>
+
+<!-- A value, with something smaller under it when there is more to say -->
+<ng-template #lines let-value let-detail="detail">
+	<div class="flex min-w-0 flex-col">
+		<span>{{ value }}</span>
+		@if (detail) {
+			<span class="text-xs text-base-color-secundary">{{ detail }}</span>
+		}
+	</div>
+</ng-template>
