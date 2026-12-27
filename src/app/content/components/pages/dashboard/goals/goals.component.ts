@@ -25,6 +25,7 @@ import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Util's Imports
@@ -79,7 +80,7 @@ const PACE_TOLERANCE: number = 15
 @Component({
 	selector: 'app-goals',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, DateFieldComponent, SkeletonModule, ToastModule, TooltipModule],
 	templateUrl: './goals.component.html',
 	styleUrl: './goals.component.scss'
 })
