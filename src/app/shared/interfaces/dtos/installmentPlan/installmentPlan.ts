@@ -19,6 +19,10 @@ export interface installmentPlan {
 	accountName: string
 	idCategory: number
 	categoryName: string
+	/** True when the user created the category: it reads as they wrote it, in any language */
+	isOwnCategory: boolean
+	/** Its type, which is what gives it a colour */
+	idCategoryType: number
 	description: string
 	totalAmount: number
 	months: number
