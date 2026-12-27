@@ -1,7 +1,7 @@
 // - Angular Imports
 import { Component, HostListener, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormsModule } from '@angular/forms'
+import { FormControl } from '@angular/forms'
 import { ActivatedRoute, ParamMap, Router } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switchMap } from 'rxjs'
 
@@ -15,11 +15,13 @@ import {
 	faArrowTrendUp,
 	faCalendarDay,
 	faCheck,
+	faCreditCard,
 	faFileArrowDown,
 	faFileArrowUp,
 	faFileExcel,
 	faFilePdf,
 	faFilterCircleXmark,
+	faIcons,
 	faImage,
 	faMagnifyingGlass,
 	faPen,
@@ -38,12 +40,16 @@ import { TooltipModule } from 'primeng/tooltip'
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { FullCalendarComponent } from '@shared/components/data/full-calendar/full-calendar.component'
+import { InputComponent } from '@shared/components/form/input/input.component'
+import { InputSelectComponent } from '@shared/components/form/input-select/input-select.component'
 import { ReceiptViewerComponent } from '@shared/components/media/receipt-viewer/receipt-viewer.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
 // - Util's Imports
 import { roundMoney } from '@shared/utils/format/money'
-import { buildMonthPeriod } from '@shared/utils/date/date'
+import { buildMonthPeriod, toInputDate } from '@shared/utils/date/date'
+import { categoryColor } from '@shared/utils/color/categoryColor'
+import { categoryCell } from '@shared/utils/table/transactionCells'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
@@ -68,6 +74,7 @@ import { transactionListItem } from '@shared/interfaces/dtos/transaction/transac
 import { transferListItem } from '@shared/interfaces/dtos/transfer/transfer'
 import { ledgerEntry, ledgerFilters, ledgerPayload, ledgerTotals, transactionDirection } from '@shared/interfaces/dtos/transaction/ledger'
 import { movementReport, reportRow } from '@shared/interfaces/report/movementReport'
+import { calendarDay, calendarMark } from '@shared/interfaces/components/data/calendar/calendarDay'
 import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
 import { dataColumn, typeRow } from '@shared/interfaces/components/data/table/tablePrimeNg'
 
@@ -88,6 +95,9 @@ const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 	amount: 6
 }
 
+/** Everything the period has. */
+const NO_FILTERS: Readonly<ledgerFilters> = { search: '', idAccount: null, idCategory: null, direction: 'all', day: null }
+
 /**
  * Transactions screen: the ledger.
  *
@@ -105,10 +115,11 @@ const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 	standalone: true,
 	imports: [
 		CommonModule,
-		FormsModule,
 		FontAwesomeModule,
 		CardComponent,
 		FullCalendarComponent,
+		InputComponent,
+		InputSelectComponent,
 		TableSimpleComponent,
 		ReceiptViewerComponent,
 		SkeletonModule,
@@ -141,6 +152,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		next: faAngleRight,
 		add: faPlus,
 		search: faMagnifyingGlass,
+		account: faCreditCard,
+		category: faIcons,
 		clear: faFilterCircleXmark,
 		income: faArrowTrendUp,
 		expense: faArrowTrendDown,
@@ -187,16 +200,26 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 	public totals: ledgerTotals = { income: 0, expense: 0, net: 0, count: 0 }
 
-	public filters: ledgerFilters = { search: '', idAccount: null, idCategory: null, direction: 'all', day: null }
+	public filters: ledgerFilters = { ...NO_FILTERS }
 
-	public accountOptions: Array<{ label: string; value: number }> = []
-	public categoryOptions: Array<{ label: string; value: number }> = []
+	/** The filters that are fields. What they hold goes to `filters`. */
+	public readonly controls = {
+		search: new FormControl<string>(NO_FILTERS.search, { nonNullable: true }),
+		idAccount: new FormControl<number | null>(NO_FILTERS.idAccount),
+		idCategory: new FormControl<number | null>(NO_FILTERS.idCategory)
+	}
+
+	public accounts: Account[] = []
+	public categories: category[] = []
 
 	public dataTable: Partial<tableTransaction>[] = []
 	public columnTable: dataColumn<typetableTransaction>[] = []
 
-	/** One marker per day of the month, for the calendar. */
-	public calendarEvents: Array<{ title: string; start: string; allDay: boolean; className: string }> = []
+	/** The days with movement, for the calendar. */
+	public calendarDays: calendarDay[] = []
+
+	/** The types of category of the month, to know what each colour means. */
+	public calendarLegend: calendarMark[] = []
 
 	private idUser: number = 0
 	private readonly subscriptions: Subscription = new Subscription()
@@ -210,6 +233,9 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.period = buildMonthPeriod(new Date())
+		this.subscriptions.add(this.controls.search.valueChanges.subscribe((search: string) => this.changeFilters({ search })))
+		this.subscriptions.add(this.controls.idAccount.valueChanges.subscribe((idAccount: number | null) => this.changeFilters({ idAccount })))
+		this.subscriptions.add(this.controls.idCategory.valueChanges.subscribe((idCategory: number | null) => this.changeFilters({ idCategory })))
 		this.subscriptions.add(this.route.queryParamMap.subscribe((params: ParamMap) => this.applyParams(params)))
 
 		this.subscriptions.add(
@@ -304,7 +330,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Recomputes the visible rows. Bound to every filter control.
+	 * Recomputes the visible rows.
 	 *
 	 * @public
 	 * @returns {void}
@@ -323,7 +349,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public clearFilters(): void {
-		this.filters = { search: '', idAccount: null, idCategory: null, direction: 'all', day: null }
+		this.setFilters(NO_FILTERS)
 		this.applyFilters()
 	}
 
@@ -369,6 +395,32 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 	//&===================== PRIVATE ======================&\\
 	/**
+	 * Changes some of the filters and what they leave visible.
+	 *
+	 * @private
+	 * @param {Partial<ledgerFilters>} changes - The ones that change.
+	 * @returns {void}
+	 */
+	private changeFilters(changes: Partial<ledgerFilters>): void {
+		this.filters = { ...this.filters, ...changes }
+		this.applyFilters()
+	}
+
+	/**
+	 * Replaces every filter, and what its fields show with it.
+	 *
+	 * @private
+	 * @param {ledgerFilters} filters - The new ones.
+	 * @returns {void}
+	 */
+	private setFilters(filters: ledgerFilters): void {
+		this.filters = { ...filters }
+		this.controls.search.setValue(filters.search, { emitEvent: false })
+		this.controls.idAccount.setValue(filters.idAccount, { emitEvent: false })
+		this.controls.idCategory.setValue(filters.idCategory, { emitEvent: false })
+	}
+
+	/**
 	 * Applies what the address asks for: an account, a month or a text to look
 	 * for. Cards and the search of the navbar arrive this way.
 	 *
@@ -385,13 +437,11 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 		const idAccount: number = Number(params.get('idAccount'))
 
-		this.filters = {
+		this.setFilters({
+			...NO_FILTERS,
 			search: params.get('search') ?? '',
-			idAccount: Number.isInteger(idAccount) && idAccount > 0 ? idAccount : null,
-			idCategory: null,
-			direction: 'all',
-			day: null
-		}
+			idAccount: Number.isInteger(idAccount) && idAccount > 0 ? idAccount : null
+		})
 		this.period = buildMonthPeriod(this.readMonth(params.get('month')))
 
 		this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true })
@@ -442,9 +492,10 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	private apply(result: ledgerPayload): void {
 		this.entries = this.toEntries(result.movements, result.transfers)
-		this.accountOptions = result.accounts.map((account: Account) => ({ label: account.name, value: account.id }))
-		this.categoryOptions = result.categories.map((item: category) => ({ label: item.name, value: item.id }))
-		this.calendarEvents = this.buildCalendarEvents(result.movements)
+		this.accounts = result.accounts
+		this.categories = result.categories
+		this.calendarDays = this.buildCalendarDays(result.movements)
+		this.calendarLegend = this.marksOf(result.movements)
 
 		this.applyFilters()
 		this.isLoading = false
@@ -558,7 +609,10 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 			return {
 				transactionDate: { value: entry.date, typeRow: typeRow.DATE },
 				description: { value: texts.description, typeRow: typeRow.STRING },
-				nameCategory: { value: texts.category, typeRow: typeRow.STRING },
+				nameCategory:
+					entry.kind === 'transfer'
+						? { value: texts.category, typeRow: typeRow.CATEGORY, category: { idCategoryType: null, isOwn: false } }
+						: categoryCell(entry.item),
 				nameAccount: { value: texts.account, typeRow: typeRow.STRING },
 				amount:
 					entry.kind === 'transfer'
@@ -574,7 +628,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * One marker per day that had movement, showing that day's net.
+	 * The days that had movement: the net of each one, and the colours of the
+	 * types of its categories.
 	 *
 	 * The calendar is not a second chart of the same thing: it is the way to
 	 * reach a day. Clicking one filters the table, so the markers only need to
@@ -582,22 +637,45 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 *
 	 * @private
 	 * @param {transactionListItem[]} items - Movements of the period.
-	 * @returns {Array<{ title: string, start: string, allDay: boolean, className: string }>}
+	 * @returns {calendarDay[]}
 	 */
-	private buildCalendarEvents(items: transactionListItem[]): Array<{ title: string; start: string; allDay: boolean; className: string }> {
-		const perDay = new Map<string, number>()
+	private buildCalendarDays(items: transactionListItem[]): calendarDay[] {
+		const itemsByDay = new Map<string, transactionListItem[]>()
 
 		for (const item of items) {
-			const key: string = this.dayKey(new Date(item.transactionDate))
-			perDay.set(key, (perDay.get(key) ?? 0) + (item.isIncome ? item.amount : -item.amount))
+			const key: string = toInputDate(new Date(item.transactionDate))
+			itemsByDay.set(key, [...(itemsByDay.get(key) ?? []), item])
 		}
 
-		return Array.from(perDay.entries()).map(([day, net]: [string, number]) => ({
-			title: this.compactAmount(net),
-			start: day,
-			allDay: true,
-			className: net >= 0 ? 'dot-event' : 'dot-event other'
-		}))
+		return Array.from(itemsByDay.entries()).map(([start, dayItems]: [string, transactionListItem[]]) => {
+			const net: number = roundMoney(dayItems.reduce((sum: number, item) => sum + (item.isIncome ? item.amount : -item.amount), 0))
+
+			return { start, title: this.compactAmount(net), isPositive: net >= 0, marks: this.marksOf(dayItems) }
+		})
+	}
+
+	/**
+	 * The types of category of some movements, once each and the ones with more
+	 * money first.
+	 *
+	 * @private
+	 * @param {transactionListItem[]} items - Movements to look at.
+	 * @returns {calendarMark[]}
+	 */
+	private marksOf(items: transactionListItem[]): calendarMark[] {
+		const marks = new Map<number, calendarMark & { total: number }>()
+
+		for (const { idCategoryType, categoryTypeName, amount } of items) {
+			marks.set(idCategoryType, {
+				name: categoryTypeName,
+				color: categoryColor(idCategoryType),
+				total: (marks.get(idCategoryType)?.total ?? 0) + amount
+			})
+		}
+
+		return Array.from(marks.values())
+			.sort((first, second) => second.total - first.total)
+			.map(({ name, color }) => ({ name, color }))
 	}
 
 	/**
@@ -638,22 +716,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 * @returns {boolean}
 	 */
 	private isSameDay(first: Date, second: Date): boolean {
-		return this.dayKey(first) === this.dayKey(second)
-	}
-
-	/**
-	 * YYYY-MM-DD key for a date, in local time. Built by hand rather than with
-	 * toISOString, which would shift the day for anyone behind UTC.
-	 *
-	 * @private
-	 * @param {Date} date - Date to key.
-	 * @returns {string}
-	 */
-	private dayKey(date: Date): string {
-		const month: string = String(date.getMonth() + 1).padStart(2, '0')
-		const day: string = String(date.getDate()).padStart(2, '0')
-
-		return `${date.getFullYear()}-${month}-${day}`
+		return toInputDate(first) === toInputDate(second)
 	}
 
 	/**
@@ -682,6 +745,27 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	public addTransaction(): void {
 		this.quickActions.addTransaction()
+	}
+
+	/**
+	 * Opens the form of a new transaction on a day of the calendar. A day that
+	 * has not come has no movements yet: those are scheduled.
+	 *
+	 * @public
+	 * @param {Date} day - Day it happened.
+	 * @returns {void}
+	 */
+	public addTransactionOn(day: Date): void {
+		if (toInputDate(day) > toInputDate(new Date())) {
+			this.toastMessage.add(
+				'info',
+				$localize`Ese día todavía no llega`,
+				$localize`Para dejarlo listo desde ahora, créalo en Configuración, en Programados.`
+			)
+			return
+		}
+
+		this.quickActions.addTransactionOn(day)
 	}
 
 	/**
@@ -774,7 +858,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 */
 	private buildReport(): movementReport {
 		const { income, expense, net, count } = this.totals
-		const month: string = this.dayKey(this.period.from).slice(0, 7)
+		const month: string = toInputDate(this.period.from).slice(0, 7)
 
 		return {
 			title: $localize`Movimientos de ${this.period.label}`,
@@ -812,8 +896,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		}
 
 		return [
-			this.accountOptions.find((option) => option.value === idAccount)?.label ?? '',
-			this.categoryOptions.find((option) => option.value === idCategory)?.label ?? '',
+			this.accounts.find(({ id }: Account) => id === idAccount)?.name ?? '',
+			this.categories.find(({ id }: category) => id === idCategory)?.name ?? '',
 			directions[direction],
 			this.dayLabel,
 			search.trim() === '' ? '' : `"${search.trim()}"`
