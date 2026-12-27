@@ -6,6 +6,7 @@ import { take, takeUntil } from 'rxjs'
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
 // - Interface's Imports
+import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 
 // - Service's Imports
@@ -14,6 +15,9 @@ import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.serv
 
 /** Width of the form dialogs at each screen size. */
 const DIALOG_CLASS: string = 'max-w-6xl w-1/2 max-2xl:w-4/6 max-xl:w-10/12 max-lg:w-5/6 max-md:w-11/12 max-sm:w-11/12'
+
+/** For the ones with a single thing to do */
+const SMALL_DIALOG_CLASS: string = 'w-full max-w-lg max-sm:w-11/12'
 
 /**
  * Opens the forms that register something, from wherever they are asked for,
@@ -35,13 +39,44 @@ export class QuickActionsService {
 	private isOpen: boolean = false
 
 	/**
-	 * Opens the transaction form.
+	 * Opens the form of a new transaction.
+	 *
+	 * @public
+	 * @param {transactionDraft} draft - What is already known of it.
+	 * @returns {Promise<void>}
+	 */
+	public async addTransaction(draft?: transactionDraft): Promise<void> {
+		await this.openTransaction({
+			header: draft === undefined ? $localize`Nueva transacción` : $localize`Confirma la transacción`,
+			data: { draft }
+		})
+	}
+
+	/**
+	 * Listens to a transaction, and opens the form with what it understood.
 	 *
 	 * @public
 	 * @returns {Promise<void>}
 	 */
-	public async addTransaction(): Promise<void> {
-		await this.openTransaction({ header: $localize`Nueva transacción` })
+	public async addByVoice(): Promise<void> {
+		await this.open(
+			async () => (await import('@shared/components/form-templates/transaction/voice-entry/voice-entry.component')).VoiceEntryComponent,
+			{ header: $localize`Registrar con voz`, styleClass: SMALL_DIALOG_CLASS }
+		)
+	}
+
+	/**
+	 * Brings the movements of a bank statement.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async importStatement(): Promise<void> {
+		await this.open(
+			async () =>
+				(await import('@shared/components/form-templates/transaction/statement-import/statement-import.component')).StatementImportComponent,
+			{ header: $localize`Importar estado de cuenta` }
+		)
 	}
 
 	/**
@@ -112,13 +147,14 @@ export class QuickActionsService {
 		try {
 			const form: Type<unknown> = await load()
 
-			const dialog: DynamicDialogRef = this.dialogService.open(form, { ...config, styleClass: DIALOG_CLASS })
+			const dialog: DynamicDialogRef = this.dialogService.open(form, { styleClass: DIALOG_CLASS, ...config })
 
 			this.protect(dialog)
 
-			dialog.onClose.pipe(take(1)).subscribe((result: { register: boolean } | undefined) => {
+			dialog.onClose.pipe(take(1)).subscribe((result: { register?: boolean; draft?: transactionDraft } | undefined) => {
 				this.isOpen = false
 				if (result?.register === true) this.dataEvents.notify()
+				if (result?.draft !== undefined) this.addTransaction(result.draft)
 			})
 		} catch (error) {
 			this.isOpen = false
