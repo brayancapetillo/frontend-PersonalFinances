@@ -1,0 +1,89 @@
+<app-card [customClasses]="'px-6 py-4'">
+	<div class="flex flex-wrap items-center gap-2">
+		<fa-icon class="text-base-color-secundary" [icon]="icons.projection" />
+		<h4 i18n aria-level="2" class="!text-base-color-secundary">Cómo cerrarás el mes</h4>
+	</div>
+
+	@if (isLoading) {
+		<p-skeleton height="8rem" borderRadius="0.75rem" styleClass="mt-4" />
+	} @else if (projection === null) {
+		<p i18n class="py-8 text-center text-sm text-base-color-secundary">No pudimos calcularlo. Inténtalo de nuevo más tarde.</p>
+	} @else {
+		<div class="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 max-lg:grid-cols-1">
+			<!-- ---------- THE FIGURE ---------- -->
+			<div class="flex flex-col gap-3">
+				<div class="flex flex-col">
+					<span i18n class="text-sm text-base-color-secundary">Saldo estimado al {{ toDate(projection.until) | date: 'd MMMM' }}</span>
+					<span class="text-3xl font-semibold" [ngClass]="projection.projected < 0 ? 'text-danger' : 'text-base-color'">
+						{{ projection.projected | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+					</span>
+					<div class="flex flex-wrap gap-x-2 text-sm text-base-color-secundary">
+						<span i18n>Hoy tienes {{ projection.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} en débito y efectivo</span>
+						@if (change !== 0) {
+							<span class="font-semibold" [ngClass]="change < 0 ? 'text-danger' : 'text-success'"
+								>{{ change > 0 ? '+' : '' }}{{ change | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span
+							>
+						}
+					</div>
+				</div>
+
+				@if (projection.lowest; as lowest) {
+					<p class="flex items-start gap-2 text-sm" [ngClass]="lowest.balance < 0 ? 'font-semibold text-danger' : 'text-base-color-secundary'">
+						@if (lowest.balance < 0) {
+							<fa-icon [icon]="icons.warning" />
+						}
+						<span i18n>
+							El {{ toDate(lowest.day) | date: 'd MMM' }} será tu punto más bajo:
+							{{ lowest.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+						</span>
+					</p>
+				}
+				@if (cardPayments > 0) {
+					<p i18n class="text-sm text-base-color-secundary">
+						Si además pagas {{ cardPayments | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} de tus tarjetas, te quedarían
+						<span class="font-semibold" [ngClass]="afterCards < 0 ? 'text-danger' : 'text-base-color'">{{
+							afterCards | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+						}}</span>
+					</p>
+				}
+			</div>
+
+			<!-- ---------- WHAT IT COUNTS ON ---------- -->
+			@if (movements.length > 0) {
+				<div class="flex flex-col gap-3">
+					<ul class="flex flex-col gap-3">
+						@for (movement of movements; track $index) {
+							<li class="flex items-center gap-4 text-sm">
+								<span class="mp-chip w-20 shrink-0 text-center text-base-color-secundary">{{ toDate(movement.day) | date: 'd MMM' }}</span>
+								<span class="min-w-0 flex-1 truncate text-base-color" [title]="movement.name">{{ movement.name }}</span>
+								<span class="shrink-0 font-semibold" [ngClass]="movement.amount < 0 ? 'text-danger' : 'text-success'">
+									{{ movement.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+								</span>
+								<span i18n-title title="Saldo después" class="w-28 shrink-0 text-right text-base-color-secundary max-xl:hidden">
+									{{ movement.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+								</span>
+							</li>
+						}
+					</ul>
+					@if (hiddenCount > 0) {
+						<span i18n class="text-xs text-base-color-secundary">y {{ hiddenCount }} más</span>
+					}
+					@if (projection.cardCharges > 0) {
+						<span i18n class="text-xs text-base-color-secundary">
+							Otros {{ projection.cardCharges | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} programados se cargarán a tus tarjetas.
+						</span>
+					}
+				</div>
+			} @else {
+				<div class="flex flex-col items-start justify-center gap-3">
+					<p i18n class="text-sm text-base-color-secundary">
+						No quedan movimientos programados este mes. Programa tu nómina y tus gastos fijos para que la estimación los cuente.
+					</p>
+					<a i18n class="mp-button mp-button-secondary px-4 py-2 text-sm" [routerLink]="routes.settings" [queryParams]="{ section: 'jobs' }"
+						>Ver programados</a
+					>
+				</div>
+			}
+		</div>
+	}
+</app-card>
