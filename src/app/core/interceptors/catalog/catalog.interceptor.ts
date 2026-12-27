@@ -8,11 +8,11 @@ import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 /** The lists whose own entries are the catalogue. */
 const CATALOG_ENDPOINTS: RegExp = /\/(category|categoryType|accountType)$/
 
-/** Fields that hold the name of an entry. */
-const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryName', 'categoryTypeName'])
+/** Fields that hold the name of an entry nobody can create. The one of a category depends on who did. */
+const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryTypeName'])
 
 /** Fields that hold a whole entry. */
-const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'categories'])
+const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'categories', 'byCategory'])
 
 /**
  * Copies a value with the names of the catalogues translated.
@@ -26,11 +26,12 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
 	if (value === null || typeof value !== 'object') return value
 
 	// The ones the user created already say what they wanted
-	const isShared: boolean = isEntry && !(value as { idUser?: number | null }).idUser
+	const { idUser, isOwnCategory } = value as { idUser?: number | null; isOwnCategory?: boolean }
+	const isShared: boolean = !idUser && isOwnCategory !== true
 
 	return Object.fromEntries(
 		Object.entries(value).map(([field, content]: [string, unknown]) => {
-			const isName: boolean = NAME_FIELDS.has(field) || (isShared && field === 'name')
+			const isName: boolean = NAME_FIELDS.has(field) || (isShared && (field === 'categoryName' || (isEntry && field === 'name')))
 
 			return [field, isName && typeof content === 'string' ? catalogLabel(content) : translate(content, ENTRY_FIELDS.has(field))]
 		})
