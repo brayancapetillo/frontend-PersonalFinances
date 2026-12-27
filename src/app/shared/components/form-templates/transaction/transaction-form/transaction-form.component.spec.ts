@@ -38,7 +38,7 @@ describe('TransactionFormComponent', () => {
 	const answer = (path: string, data: unknown): void => backend.expectOne((request) => request.url.endsWith(path)).flush({ success: true, data })
 
 	/** Opens the form with what its dialog gives it. */
-	const open = (data: { draft?: transactionDraft; transaction?: Partial<transactionListItem> }): void => {
+	const open = (data: { draft?: transactionDraft; transaction?: Partial<transactionListItem>; day?: Date }): void => {
 		TestBed.configureTestingModule({ imports: [TransactionFormComponent], providers: provideTesting() })
 		TestBed.inject(DynamicDialogConfig).data = data
 		TestBed.inject(UserService).setUser = { id: 1, name: 'Brayan' }
@@ -66,9 +66,26 @@ describe('TransactionFormComponent', () => {
 		expect(value.transactionDate?.toDateString()).toBe(draft.date.toDateString())
 	}))
 
+	it('should start on the day of the calendar it was opened from, without asking to save it', fakeAsync(() => {
+		open({ day: new Date(2026, 2, 5) })
+		const { value, dirty } = component.formTransaction
+
+		expect(value.transactionDate?.toDateString()).toBe(new Date(2026, 2, 5).toDateString())
+		expect(dirty).toBeFalse()
+	}))
+
+	it('should say how the account is left, by the type of the category', fakeAsync(() => {
+		open({ draft })
+		expect([component.isIncome, component.outcome]).toEqual([false, 'Nómina quedará en $750.00'])
+
+		component.formTransaction.controls.category.setValue(CATEGORIES[0])
+		expect([component.isIncome, component.outcome]).toEqual([true, 'Nómina quedará en $1,250.00'])
+	}))
+
 	it('should ask for what the draft does not say', fakeAsync(() => {
 		open({ draft: { ...draft, amount: null, idAccount: null } })
 		component.saveTransaction()
+		flush()
 
 		expect(component.formTransaction.valid).toBeFalse()
 		backend.expectNone((request) => request.method === 'POST')
