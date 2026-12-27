@@ -235,3 +235,11 @@
 	transition-duration: 0s !important;
 	animation-duration: 0ms !important;
 }
+
+/*
+ * FOCUS — the keyboard presses the button in instead of drawing a border around
+ * it. With high contrast the border of the browser stays: it is easier to see.
+ */
+html:not(.high-contrast) :is(.mp-button, .mp-icon-button, .mp-navbar-button, .mp-menu-item, .mp-popover-item):focus-visible {
+	@apply shadow-np-input-sm-focus-invert outline-none;
+}
