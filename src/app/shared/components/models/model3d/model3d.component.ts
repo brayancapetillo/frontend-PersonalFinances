@@ -28,7 +28,9 @@ export class Model3dComponent implements OnInit, OnDestroy {
 	private frame: number = 0
 
 	ngOnInit(): void {
-		this.initThree()
+		// The drawing is only decoration: the page works the same without it
+		if (!this.initThree()) return
+
 		this.animate()
 		this.setSize()
 	}
@@ -49,21 +51,27 @@ export class Model3dComponent implements OnInit, OnDestroy {
 		this.renderer?.dispose()
 	}
 
-	private initThree(): void {
+	/**
+	 * Prepares the scene and starts to load the model.
+	 *
+	 * @private
+	 * @returns {boolean} Whether it can be drawn.
+	 */
+	private initThree(): boolean {
 		const canvas = document.getElementById('container3d') as HTMLCanvasElement
-		if (!canvas) {
-			return
+		if (!canvas) return false
+
+		try {
+			this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true })
+		} catch {
+			// The browser has no 3D: no graphics card, or its acceleration is off
+			return false
 		}
 
 		this.scene = new THREE.Scene()
 
 		this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000)
 		this.camera.position.z = 10
-
-		this.renderer = new THREE.WebGLRenderer({
-			canvas: canvas,
-			alpha: true
-		})
 
 		const ambientLight = new THREE.AmbientLight(0xffffff, 2)
 		this.scene.add(ambientLight)
@@ -102,6 +110,8 @@ export class Model3dComponent implements OnInit, OnDestroy {
 		this.controls.dampingFactor = 0.25
 		this.controls.screenSpacePanning = false
 		this.controls.maxPolarAngle = Math.PI / 2
+
+		return true
 	}
 
 	private animate(): void {
@@ -129,7 +139,7 @@ export class Model3dComponent implements OnInit, OnDestroy {
 
 	private setSize(): void {
 		const container = document.getElementById('container-3d-login') as HTMLDivElement
-		if (!container) return
+		if (!container || !this.renderer) return
 
 		const scaleResize: number = container.offsetWidth * this.referenceScale
 		const positiony: number = -1 * scaleResize
