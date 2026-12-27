@@ -1,6 +1,6 @@
 # Roadmap de PersonalFinances
 
-Última actualización: 26 de diciembre de 2026. Cubre el frontend y el backend.
+Última actualización: 27 de diciembre de 2026. Cubre el frontend y el backend.
 
 ## Pendiente inmediato
 
@@ -80,11 +80,11 @@
 
 ## 6. Nube
 
-- [ ] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
-- [ ] Script de arranque de producción en el backend
-- [ ] Ambientes separados: desarrollo, pruebas y producción
+- [x] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
+- [x] Script de arranque de producción en el backend
+- [x] Ambientes separados: desarrollo, pruebas y producción
 - [ ] Probar la instalación y los avisos en un teléfono: necesitan HTTPS
 - [ ] Despliegue automático, HTTPS y secretos fuera del código
 - [ ] Respaldos automáticos de la base de datos, y probar que se pueden restaurar
 - [ ] Registro de errores y alertas
-- [ ] El backend debe estar siempre encendido: los programados dependen de él
+- [ ] El backend debe estar siempre encendido: los programados dependen de él. Ya se puede dejar como servicio en Windows: `npm run service:publish` y `npm run service:install` en el backend
