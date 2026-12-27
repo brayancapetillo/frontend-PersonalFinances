@@ -342,5 +342,10 @@
 				}
 			}
 		</div>
+
+		<!-- +============= PURCHASES IN INSTALLMENTS =============+ -->
+		@if (cyclesByAccount.size > 0) {
+			<app-installment-plans [accounts]="accounts" />
+		}
 	}
 </section>
