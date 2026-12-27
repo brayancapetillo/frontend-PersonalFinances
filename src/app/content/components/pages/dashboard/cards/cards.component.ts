@@ -29,6 +29,7 @@ import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
+import { InstallmentPlansComponent } from './installment-plans/installment-plans.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 import { AreaBumpChartComponent } from '@shared/components/chart/area-bump-chart/area-bump-chart.component'
@@ -95,6 +96,7 @@ const TOP_ACCOUNT_SERIES: number = 4
 		FontAwesomeModule,
 		CardComponent,
 		CreditCardComponent,
+		InstallmentPlansComponent,
 		AreaBumpChartComponent,
 		DottedBarChartComponent,
 		HalfDoughnutChartComponent,
