@@ -33,6 +33,7 @@ import { MS_PER_DAY } from '@shared/constants/global/date/date'
 import { BUDGET_WARNING_USAGE } from '@shared/constants/global/budget/budgetUsage'
 
 // - Component's Imports
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Util's Imports
@@ -92,7 +93,7 @@ const PACE_TOLERANCE: number = 10
 @Component({
 	selector: 'app-budgets',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, ToastModule, TooltipModule],
 	templateUrl: './budgets.component.html',
 	styleUrl: './budgets.component.scss'
 })
@@ -578,6 +579,8 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 					id: budget.id,
 					idCategory: budget.idCategory,
 					categoryName: budget.categoryName,
+					isOwnCategory: budget.isOwnCategory,
+					idCategoryType: budget.idCategoryType,
 					amount: budget.amount,
 					spent: budget.spent,
 					remaining: roundMoney(remaining),
