@@ -117,7 +117,7 @@
 					}
 					<div class="flex flex-col gap-2">
 						<label i18n class="mp-label" for="job-start">Empieza el</label>
-						<input id="job-start" type="date" class="mp-field" [min]="editingId === null ? today : ''" formControlName="startDate" />
+						<app-date-field inputId="job-start" [min]="editingId === null ? today : ''" formControlName="startDate" />
 						@if (!canAdvanceWeekend) {
 							<span i18n class="text-xs text-base-color-secundary">Se repite contando desde este día.</span>
 						}
@@ -196,7 +196,10 @@
 							</span>
 							<div class="flex min-w-0 flex-1 flex-col">
 								<h5 aria-level="3" class="truncate dark:!text-base-color">{{ job.name }}</h5>
-								<span class="truncate text-xs text-base-color-secundary">{{ job.accountName }} · {{ job.categoryName }}</span>
+								<span class="flex min-w-0 items-center gap-1 text-xs text-base-color-secundary">
+									<span class="truncate">{{ job.accountName }}</span> ·
+									<app-category-label [idCategoryType]="job.idCategoryType" [name]="job.categoryName" [isOwn]="job.isOwnCategory" />
+								</span>
 							</div>
 							<span class="shrink-0 text-lg font-semibold" [ngClass]="job.isIncome ? 'text-success' : 'text-danger'">
 								{{ (job.isIncome ? job.amount : -job.amount) | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
