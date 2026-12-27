@@ -21,5 +21,8 @@ export class InputNumberComponent {
 	@Input() label: string = ''
 	@Input({ required: false }) control!: FormControl
 	@Input({ required: true }) placeHolder!: string
-	@Input({ required: true }) icon!: IconDefinition
+	@Input() icon!: IconDefinition
+
+	/** Without the icon and the frame, for the figure a form is about. */
+	@Input() isLarge: boolean = false
 }
