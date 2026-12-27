@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs'
 // - Component's Imports
 import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.component'
 import { UnsavedChangesDialogComponent } from '@shared/components/layout/unsaved-changes-dialog/unsaved-changes-dialog.component'
+import { UpdateNoticeComponent } from '@shared/components/layout/update-notice/update-notice.component'
 import { NavbarComponent } from '@shared/components/layout/navbar/navbar.component'
 
 // - Constant's Imports
@@ -16,6 +17,7 @@ import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 
 // - Service's Imports
 import { ProfileService } from '@core/services/api/user/profile.service'
+import { NoticeService } from '@core/services/pwa/notice.service'
 
 /**
  * Dashboard component of the application.
@@ -31,13 +33,14 @@ import { ProfileService } from '@core/services/api/user/profile.service'
 @Component({
 	selector: 'app-dashboard',
 	standalone: true,
-	imports: [SidebarComponent, NavbarComponent, UnsavedChangesDialogComponent, RouterOutlet],
+	imports: [SidebarComponent, NavbarComponent, UnsavedChangesDialogComponent, UpdateNoticeComponent, RouterOutlet],
 	templateUrl: './dashboard.component.html',
 	styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly profileService: ProfileService = inject(ProfileService)
+	private readonly noticeService: NoticeService = inject(NoticeService)
 
 	@ViewChild('content', { static: true }) private readonly content!: ElementRef<HTMLElement>
 
@@ -60,6 +63,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnInit(): void {
 		this.subscriptions.add(this.profileService.load().subscribe())
+		this.noticeService.start()
 	}
 
 	/**
