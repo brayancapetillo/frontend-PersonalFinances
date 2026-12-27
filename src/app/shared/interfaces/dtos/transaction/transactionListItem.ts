@@ -23,4 +23,7 @@ export interface transactionListItem {
 	idAccount: number
 	accountName: string
 	bankName: string
+	/** Which payment it is of a purchase in installments; null in the rest. */
+	installment: { number: number; months: number } | null
+	hasReceipt: boolean
 }
