@@ -42,6 +42,38 @@ const WRONG_PASSWORD: customHttpErrorResponse = {
 }
 
 /**
+ * An error of the server that has something of its own to say.
+ *
+ * @param {number} status - Status it comes with.
+ * @param {string} message - Its message, in the words of the server.
+ * @param {string} customTitle - What happened.
+ * @param {string} customMessage - What to do about it.
+ * @returns {customHttpErrorResponse}
+ */
+const failure = (status: number, message: string, customTitle: string, customMessage: string): customHttpErrorResponse => ({
+	customTitle,
+	customMessage,
+	status,
+	error: { message, error: { status, name: 'HttpError' } }
+})
+
+/** The categories of the user can be deleted from another window */
+const CATEGORY_NOT_FOUND: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.NOT_FOUND,
+	'category not found',
+	$localize`La categoría ya no existe`,
+	$localize`Es posible que la hayas eliminado desde otra ventana. Recarga la página.`
+)
+
+/** One payment cannot change without the rest of its purchase */
+const IS_INSTALLMENT: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.CONFLICT,
+	'the transaction belongs to a purchase in installments',
+	$localize`Es parte de una compra a meses`,
+	$localize`Para quitarla, elimina la compra completa en Cuentas.`
+)
+
+/**
  * A code of the two-step verification that is wrong. The API answers with one
  * status when signing in and with another one inside the application.
  *
@@ -194,6 +226,79 @@ export class ErrorHandlerService {
 			title: $localize`Error al obtener las cuentas del usuario`,
 			errors: []
 		},
+		saveCategory: {
+			title: $localize`Error al guardar la categoría`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'a category with that name already exists',
+					$localize`Nombre ya usado`,
+					$localize`Ya tienes una categoría con ese nombre.`
+				),
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'a category in use cannot change between income and expense',
+					$localize`La categoría está en uso`,
+					$localize`Tiene movimientos, así que no puede pasar de gasto a ingreso ni al revés. Crea otra.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		deleteCategory: {
+			title: $localize`Error al eliminar la categoría`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'the category is in use',
+					$localize`La categoría está en uso`,
+					$localize`Cambia antes la categoría de sus movimientos, presupuestos y programados.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		getProjection: {
+			title: $localize`Error al calcular la proyección`,
+			errors: []
+		},
+		getInstallmentPlans: {
+			title: $localize`Error al obtener las compras a meses`,
+			errors: []
+		},
+		createInstallmentPlan: {
+			title: $localize`Error al guardar la compra a meses`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.BAD_REQUEST,
+					'installments need a credit card',
+					$localize`Necesita una tarjeta de crédito`,
+					$localize`Elige la tarjeta con la que hiciste la compra.`
+				),
+				CATEGORY_NOT_FOUND
+			]
+		},
+		deleteInstallmentPlan: {
+			title: $localize`Error al eliminar la compra a meses`,
+			errors: []
+		},
+		importTransactions: {
+			title: $localize`Error al importar`,
+			errors: [CATEGORY_NOT_FOUND]
+		},
+		receipt: {
+			title: $localize`Error con la foto del ticket`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.NOT_FOUND,
+					'receipt not found',
+					$localize`Este movimiento ya no tiene foto`,
+					$localize`Es posible que la hayas quitado desde otra ventana. Recarga la página.`
+				)
+			]
+		},
+		notices: {
+			title: $localize`Error con los avisos`,
+			errors: []
+		},
 		getTransactions: {
 			title: $localize`Error al obtener los movimientos`,
 			errors: []
@@ -201,6 +306,7 @@ export class ErrorHandlerService {
 		saveTransaction: {
 			title: $localize`Error al guardar el movimiento`,
 			errors: [
+				IS_INSTALLMENT,
 				{
 					customTitle: $localize`La cuenta ya no existe`,
 					customMessage: $localize`Elige otra cuenta para este movimiento.`,
@@ -242,6 +348,7 @@ export class ErrorHandlerService {
 		deleteTransaction: {
 			title: $localize`Error al eliminar el movimiento`,
 			errors: [
+				IS_INSTALLMENT,
 				{
 					customTitle: $localize`Este movimiento ya no existe`,
 					customMessage: $localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`,
@@ -555,7 +662,8 @@ export class ErrorHandlerService {
 				this.messagePNG.add('error', $localize`Error del servidor`, $localize`Algo falló de nuestro lado. Inténtalo de nuevo más tarde.`)
 			}
 
-			if (error.status === 0) {
+			// With the application installed, its service worker answers 504 when there is no connection
+			if (error.status === 0 || error.status === serverErrorStatusCodes.GATEWAY_TIMEOUT) {
 				this.messagePNG.add('error', $localize`Sin conexión`, $localize`No se pudo conectar con el servidor. Revisa tu conexión a internet.`)
 			}
 
