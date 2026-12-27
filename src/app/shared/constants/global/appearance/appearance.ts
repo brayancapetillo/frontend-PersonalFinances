@@ -3,8 +3,14 @@ import { accentOption, appearance } from '@shared/interfaces/appearance/appearan
 
 export const DEFAULT_APPEARANCE: appearance = { followSystem: false, accent: 'gold', fontSize: 16, reduceMotion: false, highContrast: false }
 
-export const FONT_SIZE_MIN: number = 14
-export const FONT_SIZE_MAX: number = 18
+/** The sizes of text, in pixels, from the smallest. */
+export const FONT_SIZES: ReadonlyArray<{ value: number; label: string }> = [
+	{ value: 14, label: $localize`Muy pequeño` },
+	{ value: 15, label: $localize`Pequeño` },
+	{ value: 16, label: $localize`Normal` },
+	{ value: 17, label: $localize`Grande` },
+	{ value: 18, label: $localize`Muy grande` }
+]
 
 export const ACCENTS: readonly accentOption[] = [
 	{ name: 'gold', label: $localize`Dorado`, color: 'var(--accent-gold)' },
