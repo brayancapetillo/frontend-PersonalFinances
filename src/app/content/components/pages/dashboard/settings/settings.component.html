@@ -35,12 +35,12 @@
 			@for (item of sections; track item.id) {
 				<button
 					type="button"
-					class="mp-menu-item"
+					class="mp-menu-item max-sm:gap-2 max-sm:px-2"
 					[ngClass]="{ 'mp-menu-item-active': section === item.id }"
 					[attr.aria-current]="section === item.id ? 'page' : null"
 					(click)="openSection(item.id)"
 				>
-					<span class="flex h-8 w-8 items-center justify-center rounded-lg shadow-np-input-sm"><fa-icon [icon]="item.icon" /></span
+					<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-np-input-sm"><fa-icon [icon]="item.icon" /></span
 					><span>{{ item.name }}</span>
 					<!-- Edits left behind in the profile stay visible from the other sections -->
 					@if (item.id === 'profile' && profileForm.dirty) {
@@ -551,8 +551,14 @@
 						</div>
 					</div>
 				}
+				@case ('categories') {
+					<app-categories />
+				}
 				@case ('jobs') {
 					<app-scheduled-jobs />
+				}
+				@case ('application') {
+					<app-application />
 				}
 			}
 		</div>
@@ -622,9 +628,16 @@
 					</button>
 					<span i18n class="text-xs text-base-color-secundary">Se aplica al momento y se guarda en este navegador.</span>
 				}
+				@case ('categories') {
+					<span i18n class="text-xs text-base-color-secundary">Aparecen junto a las incluidas en todos los formularios.</span>
+					<button i18n type="button" class="mp-button px-5 py-2 text-sm" (click)="addCategory()">Nueva categoría</button>
+				}
 				@case ('jobs') {
 					<span i18n class="text-xs text-base-color-secundary">Se registran solos aunque no tengas la aplicación abierta.</span>
 					<button i18n type="button" class="mp-button px-5 py-2 text-sm" (click)="addJob()">Nuevo programado</button>
+				}
+				@case ('application') {
+					<span i18n class="text-xs text-base-color-secundary">Solo cambia este dispositivo.</span>
 				}
 			}
 		</footer>
