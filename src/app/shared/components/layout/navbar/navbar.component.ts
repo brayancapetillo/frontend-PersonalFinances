@@ -19,6 +19,7 @@ import {
 	faCaretDown,
 	faLock,
 	faMagnifyingGlass,
+	faMicrophone,
 	faMoon,
 	faPalette,
 	faPlus,
@@ -94,6 +95,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 		search: faMagnifyingGlass,
 		add: faPlus,
 		transaction: faReceipt,
+		voice: faMicrophone,
 		transfer: faArrowRightArrowLeft,
 		account: faWallet,
 		light: faSun,
@@ -297,6 +299,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	public addTransaction(): void {
 		this.openMenu = null
 		this.quickActions.addTransaction()
+	}
+
+	/**
+	 * Listens to a transaction.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public addByVoice(): void {
+		this.openMenu = null
+		this.quickActions.addByVoice()
 	}
 
 	/**
