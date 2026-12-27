@@ -12,6 +12,10 @@ import { faArrowTrendDown, faArrowTrendUp, faCheck, faPen, faTrash, faXmark } fr
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
 
+// - Component's Imports
+import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
+import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
+
 // - Constant's Imports
 import { APP_LOCALE, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 import { QUICK_ACTION } from '@shared/constants/global/routes/quickAction'
@@ -55,7 +59,7 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 @Component({
 	selector: 'app-scheduled-jobs',
 	standalone: true,
-	imports: [CommonModule, FormsModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule],
+	imports: [CommonModule, FormsModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule, CategoryLabelComponent, DateFieldComponent],
 	templateUrl: './scheduled-jobs.component.html'
 })
 export class ScheduledJobsComponent implements OnInit, OnDestroy {
