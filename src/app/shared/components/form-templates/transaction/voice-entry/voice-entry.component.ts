@@ -34,7 +34,9 @@ import { readTransaction } from '@shared/utils/voice/spokenTransaction'
 
 const ERROR_TEXTS: Record<speechError, string> = {
 	denied: $localize`El navegador no tiene permiso para usar el micrófono. Dáselo desde el candado de la barra de direcciones, o escribe la frase.`,
-	silence: $localize`No se escuchó nada. Inténtalo otra vez, o escribe la frase.`,
+	microphone: $localize`No se encontró un micrófono que funcione. Conecta uno, revisa que Windows no lo tenga bloqueado, o escribe la frase.`,
+	service: $localize`El servicio de voz de este navegador no respondió. Pasa sobre todo en Opera, Edge y Brave: abre la aplicación en Chrome, o escribe la frase.`,
+	silence: $localize`No se oyó nada. Revisa que el navegador use el micrófono correcto e inténtalo otra vez, o escribe la frase.`,
 	offline: $localize`Hace falta internet para entender la voz. También puedes escribir la frase.`,
 	unknown: $localize`No se pudo escuchar. Inténtalo otra vez, o escribe la frase.`
 }
