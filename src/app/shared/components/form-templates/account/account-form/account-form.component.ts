@@ -1,13 +1,10 @@
-// -Core Angular imports
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
-import { Component, inject, OnInit, OnDestroy } from '@angular/core'
+// - Angular Imports
+import { CommonModule } from '@angular/common'
+import { Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core'
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
+import { firstValueFrom, Subscription } from 'rxjs'
 
-// -PrimeNG UI components imports
-import { InputMaskModule } from 'primeng/inputmask'
-import { CalendarModule } from 'primeng/calendar'
-import { DropdownModule } from 'primeng/dropdown'
-
-// -FontAwesome imports
+// - FontAwesome Imports
 import {
 	faBuildingColumns,
 	faBusinessTime,
@@ -15,202 +12,375 @@ import {
 	faCoins,
 	faCreditCard,
 	faHashtag,
-	faScaleBalanced,
+	faMoneyBillWave,
 	faSignature,
 	faWallet
 } from '@fortawesome/free-solid-svg-icons'
 
-// -Custom components and shared modules imports
-import { InputNumberComponent } from '@shared/components/form/input-number/input-number.component'
-import { InputSelectComponent } from '@shared/components/form/input-select/input-select.component'
-import { InputDateComponent } from '@shared/components/form/input-date/input-date.component'
-import { InputMaskComponent } from '@shared/components/form/input-mask/input-mask.component'
-import { InputComponent } from '@shared/components/form/input/input.component'
-
-// -Model's imports
-import { AccountType } from '@shared/models/accountType/accountType'
-import { Bank } from '@shared/models/bank/bank'
-import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
-import { BankService } from '@core/services/api/bank/bank.service'
-import { firstValueFrom, Subscription } from 'rxjs'
-import { ToastMessageService } from '@core/services/messageService/toast-message.service'
-import { AccountTypeService } from '@core/services/api/accountType/account-type.service'
-import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
-import { ValidateFormService } from '@shared/services/forms/validate-form.service'
-import { registerAccountDTO } from '@shared/interfaces/dtos/account/registerAccountDTO'
-import { successResponse } from '@shared/interfaces/api/successResponse'
-import { Account } from '@shared/models/account/account'
-import { AccountService } from '@core/services/api/account/account.service'
+// - PrimeNG Imports
 import { DynamicDialogRef } from 'primeng/dynamicdialog'
 
-// -Service's imports
+// - Component's Imports
+import { ChoiceFieldComponent } from '@shared/components/form/choice-field/choice-field.component'
+import { FormFieldComponent } from '@shared/components/form/form-field/form-field.component'
+import { InputComponent } from '@shared/components/form/input/input.component'
+import { InputDateComponent } from '@shared/components/form/input-date/input-date.component'
+import { InputMaskComponent } from '@shared/components/form/input-mask/input-mask.component'
+import { InputNumberComponent } from '@shared/components/form/input-number/input-number.component'
+import { InputSelectComponent } from '@shared/components/form/input-select/input-select.component'
+import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
 
+// - Constant's Imports
+import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
+
+// - Interface's Imports
+import { successResponse } from '@shared/interfaces/api/successResponse'
+import { choiceOption } from '@shared/interfaces/components/form/choiceOption'
+import { dataAccountCard } from '@shared/interfaces/dtos/account/dataAccountCard'
+import { registerAccountDTO } from '@shared/interfaces/dtos/account/registerAccountDTO'
+import { controlSelector } from '@shared/types/forms/errorControl'
+
+// - Model's Imports
+import { Account } from '@shared/models/account/account'
+import { AccountType } from '@shared/models/accountType/accountType'
+import { Bank } from '@shared/models/bank/bank'
+
+// - Util's Imports
+import { showFirstError } from '@shared/utils/forms/showFirstError'
+
+// - Service's Imports
+import { AccountService } from '@core/services/api/account/account.service'
+import { AccountTypeService } from '@core/services/api/accountType/account-type.service'
+import { BankService } from '@core/services/api/bank/bank.service'
+import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
+import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+import { AccountMetricsService } from '@shared/services/finance/account-metrics.service'
+import { ValidateFormService } from '@shared/services/forms/validate-form.service'
+
+/** Name of the bank the catalogue keeps for what is in no bank. */
+const CASH_BANK: string = 'Efectivo'
+
+/** Digits of an account number, the ones the API asks for. */
+const ACCOUNT_NUMBER_LENGTH: number = 16
+
+/** What is asked only for some kinds of account. The rest is asked for all of them. */
+const FIELDS_BY_KIND: Record<
+	EAccountType,
+	ReadonlyArray<'bank' | 'numberCard' | 'balance' | 'creditUsed' | 'creditLimit' | 'cutOffDate' | 'paymentDueDate'>
+> = {
+	[EAccountType.Debit]: ['bank', 'numberCard', 'balance'],
+	[EAccountType.Credit]: ['bank', 'numberCard', 'creditUsed', 'creditLimit', 'cutOffDate', 'paymentDueDate'],
+	[EAccountType.cash]: ['balance']
+}
+
+/** Icon and use of each kind, by its identifier. */
+const KIND_DETAILS: Record<EAccountType, Pick<choiceOption<AccountType>, 'icon' | 'hint'>> = {
+	[EAccountType.Debit]: { icon: faWallet, hint: $localize`Nómina, ahorro o inversión` },
+	[EAccountType.Credit]: { icon: faCreditCard, hint: $localize`Con fecha de corte y de pago` },
+	[EAccountType.cash]: { icon: faMoneyBillWave, hint: $localize`Lo que traes en la cartera` }
+}
+
+/**
+ * Form of a new account. The kind of account comes first because it decides the
+ * rest: a card has a limit and its dates, and cash has neither bank nor number.
+ *
+ * @component
+ * @example
+ * dialogService.open(AccountFormComponent, { header: 'Nueva cuenta' })
+ */
 @Component({
 	selector: 'app-account-form',
 	standalone: true,
 	imports: [
-		InputComponent,
+		CommonModule,
 		ReactiveFormsModule,
-		DropdownModule,
-		InputMaskModule,
-		InputMaskComponent,
-		CalendarModule,
-		InputNumberComponent,
+		ChoiceFieldComponent,
+		CreditCardComponent,
+		FormFieldComponent,
+		InputComponent,
 		InputDateComponent,
+		InputMaskComponent,
+		InputNumberComponent,
 		InputSelectComponent
 	],
 	templateUrl: './account-form.component.html',
 	styleUrl: './account-form.component.scss'
 })
 export class AccountFormComponent implements OnInit, OnDestroy {
-	//+============= SERVICES =============+\\
+	//+===================== SERVICES =====================+\\
 	private readonly validateForm: ValidateFormService = inject(ValidateFormService)
-	private readonly messagePNG: ToastMessageService = inject(ToastMessageService)
-	private readonly formBuilder: FormBuilder = inject(FormBuilder)
-	private readonly refDinamicDialog: DynamicDialogRef = inject(DynamicDialogRef)
+	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
+	private readonly dialog: DynamicDialogRef = inject(DynamicDialogRef)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
-
+	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
 	private readonly accountTypeService: AccountTypeService = inject(AccountTypeService)
 	private readonly accountService: AccountService = inject(AccountService)
 	private readonly bankService: BankService = inject(BankService)
+	private readonly host: ElementRef<HTMLElement> = inject(ElementRef)
 
-	//+============== FORMS ===============+\\
-	public formCard = this.formBuilder.nonNullable.group({
+	//+======================= FORM =======================+\\
+	public readonly formCard = new FormGroup({
 		name: new FormControl<string | null>(null, [Validators.required, Validators.minLength(3)]),
-		bank: new FormControl<Bank | null>(null, Validators.required),
 		accountType: new FormControl<AccountType | null>(null, Validators.required),
-		numberCard: new FormControl<string | null>(null, [Validators.required, Validators.minLength(16), Validators.maxLength(20)]),
+		bank: new FormControl<Bank | null>(null, Validators.required),
+		numberCard: new FormControl<string | null>(null, [Validators.required, Validators.minLength(ACCOUNT_NUMBER_LENGTH), Validators.maxLength(20)]),
 		balance: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
 		creditUsed: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-		creditLimit: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-		cutOffDate: this.formBuilder.control<Date | null>(null, [Validators.required, Validators.min(0)]),
-		paymentDueDate: this.formBuilder.control<Date | null>(null, [Validators.required, Validators.min(0)])
+		creditLimit: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
+		cutOffDate: new FormControl<Date | null>(null, Validators.required),
+		paymentDueDate: new FormControl<Date | null>(null, Validators.required)
 	})
 
-	private accountTypeSubscription!: Subscription
-
-	//+============== ICONS FOR FORM ===============+\\
-	public icons = {
+	//+================ TEMPLATE CONSTANTS ================+\\
+	public readonly icons = {
 		name: faSignature,
 		bank: faBuildingColumns,
-		accountType: faCreditCard,
 		numberCard: faHashtag,
-		balance: faScaleBalanced,
 		creditUsed: faCoins,
 		creditLimit: faWallet,
 		cutOffDate: faCalendarDays,
 		paymentDueDate: faBusinessTime
 	}
 
-	//+================== BANKS =====================+\\
+	//+====================== STATE =======================+\\
 	public banks: Bank[] = []
+	public accountKinds: choiceOption<AccountType>[] = []
+	public isSaving: boolean = false
 
-	//+=============== ACCOUNT TYPES ================+\\
-	public accountsType: AccountType[] = []
+	/** The account as it would look with what is written. */
+	public preview: dataAccountCard = this.buildPreview()
 
+	private readonly subscriptions: Subscription = new Subscription()
+
+	//&==================== LIFE CYCLES ====================&\\
 	constructor() {
 		this.unsavedChanges.watch(() => this.formCard.dirty, 'dialog')
 	}
 
-	async ngOnInit(): Promise<void> {
-		await this.loadComponent()
-	}
+	/**
+	 * Loads the lists and starts from the kind most accounts are.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async ngOnInit(): Promise<void> {
+		this.subscriptions.add(this.formCard.controls.accountType.valueChanges.subscribe(() => this.askByKind()))
+		this.subscriptions.add(this.formCard.valueChanges.subscribe(() => (this.preview = this.buildPreview())))
 
-	private async loadComponent(): Promise<void> {
 		try {
-			this.initFormSubscriptions()
-			await Promise.all([this.loadBanks(), this.loadAccountsType()])
-		} catch (error: unknown) {
-			this.messagePNG.add('warn', $localize`No se pudo cargar el formulario.`, $localize`Inténtalo de nuevo más tarde.`)
+			const [banks, types] = await Promise.all([
+				firstValueFrom(this.bankService.getBanks()),
+				firstValueFrom(this.accountTypeService.getAccountsType())
+			])
+
+			this.banks = banks
+			this.accountKinds = types.map((type: AccountType) => ({ value: type, label: type.name, ...KIND_DETAILS[type.id as EAccountType] }))
+			this.formCard.controls.accountType.setValue(types.find(({ id }: AccountType) => id === EAccountType.Debit) ?? null)
+		} catch {
+			this.toastMessage.add('warn', $localize`No se pudo cargar el formulario.`, $localize`Inténtalo de nuevo más tarde.`)
 		}
 	}
 
-	private async loadBanks(): Promise<void> {
-		this.banks = await firstValueFrom(this.bankService.getBanks())
+	/**
+	 * Releases every subscription opened by the form.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public ngOnDestroy(): void {
+		this.subscriptions.unsubscribe()
 	}
 
-	private async loadAccountsType(): Promise<void> {
-		this.accountsType = await firstValueFrom(this.accountTypeService.getAccountsType())
-	}
-
-	private initFormSubscriptions(): void {
-		this.accountTypeSubscription = this.formCard.controls.accountType.valueChanges.subscribe(() => {
-			this.updateValidatorsBasedOnAccountType()
-		})
-	}
-
-	private updateValidatorsBasedOnAccountType(): void {
-		const isCredit = this.accountTypeIsCredit()
-		const controls: FormControl[] = [
-			this.formCard.controls.creditUsed,
-			this.formCard.controls.creditLimit,
-			this.formCard.controls.cutOffDate,
-			this.formCard.controls.paymentDueDate
-		]
-
-		controls.forEach((control) => {
-			isCredit ? control.enable() : (control.disable(), control.setValue(null))
-			control.updateValueAndValidity()
-		})
-	}
-
-	public accountTypeIsCredit(): boolean {
-		return this.formCard.controls.accountType.value?.id === EAccountType.Credit
-	}
-
+	//&===================== ACTIONS ======================&\\
+	/**
+	 * Creates the account and closes the dialog.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
 	public async registerAccount(): Promise<void> {
+		if (this.isSaving) return
+
 		if (this.formCard.invalid) {
-			this.validateFormAccount()
+			this.formCard.markAllAsTouched()
+			showFirstError(this.host.nativeElement)
 			return
 		}
 
-		const { name, bank, accountType, balance, numberCard, creditUsed, creditLimit, cutOffDate, paymentDueDate } = this.formCard.controls
+		this.isSaving = true
 
 		try {
-			const registerAccount: registerAccountDTO = {
-				name: name.value ?? '',
-				idBank: bank.value?.id ?? 0,
-				idAccountType: accountType.value?.id ?? 0,
-				balance: balance.value ?? 0,
-				accountNumber: this.cleanNumberCard(numberCard),
-				creditUsed: creditUsed.value ?? undefined,
-				creditLimit: creditLimit.value ?? undefined,
-				cutOffDate: cutOffDate.value ?? undefined,
-				paymentDueDate: paymentDueDate.value ?? undefined
+			const response: successResponse<Account> = await firstValueFrom(this.accountService.registerAccount(this.toDTO()))
+			if (!response.success) return
+
+			this.toastMessage.add('success', $localize`Cuenta registrada`, $localize`Ya puedes usarla en tus movimientos.`)
+			this.dialog.close({ register: true })
+		} catch {
+			this.toastMessage.add('warn', $localize`No se pudo crear la cuenta.`, $localize`Inténtalo de nuevo más tarde.`)
+		} finally {
+			this.isSaving = false
+		}
+	}
+
+	/**
+	 * Closes the form. If there is something unsaved, it is asked first.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public cancel(): void {
+		this.dialog.close()
+	}
+
+	//&================= TEMPLATE HELPERS =================&\\
+	/**
+	 * What to write under a field.
+	 *
+	 * @public
+	 * @param {keyof typeof this.formCard.controls} name - The field.
+	 * @param {controlSelector} messages - Which messages to use, when they do not have the name of the field.
+	 * @returns {string} Empty when there is nothing wrong with it.
+	 */
+	public errorOf(name: keyof typeof this.formCard.controls, messages: controlSelector = name as controlSelector): string {
+		return this.validateForm.messageOf(this.formCard.controls[name], messages)
+	}
+
+	/**
+	 * Whether it is a credit card.
+	 *
+	 * @public
+	 * @returns {boolean}
+	 */
+	public accountTypeIsCredit(): boolean {
+		return this.kind === EAccountType.Credit
+	}
+
+	/**
+	 * Whether it is money in hand, which is in no bank.
+	 *
+	 * @public
+	 * @returns {boolean}
+	 */
+	public get isCash(): boolean {
+		return this.kind === EAccountType.cash
+	}
+
+	/**
+	 * How much of the line is used.
+	 *
+	 * @public
+	 * @returns {number | null} Null until both figures are there.
+	 */
+	public get usagePercent(): number | null {
+		const { creditUsed, creditLimit } = this.formCard.getRawValue()
+
+		return creditUsed === null || !creditLimit ? null : Math.round((creditUsed / creditLimit) * 100)
+	}
+
+	/**
+	 * Width of the bar of the line, which cannot be longer than its track.
+	 *
+	 * @public
+	 * @returns {number}
+	 */
+	public get usageWidth(): number {
+		return Math.min(this.usagePercent ?? 0, 100)
+	}
+
+	/**
+	 * Colour of the bar of the line, the same one the card will have.
+	 *
+	 * @public
+	 * @returns {string}
+	 */
+	public get usageClass(): string {
+		return this.accountMetrics.usageClass(this.usageWidth)
+	}
+
+	//&===================== PRIVATE ======================&\\
+	/** The chosen kind; null until the list arrives. */
+	private get kind(): EAccountType | null {
+		return this.formCard.controls.accountType.value?.id ?? null
+	}
+
+	/**
+	 * Leaves only the fields the chosen kind has. The others keep what they had,
+	 * in case the user goes back.
+	 *
+	 * @private
+	 * @returns {void}
+	 */
+	private askByKind(): void {
+		const asked: ReadonlySet<string> = new Set(this.kind === null ? [] : FIELDS_BY_KIND[this.kind])
+
+		for (const field of Object.values(FIELDS_BY_KIND).flat()) {
+			const control: AbstractControl = this.formCard.controls[field]
+			if (asked.has(field)) control.enable({ emitEvent: false })
+			else control.disable({ emitEvent: false })
+		}
+		this.formCard.updateValueAndValidity()
+	}
+
+	/**
+	 * What is written, as the API wants it. A field that is not asked for its
+	 * kind of account is not sent.
+	 *
+	 * @private
+	 * @returns {registerAccountDTO}
+	 */
+	private toDTO(): registerAccountDTO {
+		// Without the disabled ones
+		const { name, accountType, bank, numberCard, balance, creditUsed, creditLimit, cutOffDate, paymentDueDate } = this.formCard.value
+		const accountBank: Bank | null | undefined = this.isCash ? this.banks.find((item: Bank) => item.name === CASH_BANK) : bank
+
+		return {
+			name: name ?? '',
+			idBank: accountBank?.id ?? 0,
+			idAccountType: accountType?.id ?? 0,
+			balance: balance ?? 0,
+			accountNumber: this.isCash ? this.cashNumber() : (numberCard ?? '').replace(/\D/g, ''),
+			creditUsed: creditUsed ?? undefined,
+			creditLimit: creditLimit ?? undefined,
+			cutOffDate: cutOffDate ?? undefined,
+			paymentDueDate: paymentDueDate ?? undefined
+		}
+	}
+
+	/**
+	 * Number for the cash, which has none: the API asks for one that nobody else has.
+	 *
+	 * @private
+	 * @returns {string}
+	 */
+	private cashNumber(): string {
+		return Array.from(crypto.getRandomValues(new Uint8Array(ACCOUNT_NUMBER_LENGTH)), (value: number) => value % 10).join('')
+	}
+
+	/**
+	 * The account as it would look with what is written.
+	 *
+	 * @private
+	 * @returns {dataAccountCard}
+	 */
+	private buildPreview(): dataAccountCard {
+		const { name, bank, accountType } = this.formCard.getRawValue()
+		const cashBank: Bank | undefined = this.banks.find((item: Bank) => item.name === CASH_BANK)
+		const accountBank: Bank | undefined = this.isCash || bank === null ? cashBank : bank
+
+		return this.accountMetrics.toAccountCards([
+			{
+				id: 0,
+				idUser: 0,
+				name: name?.trim() || $localize`Tu cuenta`,
+				idBank: accountBank?.id ?? 0,
+				bank: accountBank,
+				idAccountType: accountType?.id ?? 0,
+				accountType: accountType ?? undefined,
+				balance: 0,
+				accountNumber: '',
+				createdAt: new Date(),
+				updatedAt: new Date()
 			}
-
-			const resRegisterAccount: successResponse<Account> = await firstValueFrom(this.accountService.registerAccount(registerAccount))
-
-			if (resRegisterAccount.success) {
-				this.messagePNG.add('success', $localize`Cuenta registrada`, $localize`Ya puedes usarla en tus movimientos.`)
-				this.refDinamicDialog.close({ register: true })
-			}
-		} catch (error) {
-			this.messagePNG.add('warn', $localize`No se pudo crear la cuenta.`, $localize`Inténtalo de nuevo más tarde.`)
-		}
-	}
-
-	private cleanNumberCard(controlNumberCard: FormControl<string | null>): string {
-		return controlNumberCard.value !== null ? controlNumberCard.value.replace(/-/g, '') : ''
-	}
-
-	private validateFormAccount(): void {
-		this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.name, 'nameAccount')
-		this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.bank, 'bank')
-		this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.accountType, 'accountType')
-		this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.numberCard, 'numberCard')
-		this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.balance, 'balance')
-		if (this.accountTypeIsCredit()) {
-			this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.creditUsed, 'creditUsed')
-			this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.creditLimit, 'creditLimit')
-			this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.cutOffDate, 'cutOffDate')
-			this.validateForm.notifyErrorFormControl('warn', this.formCard.controls.paymentDueDate, 'paymentDueDate')
-		}
-	}
-
-	ngOnDestroy(): void {
-		if (this.accountTypeSubscription) {
-			this.accountTypeSubscription.unsubscribe()
-		}
+		])[0]
 	}
 }
