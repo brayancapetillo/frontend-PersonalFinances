@@ -12,8 +12,10 @@ import { faCheck, faPen, faTag, faTrash, faXmark } from '@fortawesome/free-solid
 import { SkeletonModule } from 'primeng/skeleton'
 
 // - Constant's Imports
-import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
+
+// - Util's Imports
+import { categoryColor } from '@shared/utils/color/categoryColor'
 
 // - Model's Imports
 import { category } from '@shared/models/category/category'
@@ -28,6 +30,7 @@ import { ToastMessageService } from '@core/services/messageService/toast-message
 
 /** The categories everybody has, under their type. */
 interface categoryGroup {
+	id: number
 	name: string
 	items: category[]
 }
@@ -56,6 +59,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 	//+=============== TEMPLATE CONSTANTS ================+\\
 	public readonly icons = { tag: faTag, edit: faPen, remove: faTrash, confirm: faCheck, cancel: faXmark }
 	public readonly limits = FIELD_LIMITS
+	public readonly categoryColor = categoryColor
 
 	//+====================== FORM =======================+\\
 	public readonly form = this.formBuilder.nonNullable.group({
@@ -207,17 +211,6 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Whether a category is money coming in.
-	 *
-	 * @public
-	 * @param {category} item - The category.
-	 * @returns {boolean}
-	 */
-	public isIncome(item: category): boolean {
-		return isIncomeCategoryType(item.idCategoryType)
-	}
-
-	/**
 	 * What a button does, for the screen readers.
 	 *
 	 * @public
@@ -251,6 +244,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 					this.own = categories.filter(isOwn).sort((first: category, second: category) => first.name.localeCompare(second.name))
 					this.shared = types
 						.map((type: categoryType) => ({
+							id: type.id,
 							name: type.name,
 							items: categories.filter((item: category) => !isOwn(item) && item.idCategoryType === type.id)
 						}))
