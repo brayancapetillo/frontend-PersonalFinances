@@ -1,0 +1,9 @@
+<span class="inline-flex min-w-0 max-w-full items-center gap-2 text-left">
+	<span class="mp-dot" [style.background-color]="color" aria-hidden="true"></span>
+	<span class="truncate">{{ name }}</span>
+	@if (isOwn) {
+		<span i18n class="mp-own-mark" i18n-pTooltip pTooltip="La creaste tú: se muestra como la escribiste, sin traducir" tooltipPosition="top"
+			>Propia</span
+		>
+	}
+</span>
