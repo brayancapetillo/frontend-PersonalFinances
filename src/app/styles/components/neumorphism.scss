@@ -37,6 +37,20 @@
 	@apply text-base-color-secundary hover:text-primary-400;
 }
 
+/* DOT — the colour of a type of category, before a name or on its own */
+.mp-dot {
+	@apply inline-block h-2.5 w-2.5 shrink-0 rounded-full shadow-check;
+}
+
+.mp-dot-sm {
+	@apply h-1.5 w-1.5 shadow-none;
+}
+
+/* OWN MARK — after the name of a category the user created, which has no translation */
+.mp-own-mark {
+	@apply shrink-0 rounded-full bg-surface-section px-2 py-0.5 text-[0.65rem] font-semibold leading-tight text-primary-400 shadow-np-input-sm;
+}
+
 /* CHIP — a small read only label: a percentage, a state, a note */
 .mp-chip {
 	@apply inline-flex items-center rounded-md bg-surface-section px-2 py-0.5 text-xs font-semibold uppercase tracking-wide shadow-np-input-sm;
@@ -105,6 +119,46 @@
 
 .mp-segment-option-active {
 	@apply bg-surface-section text-primary-400 shadow-np-input-sm;
+}
+
+/* TILE — one of a few options, raised at rest and pressed in when it is the chosen one */
+.mp-tile {
+	@apply flex cursor-pointer items-center gap-3 rounded-xl bg-surface-section px-4 py-3 text-sm font-semibold text-base-color shadow-np-input-sm transition-all duration-300 hover:-translate-y-0.5 hover:text-primary-400 has-[:focus-visible]:text-primary-400;
+}
+
+.mp-tile-active {
+	@apply text-primary-400 shadow-np-input-sm-focus-invert hover:translate-y-0;
+}
+
+/* AMOUNT — the figure a form is about: large, alone and in the middle of a well */
+.mp-amount {
+	@apply flex flex-col items-center gap-1 rounded-2xl bg-surface-ground px-4 py-5 text-center shadow-np-input-sm-focus-invert;
+}
+
+.mp-amount .p-inputtext {
+	@apply border-none bg-transparent p-0 text-center text-4xl font-semibold text-base-color shadow-none;
+}
+
+.mp-amount .p-inputtext:enabled:hover,
+.mp-amount .p-inputtext:enabled:focus {
+	@apply shadow-none;
+}
+
+/* DATE FIELD — the calendar of a form of `.mp-field` */
+.mp-date-field {
+	@apply relative w-full;
+}
+
+.mp-date-field .p-inputtext {
+	@apply border-none;
+}
+
+.mp-date-field .p-inputtext:enabled:hover {
+	@apply shadow-np-input-sm-focus-invert;
+}
+
+.mp-date-field-icon {
+	@apply pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-base-color-secundary;
 }
 
 /*
@@ -213,19 +267,56 @@
 	@apply left-8 bg-primary-400;
 }
 
-/* RANGE — a carved track with a raised thumb */
-.mp-range {
-	@apply h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
-
-	accent-color: var(--color-primary-400);
+/* STEPS — the points of a line, to choose one of a few sizes */
+.mp-steps {
+	@apply relative flex justify-between;
 }
 
-.mp-range::-webkit-slider-thumb {
-	@apply h-5 w-5 appearance-none rounded-full border-4 border-solid border-surface-section bg-primary-400 shadow-np-input-sm;
+/* The line goes from the middle of the first point to the middle of the last one */
+.mp-steps-line {
+	@apply absolute top-3.5 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
+
+	inset-inline: calc(50% / var(--steps));
 }
 
-.mp-range::-moz-range-thumb {
-	@apply h-3 w-3 rounded-full border-4 border-solid border-surface-section bg-primary-400 shadow-np-input-sm;
+.mp-steps-fill {
+	@apply block h-full rounded-full bg-primary-400 transition-all duration-300;
+}
+
+.mp-step {
+	@apply relative flex flex-1 cursor-pointer flex-col items-center gap-2 text-center;
+}
+
+.mp-step-dot {
+	@apply flex h-7 w-7 items-center justify-center rounded-full bg-surface-section shadow-np-input-sm transition-all duration-300;
+}
+
+.mp-step-dot::after {
+	@apply h-2.5 w-2.5 rounded-full transition-all duration-300;
+
+	content: '';
+	background-color: var(--my-text-color-secondary);
+}
+
+.mp-step:hover .mp-step-dot {
+	@apply -translate-y-0.5 shadow-np-input-sm-hover;
+}
+
+.mp-step.is-done .mp-step-dot::after {
+	@apply bg-primary-400;
+}
+
+.mp-step input:checked + .mp-step-dot {
+	@apply shadow-np-input-sm-focus-invert;
+}
+
+.mp-step input:checked + .mp-step-dot::after {
+	@apply h-4 w-4 bg-primary-400;
+}
+
+/* The keyboard moves the choice itself, so the point only has to say where it is */
+.mp-step input:focus-visible + .mp-step-dot {
+	@apply scale-125;
 }
 
 /* Chosen in the settings screen, for whoever is bothered by movement */
