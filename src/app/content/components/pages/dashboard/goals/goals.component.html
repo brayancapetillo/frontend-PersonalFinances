@@ -145,7 +145,7 @@
 
 					<div class="flex basis-44 flex-col gap-2">
 						<label i18n class="mp-overline" for="goal-date">Fecha límite</label>
-						<input id="goal-date" type="date" class="mp-field" [(ngModel)]="formDate" />
+						<app-date-field inputId="goal-date" [(ngModel)]="formDate" />
 					</div>
 
 					<div class="flex items-center gap-2">
@@ -264,7 +264,7 @@
 									<div class="mr-auto flex flex-wrap items-center gap-2">
 										<div class="w-40"><input type="text" [attr.maxlength]="limits.name" class="mp-field" [(ngModel)]="editName" /></div>
 										<div class="w-28"><input type="number" min="1" step="1" class="mp-field" [(ngModel)]="editTarget" /></div>
-										<div class="w-40"><input type="date" class="mp-field" [(ngModel)]="editDate" /></div>
+										<div class="w-40"><app-date-field i18n-label label="Fecha límite" [(ngModel)]="editDate" /></div>
 									</div>
 									<button
 										type="button"
