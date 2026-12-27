@@ -10,71 +10,114 @@ p-calendar {
 	}
 }
 
+/* A raised card that floats over the page, like the menus */
 .p-datepicker {
-	@apply rounded-md border-2 border-surface-border bg-surface-section p-2 text-base-color-secundary shadow-np-input-sm;
+	@apply rounded-2xl bg-surface-section p-4 text-base-color-secundary shadow-np-3xl;
 }
 
 .p-datepicker:not(.p-datepicker-inline) {
-	@apply border-2 bg-surface-section shadow-np-input-sm;
+	@apply mt-2 min-w-72;
 }
 
+/* HEADER — the month and the year are buttons: each one opens its own list */
 .p-datepicker .p-datepicker-header {
-	@apply border-b-2 border-surface-border bg-surface-section pb-1 font-semibold text-base-color;
+	@apply mb-3 flex items-center justify-between gap-2 font-semibold text-base-color;
 }
 
 .p-datepicker .p-datepicker-header .p-datepicker-prev,
 .p-datepicker .p-datepicker-header .p-datepicker-next {
-	@apply h-7 w-7 rounded-md border-none bg-transparent text-base-color-secundary transition-all duration-300;
+	@apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-none bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300;
 }
 
 .p-datepicker .p-datepicker-header .p-datepicker-prev:enabled:hover,
 .p-datepicker .p-datepicker-header .p-datepicker-next:enabled:hover {
-	@apply shadow-np-input-sm;
+	@apply text-primary-400 shadow-np-input-sm-hover;
 }
 
-.p-datepicker .p-monthpicker .p-monthpicker-month {
-	@apply rounded-md p-1 transition-all duration-300;
-}
-
-.p-datepicker:not(.p-disabled) .p-monthpicker .p-monthpicker-month:not(.p-disabled, .p-highlight):hover {
-	@apply text-highlight-color shadow-np-input-sm;
-}
-
-.p-datepicker .p-monthpicker .p-monthpicker-month.p-highlight {
-	@apply text-highlight-color;
+.p-datepicker .p-datepicker-header .p-datepicker-title {
+	@apply flex items-center gap-1;
 }
 
 .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year,
 .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month {
-	@apply p-1;
+	@apply cursor-pointer rounded-lg border-none bg-transparent px-2 py-1 font-semibold text-base-color transition-all duration-300 first-letter:uppercase;
 }
 
+.p-datepicker .p-datepicker-header .p-datepicker-title button:hover {
+	@apply text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+/* MONTHS AND YEARS */
+.p-datepicker .p-monthpicker,
+.p-datepicker .p-yearpicker {
+	@apply grid gap-2;
+}
+
+.p-datepicker .p-monthpicker {
+	@apply grid-cols-3;
+}
+
+.p-datepicker .p-yearpicker {
+	@apply grid-cols-2;
+}
+
+.p-datepicker .p-monthpicker .p-monthpicker-month,
+.p-datepicker .p-yearpicker .p-yearpicker-year {
+	@apply flex w-full cursor-pointer items-center justify-center rounded-xl px-2 py-2 text-sm transition-all duration-300 first-letter:uppercase;
+}
+
+/* DAYS */
 .p-datepicker table {
-	@apply w-full;
+	@apply w-full border-spacing-0;
 }
 
 .p-datepicker table th {
-	@apply p-1 font-semibold text-base-color;
+	@apply p-1 text-center text-xs font-semibold uppercase text-base-color-secundary;
 }
 
 .p-datepicker table td {
-	@apply p-1;
+	@apply p-0.5 text-center;
 }
 
 .p-datepicker table td > span {
-	@apply h-8 w-8 rounded-full transition-all duration-300;
+	@apply mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-sm text-base-color transition-all duration-300;
 }
 
+.p-datepicker table td.p-datepicker-other-month > span {
+	@apply text-base-color-secundary opacity-60;
+}
+
+/* Today says so with its colour and a point, so it is not taken for the chosen one */
 .p-datepicker table td.p-datepicker-today > span {
-	@apply text-primary-500;
+	@apply relative font-semibold text-primary-400;
 }
 
-.p-datepicker:not(.p-disabled) table td span:not(.p-highlight, .p-disabled):hover {
-	@apply text-highlight-color shadow-np-input-sm;
+.p-datepicker table td.p-datepicker-today > span::after {
+	@apply absolute bottom-1 h-1 w-1 rounded-full bg-primary-400;
+
+	content: '';
 }
 
-.p-datepicker table td > span.p-highlight {
-	@apply text-highlight-color shadow-np-input-sm;
+/* Raised under the pointer, pressed in when chosen */
+.p-datepicker:not(.p-disabled) :is(td > span, .p-monthpicker-month, .p-yearpicker-year):not(.p-highlight, .p-disabled):hover {
+	@apply text-primary-400 shadow-np-input-sm;
+}
+
+.p-datepicker :is(td > span, .p-monthpicker-month, .p-yearpicker-year).p-highlight {
+	@apply font-semibold text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+.p-datepicker :is(td > span, button, .p-monthpicker-month, .p-yearpicker-year):focus-visible {
+	@apply shadow-np-input-sm-focus-invert outline-none;
+}
+
+/* TODAY AND CLEAR */
+.p-datepicker .p-datepicker-buttonbar {
+	@apply mt-3 flex items-center justify-between;
+}
+
+.p-datepicker .p-datepicker-buttonbar .p-button {
+	@apply cursor-pointer rounded-lg border-none bg-transparent px-3 py-1.5 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
 }
 
 .p-disabled,
@@ -83,11 +126,11 @@ p-calendar {
 }
 
 .p-datepicker .p-timepicker {
-	@apply border-t border-surface-border p-0;
+	@apply mt-3 flex items-center justify-center p-0;
 }
 
 .p-datepicker .p-datepicker-group-container + .p-timepicker {
-	@apply mt-2 pt-2;
+	@apply mt-3;
 }
 
 .p-datepicker .p-timepicker > div {
