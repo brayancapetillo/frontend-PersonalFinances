@@ -17,8 +17,20 @@ import { dataDottedChart } from '@shared/interfaces/components/charts/dataDotted
 // - Constant's Imports
 import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
+// - Util's Imports
+import { formatMoney } from '@shared/utils/format/money'
+
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
+
+/** What ECharts gives the tooltip about each series. */
+interface tooltipPoint {
+	name: string
+	seriesName: string
+	value: number
+	/** Dot with the colour of the series, already as HTML. */
+	marker: string
+}
 
 @Component({
 	selector: 'app-dotted-bar-chart',
@@ -141,6 +153,7 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			},
 			tooltip: {
 				trigger: 'axis',
+				formatter: (points: tooltipPoint | tooltipPoint[]) => this.tooltipOf(points),
 				backgroundColor: backgroundColor,
 				borderColor: backgroundColor,
 				textStyle: {
@@ -177,6 +190,27 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			},
 			series: [this.createSeriesLine(), this.createSeriesBar(), this.createOverlayBar(), this.createPictorialBar()]
 		}
+	}
+
+	/**
+	 * What the tooltip says about a month: one line per figure.
+	 *
+	 * The chart draws the figure of the line three times, once as the line and
+	 * twice as the dotted column behind it, and by default ECharts lists them all.
+	 *
+	 * @private
+	 * @param {tooltipPoint | tooltipPoint[]} points - What is under the pointer.
+	 * @returns {string} HTML of the tooltip.
+	 */
+	private tooltipOf(points: tooltipPoint | tooltipPoint[]): string {
+		const names: Set<string> = new Set()
+		const list: tooltipPoint[] = [points].flat().filter(({ seriesName }) => !names.has(seriesName) && names.add(seriesName))
+		const lines: string[] = list.map(
+			({ marker, seriesName, value }) =>
+				`<div style="display:flex;justify-content:space-between;gap:1.5rem"><span>${marker}${echarts.format.encodeHTML(seriesName)}</span><strong>${formatMoney(value)}</strong></div>`
+		)
+
+		return [`<div>${echarts.format.encodeHTML(list[0]?.name ?? '')}</div>`, ...lines].join('')
 	}
 
 	/**
