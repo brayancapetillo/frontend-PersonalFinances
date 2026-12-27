@@ -3,6 +3,7 @@ import { Translation } from 'primeng/api'
 
 // - Util's Imports
 import { monthNames, weekdayNames } from '@shared/utils/date/date'
+import { APP_REGION } from './locale'
 
 /** Texts PrimeNG draws on its own, the ones the application shows. */
 export const PRIMENG_TRANSLATION: Translation = {
@@ -12,6 +13,7 @@ export const PRIMENG_TRANSLATION: Translation = {
 	monthNames: monthNames('long'),
 	monthNamesShort: monthNames('short'),
 	firstDayOfWeek: 0,
+	dateFormat: APP_REGION.language === 'en' ? 'mm/dd/yy' : 'dd/mm/yy',
 	today: $localize`Hoy`,
 	clear: $localize`Limpiar`,
 	emptyMessage: $localize`Sin resultados`,
