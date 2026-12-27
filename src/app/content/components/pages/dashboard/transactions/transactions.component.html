@@ -49,6 +49,35 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3">
+			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="importStatement()">
+				<fa-icon [icon]="icons.import" />
+				<span i18n>Importar</span>
+			</button>
+			<div class="relative" data-export-menu>
+				<button
+					type="button"
+					class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+					aria-haspopup="true"
+					[attr.aria-expanded]="isExportOpen"
+					[disabled]="visible.length === 0 || isExporting"
+					(click)="isExportOpen = !isExportOpen"
+				>
+					<fa-icon [icon]="icons.export" />
+					<span i18n>Exportar</span>
+				</button>
+				@if (isExportOpen) {
+					<div class="mp-popover absolute left-0 top-full z-20 mt-3 flex w-48 flex-col gap-2 p-3">
+						<button type="button" class="mp-popover-item" (click)="export('excel')">
+							<fa-icon class="mp-popover-icon" [icon]="icons.excel" />
+							<ng-container i18n>Excel</ng-container>
+						</button>
+						<button type="button" class="mp-popover-item" (click)="export('pdf')">
+							<fa-icon class="mp-popover-icon" [icon]="icons.pdf" />
+							<ng-container i18n>PDF</ng-container>
+						</button>
+					</div>
+				}
+			</div>
 			<button type="button" class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm" (click)="addTransfer()">
 				<fa-icon [icon]="icons.transfer" />
 				<span i18n>Transferir</span>
@@ -278,7 +307,22 @@
 										<fa-icon [icon]="icons.confirm" />
 									</button>
 								} @else {
-									@if (entry.kind === 'transaction') {
+									@if (entry.kind === 'transaction' && entry.item.hasReceipt) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											i18n-aria-label
+											aria-label="Ver la foto del ticket"
+											i18n-pTooltip
+											pTooltip="Ver ticket"
+											tooltipPosition="bottom"
+											(click)="viewReceipt(entry.item)"
+										>
+											<fa-icon [icon]="icons.receipt" />
+										</button>
+									}
+									<!-- A payment of a purchase in installments changes with the whole purchase, in Cuentas -->
+									@if (entry.kind === 'transaction' && entry.item.installment === null) {
 										<button
 											type="button"
 											class="mp-icon-button mp-icon-button-sm"
@@ -292,18 +336,20 @@
 											<fa-icon [icon]="icons.edit" />
 										</button>
 									}
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										i18n-aria-label
-										aria-label="Eliminar"
-										i18n-pTooltip
-										pTooltip="Eliminar"
-										tooltipPosition="bottom"
-										(click)="askRemove(entry)"
-									>
-										<fa-icon [icon]="icons.remove" />
-									</button>
+									@if (entry.kind === 'transfer' || entry.item.installment === null) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											i18n-aria-label
+											aria-label="Eliminar"
+											i18n-pTooltip
+											pTooltip="Eliminar"
+											tooltipPosition="bottom"
+											(click)="askRemove(entry)"
+										>
+											<fa-icon [icon]="icons.remove" />
+										</button>
+									}
 								}
 							</div>
 						}
@@ -345,3 +391,5 @@
 		</div>
 	</div>
 </section>
+
+<app-receipt-viewer />
