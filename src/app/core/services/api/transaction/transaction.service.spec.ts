@@ -51,7 +51,7 @@ describe('TransactionService', () => {
 	})
 
 	it('should show what goes out as negative and what comes in as positive', () => {
-		const item = { amount: 50, transactionDate: '2026-12-20T12:00:00.000Z' } as transactionListItem
+		const item = { amount: 50, transactionDate: '2026-12-20T12:00:00.000Z', description: '', installment: null } as transactionListItem
 		let amounts: unknown[] = []
 
 		service.getTransactionsForTable(period, 5).subscribe((rows) => (amounts = rows.map((row) => row.amount?.value)))
