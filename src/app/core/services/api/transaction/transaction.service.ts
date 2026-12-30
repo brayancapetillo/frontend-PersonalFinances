@@ -9,6 +9,7 @@ import { environment } from '../../../../../environments/environment'
 // - Interface's Imports
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/createTransactionDTO'
+import { conceptUse, renameConcept } from '@shared/interfaces/dtos/transaction/concept'
 import { importTransactions, statementHint, statementLine } from '@shared/interfaces/dtos/transaction/importTransactions'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
@@ -78,6 +79,36 @@ export class TransactionService {
 			catchError((error: unknown) => {
 				this.errorHandleService.errorHandleHttp('error', error, 'deleteTransaction')
 				return of(false)
+			})
+		)
+	}
+
+	/**
+	 * The concepts the user has written, the most used first.
+	 *
+	 * @public
+	 * @returns {Observable<conceptUse[]>} An empty list when it fails: it is only help to write.
+	 */
+	public getConcepts(): Observable<conceptUse[]> {
+		return this.http.get<successResponse<conceptUse[]>>(`${this.generalUrlTransaction}/concept`).pipe(
+			map((response: successResponse<conceptUse[]>) => response.data),
+			catchError(() => of([]))
+		)
+	}
+
+	/**
+	 * Gives one name to several concepts of a category, in every month.
+	 *
+	 * @public
+	 * @param {renameConcept} change - The concepts and their new name.
+	 * @returns {Observable<number | null>} How many movements have it now; null when it failed.
+	 */
+	public renameConcept(change: renameConcept): Observable<number | null> {
+		return this.http.put<successResponse<number>>(`${this.generalUrlTransaction}/concept`, change).pipe(
+			map((response: successResponse<number>) => response.data),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'renameConcept')
+				return of(null)
 			})
 		)
 	}
