@@ -1,0 +1,35 @@
+<p-dropdown
+	appendTo="body"
+	[styleClass]="isAttached ? '' : 'mp-select'"
+	[inputId]="inputId"
+	[ariaLabel]="label"
+	[ariaFilterLabel]="searchLabel"
+	[filterPlaceholder]="searchLabel"
+	[placeholder]="placeholder"
+	[options]="items"
+	[autoDisplayFirst]="false"
+	[optionLabel]="optionLabel || undefined"
+	[optionValue]="optionValue || undefined"
+	[filter]="items.length > filterFrom"
+	[showClear]="showClear && value !== null"
+	[disabled]="isDisabled"
+	[ngModel]="value"
+	[ngModelOptions]="{ standalone: true }"
+	(ngModelChange)="choose($event)"
+	(onBlur)="onTouched()"
+>
+	@if (hasCategories) {
+		<ng-template let-item pTemplate="selectedItem"
+			><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
+		/></ng-template>
+		<ng-template let-item pTemplate="item"
+			><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
+		/></ng-template>
+	}
+</p-dropdown>
+
+<ng-template #category let-item>
+	@if (item) {
+		<app-category-label [idCategoryType]="item.idCategoryType ?? item.id" [name]="item.name" [isOwn]="!!item.idUser" />
+	}
+</ng-template>
