@@ -12,10 +12,13 @@ export interface statementHint {
 	isDuplicate: boolean
 	/** Category given to the same description before. */
 	idCategory: number | null
+	/** Concept it had then; empty when it had none. */
+	concept: string
 }
 
 /** A line as it is imported: its category says whether it adds or takes money. */
 export interface importLine extends statementLine {
+	concept: string
 	idCategory: number
 }
 
