@@ -76,6 +76,40 @@
 			<fa-icon class="flex" [icon]="isDarkTheme ? icons.light : icons.dark"></fa-icon>
 		</button>
 
+		<!-- ---------- CONNECTION ---------- -->
+		<!-- Only when there is something to say: most of the time the server is there -->
+		@if (sync$ | async; as sync) {
+			@if (!sync.isOnline || sync.isSyncing || sync.pending.length > 0 || sync.refused.length > 0 || openMenu === 'sync') {
+				<div class="sm:relative" data-navbar-menu>
+					<button
+						type="button"
+						class="mp-navbar-button relative"
+						[attr.aria-label]="syncLabelOf(sync)"
+						[attr.aria-expanded]="openMenu === 'sync'"
+						(click)="toggleMenu('sync', $event)"
+					>
+						<fa-icon
+							class="flex"
+							[ngClass]="sync.refused.length > 0 ? 'text-danger' : sync.isOnline ? 'text-primary-400' : 'text-warning'"
+							[icon]="sync.isOnline ? icons.sync : icons.offline"
+						></fa-icon>
+						@if (sync.pending.length + sync.refused.length > 0) {
+							<span
+								class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold text-white"
+								[ngClass]="sync.refused.length > 0 ? 'bg-danger' : 'bg-warning'"
+								>{{ sync.pending.length + sync.refused.length }}</span
+							>
+						}
+					</button>
+					@if (openMenu === 'sync') {
+						<div class="mp-popover mp-navbar-popover sm:w-96">
+							<app-sync-panel [status]="sync" />
+						</div>
+					}
+				</div>
+			}
+		}
+
 		<!-- ---------- NOTIFICATIONS ---------- -->
 		<div class="sm:relative" data-navbar-menu>
 			<button
@@ -94,7 +128,7 @@
 				}
 			</button>
 			@if (openMenu === 'notifications') {
-				<div class="mp-popover mp-navbar-popover w-96">
+				<div class="mp-popover mp-navbar-popover sm:w-96">
 					<app-notification-panel [notifications]="notifications" (chosen)="openNotification($event)" (readAll)="readAllNotifications()" />
 				</div>
 			}
