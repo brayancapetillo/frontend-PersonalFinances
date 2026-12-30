@@ -4,7 +4,7 @@ import { clientErrorStatusCodes } from '@shared/constants/http/clientErroStatusC
 
 // - Interface's Imports
 import { budgetListItem } from '@shared/interfaces/dtos/budget/budget'
-import { goalItem } from '@shared/interfaces/dtos/goal/goal'
+import { goalItem, goalMovement, goalMovementKind } from '@shared/interfaces/dtos/goal/goal'
 import { saveScheduledJob, scheduledJob } from '@shared/interfaces/dtos/scheduledJob/scheduledJob'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { transferListItem } from '@shared/interfaces/dtos/transfer/transfer'
@@ -17,7 +17,7 @@ import { category } from '@shared/models/category/category'
 // - Util's Imports
 import { upcomingRuns } from '@shared/utils/date/schedule'
 import { roundMoney } from '@shared/utils/format/money'
-import { labelsOf } from '@shared/utils/offline/totals'
+import { goalsOf, labelsOf } from '@shared/utils/offline/totals'
 import { tidyConcept } from '@shared/utils/text/concept'
 
 /** Something the server would refuse, with the words it would use. */
@@ -50,6 +50,7 @@ interface changeBody {
 	concept?: string
 	description?: string
 	amount: number
+	/** Null only in a goal, when it stops following an account */
 	idAccount: number
 	idFromAccount: number
 	idToAccount: number
@@ -58,10 +59,13 @@ interface changeBody {
 	idTransactionType: number
 	thirdParties?: boolean
 	transactionDate: string
+	movementDate?: string
+	note?: string
+	targetAmount?: number
 	transferDate: string
 	startDate: string
 	endDate: string
-	accountNumber?: string
+	accountNumber?: string | null
 	isArchived?: boolean
 	isActive: boolean
 }
@@ -69,8 +73,12 @@ interface changeBody {
 /** A change with its path already read. */
 interface changeContext {
 	snapshot: financesSnapshot
-	/** Zero when it creates something. */
+	/** What it changes; the new identifier when it creates something. */
 	id: number
+	/** What it changes inside of that. */
+	partId: number
+	/** Identifier for what it creates. */
+	createdId: number
 	body: changeBody
 	madeAt: string
 	idUser: number
@@ -269,6 +277,8 @@ const deleteTransfer: changeMaker = ({ snapshot, id }: changeContext) => {
 
 //&==================== ACCOUNTS ====================&\\
 const refuseTakenNumber = ({ snapshot, id, body }: changeContext): void => {
+	// Cash and some vouchers have none
+	if (!body.accountNumber) return
 	if (snapshot.accounts.some((account: Account) => account.id !== id && account.accountNumber === body.accountNumber)) {
 		throw new ChangeRefusal('account number is already registered')
 	}
@@ -322,13 +332,14 @@ const updateAccount: changeMaker = (context: changeContext) => {
 				fromAccountName: item.idFromAccount === id ? updated.name : item.fromAccountName,
 				toAccountName: item.idToAccount === id ? updated.name : item.toAccountName
 			})),
-			jobs: snapshot.jobs.map((job: scheduledJob) => (job.idAccount === id ? { ...job, accountName: updated.name } : job))
+			jobs: snapshot.jobs.map((job: scheduledJob) => (job.idAccount === id ? { ...job, accountName: updated.name } : job)),
+			goals: snapshot.goals.map((goal: goalItem) => (goal.idAccount === id ? { ...goal, accountName: updated.name } : goal))
 		},
 		data: updated
 	}
 }
 
-const deleteAccount: changeMaker = ({ snapshot, id }: changeContext) => {
+const deleteAccount: changeMaker = ({ snapshot, id, madeAt }: changeContext) => {
 	find(snapshot.accounts, id, 'account not found')
 	const isUsed: boolean =
 		snapshot.transactions.some((item: transactionListItem) => item.idAccount === id) ||
@@ -339,7 +350,9 @@ const deleteAccount: changeMaker = ({ snapshot, id }: changeContext) => {
 		snapshot: {
 			...snapshot,
 			accounts: without(snapshot.accounts, id),
-			jobs: snapshot.jobs.filter((job: scheduledJob) => job.idAccount !== id)
+			jobs: snapshot.jobs.filter((job: scheduledJob) => job.idAccount !== id),
+			// The ones that followed it keep what it had
+			goals: goalsOf(snapshot).map((goal: goalItem) => (goal.idAccount === id ? keepBalance(goal, goal.targetAmount, madeAt) : goal))
 		},
 		data: id
 	}
@@ -422,29 +435,144 @@ const deleteBudget: changeMaker = ({ snapshot, id }: changeContext) => ({
 })
 
 //&===================== GOALS ======================&\\
+/**
+ * A movement of a goal that the server has not seen: it has no identifier yet,
+ * so it cannot be changed until it does.
+ */
+const ownMovement = (idGoal: number, amount: number, kind: goalMovementKind, madeAt: string): goalMovement => ({
+	id: 0,
+	idGoal,
+	amount,
+	kind,
+	note: '',
+	movementDate: madeAt,
+	createdAt: madeAt
+})
+
+/**
+ * Leaves a goal with what its account had, as one more of its movements: from
+ * then on it no longer follows anything.
+ */
+const keepBalance = (goal: goalItem, targetAmount: number, madeAt: string): goalItem => {
+	const currentAmount: number = roundMoney(Math.min(goal.currentAmount, targetAmount))
+	const movements: goalMovement[] = goal.movements ?? []
+	const difference: number = roundMoney(currentAmount - movements.reduce((sum: number, { amount }: goalMovement) => sum + amount, 0))
+
+	return {
+		...goal,
+		idAccount: null,
+		accountName: null,
+		currentAmount,
+		movements: difference === 0 ? movements : [ownMovement(goal.id, difference, 'adjustment', madeAt), ...movements]
+	}
+}
+
+/** Replaces a goal, or adds it when it is new. */
+const withGoal = (snapshot: financesSnapshot, goal: goalItem): financesSnapshot => ({
+	...snapshot,
+	goals: snapshot.goals.some(({ id }: goalItem) => id === goal.id) ? replace(snapshot.goals, goal) : [...snapshot.goals, goal]
+})
+
+/**
+ * The money a goal holds can only change inside of it.
+ *
+ * @param {goalItem} goal - The goal.
+ * @param {number} delta - Money that enters; negative when it leaves.
+ * @returns {number} What it holds after.
+ * @throws {ChangeRefusal} When it does not fit.
+ */
+const amountAfter = (goal: goalItem, delta: number): number => {
+	const currentAmount: number = roundMoney(goal.currentAmount + delta)
+	if (delta < 0 && currentAmount < 0) throw new ChangeRefusal('the goal cannot hold a negative balance', clientErrorStatusCodes.BAD_REQUEST)
+	if (delta > 0 && currentAmount > goal.targetAmount) {
+		throw new ChangeRefusal('the contribution exceeds the target amount', clientErrorStatusCodes.BAD_REQUEST)
+	}
+
+	return currentAmount
+}
+
+/** A goal whose movements are its own. */
+const goalWithMovements = (snapshot: financesSnapshot, id: number): goalItem => {
+	const goal: goalItem = find(snapshot.goals, id, 'goal not found')
+	if (goal.idAccount) throw new ChangeRefusal('the goal follows an account')
+
+	return { ...goal, movements: goal.movements ?? [] }
+}
+
 const saveGoal: changeMaker = ({ snapshot, id, body, madeAt, idUser }: changeContext) => {
-	const previous: goalItem | undefined = snapshot.goals.find((goal: goalItem) => goal.id === id)
-	const saved: goalItem = { id, idUser, currentAmount: 0, createdAt: madeAt, ...previous, ...written(body) } as goalItem
+	const previous: goalItem | undefined = goalsOf(snapshot).find((goal: goalItem) => goal.id === id)
+	const isLeavingAccount: boolean = !!previous?.idAccount && body.idAccount === null
+	const base: goalItem | undefined =
+		previous !== undefined && isLeavingAccount ? keepBalance(previous, body.targetAmount ?? previous.targetAmount, madeAt) : previous
+	const saved: goalItem = {
+		id,
+		idUser,
+		currentAmount: 0,
+		createdAt: madeAt,
+		idAccount: null,
+		accountName: null,
+		movements: [],
+		...base,
+		...written(body)
+	} as goalItem
 
 	if (snapshot.goals.some((goal: goalItem) => goal.id !== id && goal.name === saved.name)) {
 		throw new ChangeRefusal('a goal with that name already exists')
 	}
-	if (saved.currentAmount > saved.targetAmount) {
+	if (saved.idAccount) {
+		saved.accountName = find(snapshot.accounts, saved.idAccount, 'account not found').name
+	} else if (saved.currentAmount > saved.targetAmount) {
 		throw new ChangeRefusal('currentAmount cannot exceed targetAmount', clientErrorStatusCodes.BAD_REQUEST)
 	}
+	if (previous === undefined && !saved.idAccount && saved.currentAmount > 0) {
+		saved.movements = [ownMovement(id, saved.currentAmount, 'opening', madeAt)]
+	}
 
-	return { snapshot: { ...snapshot, goals: previous === undefined ? [...snapshot.goals, saved] : replace(snapshot.goals, saved) }, data: saved }
+	return { snapshot: withGoal(snapshot, saved), data: saved }
 }
 
-const contributeGoal: changeMaker = ({ snapshot, id, body }: changeContext) => {
-	const goal: goalItem = find(snapshot.goals, id, 'goal not found')
-	const currentAmount: number = roundMoney(goal.currentAmount + Number(body.amount))
-	if (currentAmount < 0) throw new ChangeRefusal('the goal cannot hold a negative balance', clientErrorStatusCodes.BAD_REQUEST)
-	if (currentAmount > goal.targetAmount) throw new ChangeRefusal('the contribution exceeds the target amount', clientErrorStatusCodes.BAD_REQUEST)
+/** By when they happened, the newest first, as the server gives them. */
+const sorted = (movements: goalMovement[]): goalMovement[] =>
+	[...movements].sort((first: goalMovement, second: goalMovement) => Date.parse(second.movementDate) - Date.parse(first.movementDate))
 
-	const updated: goalItem = { ...goal, currentAmount }
+const contributeGoal: changeMaker = ({ snapshot, id, createdId, body, madeAt }: changeContext) => {
+	const goal: goalItem = goalWithMovements(snapshot, id)
+	const amount: number = Number(body.amount)
+	const created: goalMovement = {
+		...ownMovement(id, amount, 'manual', madeAt),
+		id: createdId,
+		note: body.note ?? '',
+		movementDate: body.movementDate ?? madeAt
+	}
 
-	return { snapshot: { ...snapshot, goals: replace(snapshot.goals, updated) }, data: updated }
+	return {
+		snapshot: withGoal(snapshot, { ...goal, currentAmount: amountAfter(goal, amount), movements: sorted([created, ...goal.movements]) }),
+		data: created
+	}
+}
+
+const updateGoalMovement: changeMaker = ({ snapshot, id, partId, body }: changeContext) => {
+	const goal: goalItem = goalWithMovements(snapshot, id)
+	const previous: goalMovement = find(goal.movements, partId, 'goal movement not found')
+	const updated: goalMovement = {
+		...previous,
+		amount: Number(body.amount),
+		note: body.note ?? '',
+		movementDate: body.movementDate ?? previous.movementDate
+	}
+	const currentAmount: number = amountAfter(goal, updated.amount - previous.amount)
+
+	return { snapshot: withGoal(snapshot, { ...goal, currentAmount, movements: sorted(replace(goal.movements, updated)) }), data: updated }
+}
+
+const deleteGoalMovement: changeMaker = ({ snapshot, id, partId }: changeContext) => {
+	const goal: goalItem = goalWithMovements(snapshot, id)
+	const { amount }: goalMovement = find(goal.movements, partId, 'goal movement not found')
+
+	return {
+		snapshot: withGoal(snapshot, { ...goal, currentAmount: amountAfter(goal, -amount), movements: without(goal.movements, partId) }),
+		data: partId
+	}
 }
 
 const deleteGoal: changeMaker = ({ snapshot, id }: changeContext) => ({ snapshot: { ...snapshot, goals: without(snapshot.goals, id) }, data: id })
@@ -479,7 +607,7 @@ const setJobActive: changeMaker = ({ snapshot, id, body }: changeContext) => {
 const deleteJob: changeMaker = ({ snapshot, id }: changeContext) => ({ snapshot: { ...snapshot, jobs: without(snapshot.jobs, id) }, data: id })
 
 //&==================== CHANGES =====================&\\
-/** What this device can change by itself. The identifier is the first group of each path. */
+/** What this device can change by itself. The first group of each path is what it changes, and the second a part of that. */
 const CHANGES: readonly { method: changeMethod; path: RegExp; make: changeMaker }[] = [
 	{ method: 'POST', path: /^transaction$/, make: createTransaction },
 	{ method: 'PUT', path: /^transaction\/(-?\d+)$/, make: updateTransaction },
@@ -500,6 +628,8 @@ const CHANGES: readonly { method: changeMethod; path: RegExp; make: changeMaker 
 	{ method: 'POST', path: /^goal$/, make: saveGoal },
 	{ method: 'PUT', path: /^goal\/(-?\d+)$/, make: saveGoal },
 	{ method: 'POST', path: /^goal\/(-?\d+)\/contribution$/, make: contributeGoal },
+	{ method: 'PUT', path: /^goal\/(-?\d+)\/contribution\/(-?\d+)$/, make: updateGoalMovement },
+	{ method: 'DELETE', path: /^goal\/(-?\d+)\/contribution\/(-?\d+)$/, make: deleteGoalMovement },
 	{ method: 'DELETE', path: /^goal\/(-?\d+)$/, make: deleteGoal },
 	{ method: 'POST', path: /^scheduledJob$/, make: saveJob },
 	{ method: 'PUT', path: /^scheduledJob\/(-?\d+)$/, make: saveJob },
@@ -523,7 +653,7 @@ export const canChange = (method: string, path: string): boolean => CHANGES.some
  * @param {string} path - Path in the API, without its address.
  * @returns {boolean}
  */
-export const isCreation = (method: string, path: string): boolean => method === 'POST' && !path.includes('/')
+export const isCreation = (method: string, path: string): boolean => method === 'POST' && (!path.includes('/') || path.endsWith('/contribution'))
 
 /**
  * Makes a change in the copy of this device, the same way the server would.
@@ -539,7 +669,15 @@ export const applyChange = (snapshot: financesSnapshot, { method, path, body, ma
 	const found = CHANGES.find((item) => item.method === method && item.path.test(path))
 	if (found === undefined) throw new ChangeRefusal('not available without connection')
 
-	const id: string | undefined = found.path.exec(path)?.[1]
+	const [, id, partId]: (string | undefined)[] = found.path.exec(path) ?? []
 
-	return found.make({ snapshot, id: id === undefined ? createdId : Number(id), body: (body ?? {}) as unknown as changeBody, madeAt, idUser })
+	return found.make({
+		snapshot,
+		id: id === undefined ? createdId : Number(id),
+		partId: Number(partId ?? 0),
+		createdId,
+		body: (body ?? {}) as unknown as changeBody,
+		madeAt,
+		idUser
+	})
 }
