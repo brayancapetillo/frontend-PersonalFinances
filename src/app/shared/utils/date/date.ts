@@ -56,6 +56,18 @@ export const fromInputDate = (day: string): Date => {
 }
 
 /**
+ * The end of a chosen day, for a deadline: one of the 31st includes the 31st.
+ *
+ * @param {string} day - The day, as `yyyy-MM-dd`.
+ * @returns {Date}
+ */
+export const endOfInputDate = (day: string): Date => {
+	const [year, month, date] = day.split('-').map(Number)
+
+	return new Date(year, month - 1, date, 23, 59, 59, 999)
+}
+
+/**
  * A date as a native date input writes it, in local time.
  *
  * @param {Date} date - Date to write.
