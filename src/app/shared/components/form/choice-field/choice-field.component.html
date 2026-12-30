@@ -1,4 +1,8 @@
-<div role="radiogroup" [attr.aria-label]="label" [ngClass]="isTiles ? 'grid gap-4 sm:grid-cols-3' : 'mp-segment w-full'">
+<div
+	role="radiogroup"
+	[attr.aria-label]="label"
+	[ngClass]="isTiles ? (options.length === 3 ? 'grid gap-4 sm:grid-cols-3' : 'grid gap-4 sm:grid-cols-2') : 'mp-segment w-full'"
+>
 	@for (option of options; track option.label) {
 		<label
 			[ngClass]="[

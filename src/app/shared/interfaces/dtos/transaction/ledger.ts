@@ -20,12 +20,14 @@ export type ledgerEntry = { kind: 'transaction'; item: transactionListItem; date
  * list that is already in memory.
  */
 export interface ledgerFilters {
-	/** Free text, matched against description, category and account. */
+	/** Free text, matched against concept, note, category and account. */
 	search: string
 	/** Account to restrict to, or null for every account. */
 	idAccount: number | null
 	/** Category to restrict to, or null for every category. */
 	idCategory: number | null
+	/** Concept to restrict to, set by the analysis; empty for the ones without any, null for every one. */
+	concept: string | null
 	direction: transactionDirection
 	/** Single day to restrict to, set by clicking the calendar. */
 	day: Date | null

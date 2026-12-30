@@ -82,13 +82,13 @@ export interface creditCardStatus {
 	usagePercent: number
 	cutOffDate?: Date
 	paymentDueDate?: Date
-	/** Days from today to `paymentDueDate`; negative when the date has passed */
+	/** Days from today to `paymentDueDate`, which is always the next one */
 	daysToDue?: number
 	urgency: creditUrgency
 }
 
 /** How close the payment due date is. Drives the colour of the card. */
-export type creditUrgency = 'overdue' | 'soon' | 'ok' | 'unknown'
+export type creditUrgency = 'soon' | 'ok' | 'unknown'
 
 /** A single KPI tile at the top of the dashboard. */
 export interface kpiTile {

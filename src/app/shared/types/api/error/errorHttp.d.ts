@@ -37,6 +37,7 @@ type errorHttp = Record<
 	| 'getAccountsUser'
 	| 'getTransactions'
 	| 'getSummary'
+	| 'updateAccount'
 	| 'deleteAccount'
 	| 'getBudgets'
 	| 'createBudget'
@@ -67,6 +68,7 @@ type errorHttp = Record<
 	| 'createInstallmentPlan'
 	| 'deleteInstallmentPlan'
 	| 'importTransactions'
+	| 'renameConcept'
 	| 'receipt'
 	| 'notices',
 	errorHttpDetail

@@ -5,8 +5,8 @@ import { Account } from '@shared/models/account/account'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 
 /**
- * One slice of the "where is the money standing" split: debit, cash and what
- * is owed on the cards.
+ * One slice of the "where is the money standing" split: debit, cash,
+ * vouchers and what is owed on the cards.
  */
 export interface wealthSlice {
 	key: string

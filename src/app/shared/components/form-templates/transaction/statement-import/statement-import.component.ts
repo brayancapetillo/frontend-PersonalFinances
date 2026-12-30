@@ -12,6 +12,9 @@ import { faFileArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { DynamicDialogRef } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 
+// - Component's Imports
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
+
 // - Constant's Imports
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
 import { APP_REGION, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
@@ -59,6 +62,8 @@ const ERROR_TEXTS: Record<statementError, string> = {
 interface importRow extends statementLine {
 	isSelected: boolean
 	isDuplicate: boolean
+	/** What the user called it the last time; empty when it is new. */
+	concept: string
 	/** 0 while it has none. */
 	idCategory: number
 }
@@ -81,7 +86,7 @@ interface importSummary {
 @Component({
 	selector: 'app-statement-import',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, SkeletonModule],
+	imports: [CommonModule, FormsModule, FontAwesomeModule, SelectFieldComponent, SkeletonModule],
 	templateUrl: './statement-import.component.html'
 })
 export class StatementImportComponent implements OnInit, OnDestroy {
@@ -123,6 +128,9 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 
 	/** What was understood of the file; null while there is none. */
 	public guess: statementGuess | null = null
+
+	/** The columns of the file, to say which one is each field. */
+	public columnOptions: { value: number; label: string }[] = []
 
 	/** Whether the file writes the charges as positive. */
 	public isInverted: boolean = false
@@ -240,6 +248,7 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 		}
 
 		this.guess = guessStatement(content, (position: number) => $localize`Columna ${position}`)
+		this.columnOptions = [{ value: -1, label: $localize`No tiene` }, ...this.guess.headers.map((label: string, value: number) => ({ value, label }))]
 		this.isInverted = false
 		this.refresh()
 	}
@@ -308,6 +317,7 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 				...line,
 				isDuplicate: hints[index].isDuplicate,
 				isSelected: !hints[index].isDuplicate,
+				concept: hints[index].concept,
 				// First what the user did before, then what the text says
 				idCategory: hints[index].idCategory ?? findCategory(line.description, this.categoriesFor(line.amount)) ?? 0
 			}))
@@ -456,7 +466,13 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 					movesBalance: this.movesBalance,
 					lines: this.rows
 						.filter((row: importRow) => row.isSelected)
-						.map(({ day, amount, description, idCategory }: importRow) => ({ day, amount: Math.abs(amount), description, idCategory }))
+						.map(({ day, amount, concept, description, idCategory }: importRow) => ({
+							day,
+							amount: Math.abs(amount),
+							concept,
+							description,
+							idCategory
+						}))
 				})
 				.subscribe((count: number | null) => {
 					this.isSaving = false

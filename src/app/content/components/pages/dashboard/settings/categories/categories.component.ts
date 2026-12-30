@@ -11,6 +11,9 @@ import { faCheck, faPen, faTag, faTrash, faXmark } from '@fortawesome/free-solid
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
 
+// - Component's Imports
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
+
 // - Constant's Imports
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 
@@ -44,7 +47,7 @@ interface categoryGroup {
 @Component({
 	selector: 'app-categories',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule],
+	imports: [CommonModule, ReactiveFormsModule, FontAwesomeModule, SelectFieldComponent, SkeletonModule],
 	templateUrl: './categories.component.html'
 })
 export class CategoriesComponent implements OnInit, OnDestroy {

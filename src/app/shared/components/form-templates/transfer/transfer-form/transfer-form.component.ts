@@ -13,6 +13,7 @@ import { SkeletonModule } from 'primeng/skeleton'
 // - Component's Imports
 import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { InputSelectComponent } from '@shared/components/form/input-select/input-select.component'
+import { MoneyFieldComponent } from '@shared/components/form/money-field/money-field.component'
 
 // - Constant's Imports
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
@@ -47,7 +48,7 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 @Component({
 	selector: 'app-transfer-form',
 	standalone: true,
-	imports: [ReactiveFormsModule, DateFieldComponent, InputSelectComponent, SkeletonModule],
+	imports: [ReactiveFormsModule, DateFieldComponent, InputSelectComponent, MoneyFieldComponent, SkeletonModule],
 	templateUrl: './transfer-form.component.html'
 })
 export class TransferFormComponent implements OnInit, OnDestroy {

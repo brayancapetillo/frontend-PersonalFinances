@@ -21,6 +21,7 @@ type recordAccount =
 	| 'transactionDate'
 	| 'TransactionType'
 	| 'thirdParties'
+	| 'concept'
 	| 'description'
 
 type controlSelector = keyof ErrorMessages

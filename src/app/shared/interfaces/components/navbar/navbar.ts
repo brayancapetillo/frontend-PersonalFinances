@@ -2,7 +2,7 @@
 import { IconDefinition } from '@fortawesome/angular-fontawesome'
 
 /** The menus of the navbar. Only one is open at a time. */
-export type navbarMenu = 'create' | 'notifications' | 'user'
+export type navbarMenu = 'create' | 'sync' | 'notifications' | 'user'
 
 /** How pressing a notification is; it decides the colour of its icon. */
 export type notificationSeverity = 'danger' | 'warning' | 'info'

@@ -16,6 +16,8 @@ import { sessionDTO } from '@shared/interfaces/dtos/auth/tokenSumary.dto'
 import { AuthService } from '@core/services/api/auth/auth.service'
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { NoticeService } from '@core/services/pwa/notice.service'
+import { SyncService } from '@core/services/offline/sync.service'
+import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { TokenService } from '@core/services/auth/token/token.service'
 import { NOBODY, UserService } from '@core/services/auth/user/user.service'
@@ -41,6 +43,8 @@ export class SessionService {
 	private readonly userService: UserService = inject(UserService)
 	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
 	private readonly noticeService: NoticeService = inject(NoticeService)
+	private readonly sync: SyncService = inject(SyncService)
+	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 	private readonly router: Router = inject(Router)
 
 	/** The renewal in progress, shared by everyone who needs it at the same time. */
@@ -112,6 +116,12 @@ export class SessionService {
 	public async signOut(): Promise<void> {
 		if (!(await this.unsavedChanges.canLeave())) return
 
+		// Coming back in needs the server, and what has not been sent would wait until then
+		if (this.sync.hasPending) {
+			this.toastMessage.add('warn', $localize`Tienes cambios por sincronizar`, $localize`Podrás cerrar sesión cuando lleguen a tu servidor.`)
+			return
+		}
+
 		// It needs the session, so it goes before closing it; it never keeps the user waiting for long
 		await Promise.race([this.noticeService.disable(), new Promise((resolve) => setTimeout(resolve, NOTICES_TIMEOUT))])
 		this.authService.signOut().subscribe({ error: () => undefined })
@@ -164,5 +174,6 @@ export class SessionService {
 		this.tokenService.clear()
 		this.userService.setUser = NOBODY
 		this.profileService.clear()
+		this.sync.forget()
 	}
 }

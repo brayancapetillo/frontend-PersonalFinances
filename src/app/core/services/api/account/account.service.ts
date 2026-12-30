@@ -9,6 +9,7 @@ import { environment } from '../../../../../environments/environment'
 // - Interface's Imports
 import { successResponse } from '@shared/interfaces/api/successResponse'
 import { registerAccountDTO } from '@shared/interfaces/dtos/account/registerAccountDTO'
+import { updateAccountDTO } from '@shared/interfaces/dtos/account/updateAccountDTO'
 
 // - Model's Imports
 import { Account } from '@shared/models/account/account'
@@ -20,8 +21,8 @@ import { ErrorHandlerService } from '../http/error/error-handler.service'
  * Write access to the signed in user's accounts.
  *
  * Reading the whole list lives in UserAPIService, which is where the API puts
- * it (`GET /user/:idUser/accounts`); this service covers creating and removing
- * a single one.
+ * it (`GET /user/:idUser/accounts`); this service covers creating, changing
+ * and removing a single one.
  *
  * Imports the base environment rather than environment.development:
  * angular.json swaps the file for development builds, so importing the
@@ -50,6 +51,24 @@ export class AccountService {
 			catchError((error: unknown) => {
 				this.errorHandleService.errorHandleHttp('error', error, 'registerAccount')
 				return of({ success: false, message: 'error desconocido', data: {} as Account })
+			})
+		)
+	}
+
+	/**
+	 * Changes an account.
+	 *
+	 * @public
+	 * @param {number} idAccount - Identifier of the account to change.
+	 * @param {updateAccountDTO} changes - Only what is different: the balance also moves with every transaction.
+	 * @returns {Observable<boolean>} False when the request failed.
+	 */
+	public updateAccount(idAccount: number, changes: updateAccountDTO): Observable<boolean> {
+		return this.http.put<successResponse<Account>>(`${this.generalUrlAccount}/${idAccount}`, changes).pipe(
+			map((response: successResponse<Account>) => response.success),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'updateAccount')
+				return of(false)
 			})
 		)
 	}

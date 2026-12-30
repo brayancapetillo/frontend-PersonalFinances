@@ -7,6 +7,8 @@ import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switc
 // - FontAwesome Imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import {
+	faBoxArchive,
+	faBoxOpen,
 	faCalendarDay,
 	faChartLine,
 	faCheck,
@@ -14,6 +16,7 @@ import {
 	faLandmark,
 	faLayerGroup,
 	faMoneyBillTransfer,
+	faPenToSquare,
 	faPlus,
 	faReceipt,
 	faSackDollar,
@@ -126,6 +129,9 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public readonly icons = {
 		add: faPlus,
 		movements: faReceipt,
+		edit: faPenToSquare,
+		archive: faBoxArchive,
+		recover: faBoxOpen,
 		remove: faTrash,
 		confirm: faCheck,
 		cancel: faXmark,
@@ -147,6 +153,12 @@ export class CardsComponent implements OnInit, OnDestroy {
 	public isLoading: boolean = true
 
 	public accounts: Account[] = []
+
+	/** The ones put away: they are not added up anywhere. */
+	public archivedAccounts: Account[] = []
+
+	/** Account being archived or recovered, so its button can be disabled. */
+	public archivingAccount: number | null = null
 	public accountCards: dataAccountCard[] = []
 	public kpis: kpiTile[] = []
 	public slices: wealthSlice[] = []
@@ -262,6 +274,60 @@ export class CardsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * Opens the account form to correct one, and reloads the screen when it changes.
+	 *
+	 * @public
+	 * @param {Account} account - Account to correct.
+	 * @returns {void}
+	 */
+	public editAccount(account: Account): void {
+		this.quickActions.editAccount(account)
+	}
+
+	/**
+	 * Puts an account away, or brings it back. Its movements stay where they are.
+	 *
+	 * @public
+	 * @param {Account} account - Account to move.
+	 * @param {boolean} isArchived - Whether it is put away.
+	 * @returns {void}
+	 */
+	public setArchived(account: Account, isArchived: boolean): void {
+		if (this.archivingAccount !== null) return
+
+		this.archivingAccount = account.id
+
+		this.subscriptions.add(
+			this.accountService.updateAccount(account.id, { isArchived }).subscribe((isSaved: boolean) => {
+				this.archivingAccount = null
+				if (!isSaved) return
+
+				if (isArchived) {
+					this.toastMessageService.add(
+						'success',
+						$localize`Cuenta archivada`,
+						$localize`${account.name} está al final de esta página, con sus movimientos.`
+					)
+				} else {
+					this.toastMessageService.add('success', $localize`Cuenta recuperada`, $localize`${account.name} vuelve a contar en tu patrimonio.`)
+				}
+				this.dataEvents.notify()
+			})
+		)
+	}
+
+	/**
+	 * What an account holds, or what is owed on it.
+	 *
+	 * @public
+	 * @param {Account} account - Account to look at.
+	 * @returns {number}
+	 */
+	public amountOf(account: Account): number {
+		return this.isCreditAccount(account) ? (account.creditUsed ?? 0) : account.balance
+	}
+
+	/**
 	 * Arms the delete for an account.
 	 *
 	 * Removing an account cannot be undone, so the button turns into a yes or
@@ -345,7 +411,6 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public urgencyClass(cycle: creditCardStatus): string {
-		if (cycle.urgency === 'overdue') return 'text-danger'
 		if (cycle.urgency === 'soon') return 'text-warning'
 
 		return 'text-base-color-secundary'
@@ -375,11 +440,6 @@ export class CardsComponent implements OnInit, OnDestroy {
 		if (cycle.daysToDue === 0) return $localize`Se paga hoy`
 		if (cycle.daysToDue === 1) return $localize`Se paga mañana`
 
-		if (cycle.daysToDue < 0) {
-			const overdue: number = Math.abs(cycle.daysToDue)
-			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
-		}
-
 		return $localize`Faltan ${cycle.daysToDue} días`
 	}
 
@@ -401,7 +461,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 		}
 
 		return forkJoin({
-			accounts: this.userApiService.getAccountsUser(this.idUser),
+			accounts: this.userApiService.getEveryAccount(this.idUser),
 			history: this.transactionService.getTransactions(history, MAX_PAGE_SIZE)
 		})
 	}
@@ -414,17 +474,18 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	private apply(result: accountsPayload): void {
-		this.accounts = result.accounts
-		this.cyclesByAccount = new Map(this.accountMetrics.creditCards(result.accounts).map((cycle: creditCardStatus) => [cycle.account.id, cycle]))
-		this.accountCards = this.sortByUrgency(this.accountMetrics.toAccountCards(result.accounts))
+		this.accounts = result.accounts.filter((account: Account) => !account.isArchived)
+		this.archivedAccounts = result.accounts.filter((account: Account) => account.isArchived)
+		this.cyclesByAccount = new Map(this.accountMetrics.creditCards(this.accounts).map((cycle: creditCardStatus) => [cycle.account.id, cycle]))
+		this.accountCards = this.sortByUrgency(this.accountMetrics.toAccountCards(this.accounts))
 
-		this.grossAssets = this.accountMetrics.liquidBalance(result.accounts)
-		this.totalDebt = this.accountMetrics.creditDebt(result.accounts)
+		this.grossAssets = this.accountMetrics.liquidBalance(this.accounts)
+		this.totalDebt = this.accountMetrics.creditDebt(this.accounts)
 		this.netWorth = roundMoney(this.grossAssets - this.totalDebt)
 		this.historyIsEmpty = result.history.length === 0
 
 		this.buildKpis()
-		this.slices = this.buildSlices(result.accounts)
+		this.slices = this.buildSlices(this.accounts)
 		this.dataDebtRatio = this.buildDebtRatio()
 		this.dataNetWorth = this.buildNetWorthChart(result.history)
 		this.dataSpendByAccount = this.buildSpendByAccount(result.history)
@@ -481,7 +542,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 				icon: this.icons.wallet,
 				label: $localize`Saldo disponible`,
 				amount: this.grossAssets,
-				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
+				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`}, sin contar tus tarjetas`,
 				percent: null,
 				inverse: false
 			},
@@ -507,8 +568,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Splits the money three ways: what is in debit, what is in cash, and what
-	 * is owed. Shares are taken over the gross assets, so the debt slice reads
+	 * Splits the money: what is in debit, what is in cash, what is in vouchers
+	 * for whoever has them, and what is owed. Shares are taken over the gross assets, so the debt slice reads
 	 * as "this much of what I hold is already spoken for".
 	 *
 	 * @private
@@ -516,20 +577,21 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {wealthSlice[]}
 	 */
 	private buildSlices(accounts: Account[]): wealthSlice[] {
-		const debit: number = this.sumBalance(accounts, EAccountType.Debit)
-		const cash: number = this.sumBalance(accounts, EAccountType.cash)
 		const base: number = this.grossAssets > 0 ? this.grossAssets : 1
+		const slice = (key: string, label: string, amount: number, colorClass: string): wealthSlice => ({
+			key,
+			label,
+			amount: roundMoney(amount),
+			share: Math.round((amount / base) * 100),
+			colorClass
+		})
+		const hasVouchers: boolean = accounts.some((account: Account) => account.idAccountType === EAccountType.voucher)
 
 		return [
-			{ key: 'debit', label: $localize`En débito`, amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
-			{ key: 'cash', label: $localize`En efectivo`, amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
-			{
-				key: 'debt',
-				label: $localize`Debes`,
-				amount: roundMoney(this.totalDebt),
-				share: Math.round((this.totalDebt / base) * 100),
-				colorClass: 'bg-danger'
-			}
+			slice('debit', $localize`En débito`, this.sumBalance(accounts, EAccountType.Debit), 'bg-primary-400'),
+			slice('cash', $localize`En efectivo`, this.sumBalance(accounts, EAccountType.cash), 'bg-success'),
+			...(hasVouchers ? [slice('voucher', $localize`En vales`, this.sumBalance(accounts, EAccountType.voucher), 'bg-info')] : []),
+			slice('debt', $localize`Debes`, this.totalDebt, 'bg-danger')
 		]
 	}
 

@@ -10,6 +10,7 @@ import { faCreditCard, faDownload, faScaleUnbalanced, faCalendarCheck } from '@f
 // - Service's Imports
 import { InstallService, installState } from '@core/services/pwa/install.service'
 import { NoticeService, noticeState } from '@core/services/pwa/notice.service'
+import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 
 /**
  * The application in this device: installing it, and the notices that arrive
@@ -26,6 +27,7 @@ import { NoticeService, noticeState } from '@core/services/pwa/notice.service'
 export class ApplicationComponent {
 	private readonly installService: InstallService = inject(InstallService)
 	private readonly noticeService: NoticeService = inject(NoticeService)
+	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	public readonly installIcon = faDownload
 
@@ -42,6 +44,9 @@ export class ApplicationComponent {
 	/** While the browser asks for permission. */
 	public isChanging: boolean = false
 
+	/** While a test notice is on its way. */
+	public isTesting: boolean = false
+
 	/**
 	 * Installs the application.
 	 *
@@ -50,6 +55,25 @@ export class ApplicationComponent {
 	 */
 	public install(): void {
 		this.installService.install()
+	}
+
+	/**
+	 * Sends a notice to see that they arrive.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async testNotices(): Promise<void> {
+		if (this.isTesting) return
+
+		this.isTesting = true
+		const sent: number | null = await this.noticeService.test()
+		this.isTesting = false
+
+		if (sent === null) return
+		if (sent > 0)
+			this.toastMessage.add('success', $localize`Aviso enviado`, $localize`Debe llegarte en unos segundos. Prueba también con la aplicación cerrada.`)
+		else this.toastMessage.add('warn', $localize`No se pudo entregar`, $localize`Apaga los avisos y vuelve a encenderlos en este dispositivo.`)
 	}
 
 	/**

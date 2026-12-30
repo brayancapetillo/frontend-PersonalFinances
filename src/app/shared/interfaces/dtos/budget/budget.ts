@@ -1,3 +1,6 @@
+// - Interface's Imports
+import { periodRange } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
+
 // - Model's Imports
 import { category } from '@shared/models/category/category'
 
@@ -117,4 +120,14 @@ export type budgetVerdict = 'noPlan' | 'exceeded' | 'overspending' | 'onPace' | 
 export interface budgetPayload {
 	overview: budgetOverview
 	categories: category[]
+}
+
+/** What the form of a budget needs to open. */
+export interface budgetDialogData {
+	/** Month it applies to. */
+	period: periodRange
+	/** Expense categories without a budget in that month. */
+	categories: category[]
+	/** Budget to correct; undefined for a new one. */
+	budget?: budgetCard
 }

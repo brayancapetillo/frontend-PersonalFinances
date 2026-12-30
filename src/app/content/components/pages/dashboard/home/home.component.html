@@ -332,9 +332,6 @@
 													{{ card.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 												</span>
 												<span class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold {{ urgencyClass(card) }}">
-													@if (card.urgency === 'overdue') {
-														<fa-icon [icon]="icons.warning" />
-													}
 													{{ dueLabel(card) }}
 													@if (card.paymentDueDate) {
 														<span class="font-normal text-base-color-secundary">· {{ card.paymentDueDate | date: 'd MMM y' }}</span>

@@ -1,7 +1,6 @@
 // - Angular Imports
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormsModule } from '@angular/forms'
 import { distinctUntilChanged, filter, Observable, Subscription, switchMap } from 'rxjs'
 
 // - FontAwesome Imports
@@ -10,6 +9,8 @@ import {
 	faCheck,
 	faCircleCheck,
 	faFlagCheckered,
+	faLink,
+	faListUl,
 	faMinus,
 	faPenToSquare,
 	faPiggyBank,
@@ -25,28 +26,25 @@ import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
-import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Util's Imports
 import { formatMoney, roundMoney } from '@shared/utils/format/money'
-import { toInputDate } from '@shared/utils/date/date'
 
 // - Constant's Imports
 import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 import { MS_PER_DAY } from '@shared/constants/global/date/date'
-import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 
 // - Service's Imports
-import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { GoalService } from '@core/services/api/goal/goal.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 
 // - Interface's Imports
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
-import { goalCard, goalItem, goalsSummary, goalState } from '@shared/interfaces/dtos/goal/goal'
+import { goalCard, goalDirection, goalItem, goalsSummary, goalState } from '@shared/interfaces/dtos/goal/goal'
 
 /** Average days in a month, used to turn a deadline into monthly instalments. */
 const DAYS_PER_MONTH: number = 30.44
@@ -73,14 +71,13 @@ const PACE_TOLERANCE: number = 15
  * time already spent. 20% saved is excellent in the first month of a year-long
  * goal and a problem in the eleventh.
  *
- * Money is moved through a contribution rather than by writing the balance:
- * the screen sends the movement and the server adds it, so two contributions
- * from two tabs both land.
+ * A goal either has movements of its own, which are registered in their own
+ * window, or follows an account and advances by itself with its balance.
  */
 @Component({
 	selector: 'app-goals',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, DateFieldComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FontAwesomeModule, CardComponent, SkeletonModule, ToastModule, TooltipModule],
 	templateUrl: './goals.component.html',
 	styleUrl: './goals.component.scss'
 })
@@ -88,18 +85,19 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
-	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 	private readonly goalService: GoalService = inject(GoalService)
 	private readonly toastMessage: ToastMessageService = inject(ToastMessageService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
-	public readonly limits = FIELD_LIMITS
 
 	public readonly icons = {
 		add: faPlus,
 		contribute: faPlus,
 		withdraw: faMinus,
+		movements: faListUl,
+		account: faLink,
 		edit: faPenToSquare,
 		remove: faTrash,
 		confirm: faCheck,
@@ -119,24 +117,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	public summary: goalsSummary = this.emptySummary()
 	public cards: goalCard[] = []
 
-	//+==================== FORM STATE =====================+\\
-	public isFormOpen: boolean = false
-	public formName: string = ''
-	public formTarget: number | null = null
-	public formCurrent: number | null = null
-	public formDate: string = ''
-	public isSaving: boolean = false
-
-	/** Goal receiving a contribution right now, if any. */
-	public contributingId: number | null = null
-	public contributionAmount: number | null = null
-
-	/** Goal whose name, target or deadline is being edited, if any. */
-	public editingId: number | null = null
-	public editName: string = ''
-	public editTarget: number | null = null
-	public editDate: string = ''
-
 	/** Goal awaiting delete confirmation, if any. */
 	public pendingRemoval: number | null = null
 	public removingGoal: number | null = null
@@ -145,10 +125,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
-	constructor() {
-		this.unsavedChanges.watch(() => this.hasChanges)
-	}
-
 	/**
 	 * Resolves the signed in user, then loads the goals.
 	 *
@@ -246,201 +222,36 @@ export class GoalsComponent implements OnInit, OnDestroy {
 
 	//&====================== ACTIONS ======================&\\
 	/**
-	 * Opens the new goal form, with the deadline defaulted a year out.
+	 * Opens the form of a new goal.
 	 *
 	 * @public
 	 * @returns {void}
 	 */
-	public openForm(): void {
-		this.closeAllRows()
-
-		this.isFormOpen = true
-		this.formName = ''
-		this.formTarget = null
-		this.formCurrent = null
-		this.formDate = this.defaultDeadline
+	public add(): void {
+		this.quickActions.addGoal()
 	}
 
 	/**
-	 * Closes the new goal form without saving.
-	 *
-	 * @public
-	 * @returns {void}
-	 */
-	public closeForm(): void {
-		this.isFormOpen = false
-		this.formName = ''
-		this.formTarget = null
-		this.formCurrent = null
-		this.formDate = ''
-	}
-
-	/**
-	 * Whether the new goal form can be submitted.
-	 *
-	 * @public
-	 * @returns {boolean}
-	 */
-	public get isFormValid(): boolean {
-		if (this.formName.trim() === '' || this.formTarget === null || this.formTarget <= 0 || this.formDate === '') return false
-		if (this.formCurrent !== null && this.formCurrent > this.formTarget) return false
-
-		return new Date(this.formDate).getTime() > Date.now()
-	}
-
-	/**
-	 * Creates the goal described by the form.
-	 *
-	 * @public
-	 * @returns {void}
-	 */
-	public saveForm(): void {
-		if (!this.isFormValid || this.isSaving || this.formTarget === null) return
-
-		this.isSaving = true
-
-		const payload = {
-			name: this.formName.trim(),
-			targetAmount: this.formTarget,
-			currentAmount: this.formCurrent ?? 0,
-			targetDate: this.fromInputDate(this.formDate).toISOString()
-		}
-
-		this.subscriptions.add(
-			this.goalService.createGoal(payload).subscribe((done: boolean) => {
-				this.isSaving = false
-				if (!done) return
-
-				this.toastMessage.add('success', $localize`Meta creada`, $localize`Se registró la meta ${payload.name}.`)
-				this.closeForm()
-				this.dataEvents.notify()
-			})
-		)
-	}
-
-	/**
-	 * Opens the contribution field of a goal.
-	 *
-	 * @public
-	 * @param {goalCard} card - Goal to move money into.
-	 * @returns {void}
-	 */
-	public startContribution(card: goalCard): void {
-		this.closeAllRows()
-
-		this.contributingId = card.id
-		this.contributionAmount = null
-	}
-
-	/**
-	 * Abandons the contribution.
-	 *
-	 * @public
-	 * @returns {void}
-	 */
-	public cancelContribution(): void {
-		this.contributingId = null
-		this.contributionAmount = null
-	}
-
-	/**
-	 * Registers the contribution.
-	 *
-	 * @public
-	 * @param {goalCard} card - Goal receiving the money.
-	 * @returns {void}
-	 */
-	public saveContribution(card: goalCard): void {
-		if (this.contributionAmount === null || this.contributionAmount === 0 || this.isSaving) return
-
-		const amount: number = this.contributionAmount
-		this.isSaving = true
-
-		this.subscriptions.add(
-			this.goalService.contribute(card.id, amount).subscribe((done: boolean) => {
-				this.isSaving = false
-				if (!done) return
-
-				const verb: string = amount > 0 ? $localize`Abono registrado` : $localize`Retiro registrado`
-				this.toastMessage.add('success', verb, $localize`${formatMoney(Math.abs(amount), 0)} en ${card.name}.`)
-				this.cancelContribution()
-				this.dataEvents.notify()
-			})
-		)
-	}
-
-	/**
-	 * Starts editing a goal's name, target and deadline.
+	 * Opens the form with an existing goal.
 	 *
 	 * @public
 	 * @param {goalCard} card - Goal to edit.
 	 * @returns {void}
 	 */
-	public startEdit(card: goalCard): void {
-		this.closeAllRows()
-
-		this.editingId = card.id
-		this.editName = card.name
-		this.editTarget = card.targetAmount
-		this.editDate = toInputDate(card.targetDate)
+	public edit(card: goalCard): void {
+		this.quickActions.editGoal(card.goal)
 	}
 
 	/**
-	 * Abandons the edit.
+	 * Opens the movements of a goal, or registers one of them.
 	 *
 	 * @public
+	 * @param {goalCard} card - The goal.
+	 * @param {goalDirection} [direction] - Which way the money moves, to register only one.
 	 * @returns {void}
 	 */
-	public cancelEdit(): void {
-		this.editingId = null
-		this.editName = ''
-		this.editTarget = null
-		this.editDate = ''
-	}
-
-	/**
-	 * Whether the edit of a goal can be submitted.
-	 *
-	 * @public
-	 * @param {goalCard} card - Goal being edited.
-	 * @returns {boolean}
-	 */
-	public isEditValid(card: goalCard): boolean {
-		if (this.editName.trim() === '' || this.editTarget === null || this.editTarget <= 0 || this.editDate === '') return false
-
-		// The API refuses a target below what is already saved, so the button
-		// is disabled here rather than letting the request come back as an error.
-		return this.editTarget >= card.currentAmount
-	}
-
-	/**
-	 * Saves the edited goal.
-	 *
-	 * @public
-	 * @param {goalCard} card - Goal being edited.
-	 * @returns {void}
-	 */
-	public saveEdit(card: goalCard): void {
-		if (!this.isEditValid(card) || this.isSaving || this.editTarget === null) return
-
-		this.isSaving = true
-
-		const payload = {
-			name: this.editName.trim(),
-			targetAmount: this.editTarget,
-			targetDate: this.fromInputDate(this.editDate).toISOString()
-		}
-
-		this.subscriptions.add(
-			this.goalService.updateGoal(card.id, payload).subscribe((done: boolean) => {
-				this.isSaving = false
-				if (!done) return
-
-				this.toastMessage.add('success', $localize`Meta actualizada`, $localize`Se actualizó ${payload.name}.`)
-				this.cancelEdit()
-				this.dataEvents.notify()
-			})
-		)
+	public openMovements(card: goalCard, direction?: goalDirection): void {
+		this.quickActions.openGoalMovements({ goal: card.goal, direction })
 	}
 
 	/**
@@ -451,7 +262,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public askRemove(id: number): void {
-		this.closeAllRows()
 		this.pendingRemoval = id
 	}
 
@@ -488,37 +298,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	}
 
 	//&====================== PRIVATE ======================&\\
-	/**
-	 * Deadline the form starts with: a year from today.
-	 *
-	 * @private
-	 * @returns {string}
-	 */
-	private get defaultDeadline(): string {
-		return toInputDate(new Date(Date.now() + 365 * MS_PER_DAY))
-	}
-
-	/**
-	 * Whether something typed, in the form or in any row, is not saved yet.
-	 *
-	 * @private
-	 * @returns {boolean}
-	 */
-	private get hasChanges(): boolean {
-		if (this.contributionAmount !== null) return true
-		if (
-			this.isFormOpen &&
-			(this.formName !== '' || this.formTarget !== null || this.formCurrent !== null || this.formDate !== this.defaultDeadline)
-		) {
-			return true
-		}
-
-		const edited: goalCard | undefined = this.cards.find((card: goalCard) => card.id === this.editingId)
-		if (edited === undefined) return false
-
-		return this.editName !== edited.name || this.editTarget !== edited.targetAmount || this.editDate !== toInputDate(edited.targetDate)
-	}
-
 	/**
 	 * Requests the goals.
 	 *
@@ -558,19 +337,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Closes every row level control, so only one is ever open at a time.
-	 *
-	 * @private
-	 * @returns {void}
-	 */
-	private closeAllRows(): void {
-		this.contributingId = null
-		this.contributionAmount = null
-		this.editingId = null
-		this.pendingRemoval = null
-	}
-
-	/**
 	 * Works out, for each goal, everything the card shows.
 	 *
 	 * Open goals keep the order the API gave them, which is by deadline, and
@@ -596,6 +362,7 @@ export class GoalsComponent implements OnInit, OnDestroy {
 
 				return {
 					id: goal.id,
+					goal,
 					name: goal.name,
 					targetAmount: goal.targetAmount,
 					currentAmount: goal.currentAmount,
@@ -697,22 +464,6 @@ export class GoalsComponent implements OnInit, OnDestroy {
 		const end: Date = new Date(to.getFullYear(), to.getMonth(), to.getDate())
 
 		return Math.max(Math.round((end.getTime() - start.getTime()) / MS_PER_DAY), 0)
-	}
-
-	/**
-	 * A `yyyy-MM-dd` input value as a local date at the end of that day.
-	 *
-	 * The end of the day rather than the start: a deadline of the 31st means
-	 * the user has the 31st, not until its first second.
-	 *
-	 * @private
-	 * @param {string} value - Value of a native date input.
-	 * @returns {Date}
-	 */
-	private fromInputDate(value: string): Date {
-		const [year, month, day] = value.split('-').map((part: string) => Number(part))
-
-		return new Date(year, month - 1, day, 23, 59, 59, 999)
 	}
 
 	/**

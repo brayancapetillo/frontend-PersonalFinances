@@ -127,6 +127,22 @@ export class NoticeService {
 		])
 	}
 
+	/**
+	 * Sends a notice to the browsers of the user, to see that they arrive.
+	 *
+	 * @public
+	 * @returns {Promise<number | null>} How many browsers it went to; null when it failed, already reported.
+	 */
+	public async test(): Promise<number | null> {
+		try {
+			return (await firstValueFrom(this.http.post<successResponse<number>>(`${this.generalUrlPush}/test`, null))).data
+		} catch (error: unknown) {
+			this.errorHandleService.errorHandleHttp('error', error, 'notices')
+
+			return null
+		}
+	}
+
 	private refresh(): void {
 		if (this.key === null) this.state$.next('unavailable')
 		else if (Notification.permission === 'denied') this.state$.next('denied')

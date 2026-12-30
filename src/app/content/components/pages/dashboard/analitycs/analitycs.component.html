@@ -152,6 +152,22 @@
 			</app-card>
 		</div>
 
+		<!-- +============= CATEGORIES, AND WHAT IS INSIDE THEM =============+ -->
+		<app-card [customClasses]="'px-6 py-4'">
+			<!-- Only the first time: changing the month keeps the category that is open -->
+			@if (tiles.length === 0) {
+				<p-skeleton width="100%" height="20rem" />
+			} @else {
+				<app-spending-breakdown
+					class="block transition-opacity duration-300"
+					[ngClass]="{ 'opacity-50': isLoading }"
+					[expenses]="expenses"
+					[previous]="previousExpenses"
+					[period]="period"
+				/>
+			}
+		</app-card>
+
 		<!-- +============= CATEGORY COMPARISON + SAVINGS RATE =============+ -->
 		<div class="flex flex-col gap-6 xl:flex-row">
 			<!-- ---------- THIS MONTH AGAINST THE LAST ---------- -->

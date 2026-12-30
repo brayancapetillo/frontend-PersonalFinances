@@ -156,9 +156,9 @@
 				<app-input
 					type="text"
 					i18n-label
-					label="Buscar por descripción, categoría o cuenta"
+					label="Buscar por concepto, nota, categoría o cuenta"
 					i18n-placeHolder
-					placeHolder="Buscar por descripción, categoría o cuenta"
+					placeHolder="Buscar por concepto, nota, categoría o cuenta"
 					[control]="controls.search"
 					[icon]="icons.search"
 				/>
@@ -246,6 +246,23 @@
 		</div>
 
 		<!-- A day filter is set by the calendar, so it says so and how to drop it -->
+		@if (filters.concept !== null) {
+			<div class="mt-4 flex items-center gap-2">
+				<span class="mp-chip text-primary-400">
+					<fa-icon class="mr-2" [icon]="icons.concept" />
+					{{ conceptLabel }}
+				</span>
+				<button
+					i18n
+					type="button"
+					class="text-xs text-base-color-secundary underline transition-all duration-300 hover:text-primary-400"
+					(click)="clearConcept()"
+				>
+					Ver todos los conceptos
+				</button>
+			</div>
+		}
+
 		@if (filters.day; as selectedDay) {
 			<div class="mt-4 flex items-center gap-2">
 				<span class="mp-chip text-primary-400">

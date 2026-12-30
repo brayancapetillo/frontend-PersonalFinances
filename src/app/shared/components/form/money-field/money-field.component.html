@@ -1,0 +1,17 @@
+<p-inputNumber
+	mode="currency"
+	currencyDisplay="narrowSymbol"
+	inputStyleClass="mp-field"
+	styleClass="w-full"
+	[inputId]="inputId"
+	[ariaLabel]="label"
+	[placeholder]="placeholder"
+	[currency]="currencyCode"
+	[locale]="locale"
+	[min]="0"
+	[disabled]="isDisabled"
+	[ngModel]="amount"
+	[ngModelOptions]="{ standalone: true }"
+	(ngModelChange)="write($event)"
+	(onBlur)="onTouched()"
+/>

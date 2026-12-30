@@ -17,7 +17,7 @@ export const TableTransactionColumns: columnDetail<typetableTransaction>[] = [
 	{ columnName: 'transactionDate', name: $localize`Fecha`, widthColumn: 12 },
 	{ columnName: 'idTransactionType', name: $localize`Necesidad`, widthColumn: 12 },
 	{ columnName: 'thirdParties', name: $localize`Terceros`, widthColumn: 10 },
-	{ columnName: 'description', name: $localize`Descripción`, widthColumn: 18 },
+	{ columnName: 'concept', name: $localize`Concepto`, widthColumn: 18 },
 	{ columnName: 'createdAt', name: $localize`Fecha de registro`, widthColumn: 12 },
 	{ columnName: 'nameCategory', name: $localize`Categoría`, widthColumn: 12 },
 	{ columnName: 'idCategoryType', name: $localize`ID Tipo de Categoría`, widthColumn: 12 },

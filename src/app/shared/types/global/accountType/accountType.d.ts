@@ -1,1 +1,1 @@
-export type taccountType = 'Debit' | 'Credit' | 'cash'
+export type taccountType = 'Debit' | 'Credit' | 'cash' | 'voucher'

@@ -29,6 +29,7 @@ import { UserService } from '@core/services/auth/user/user.service'
 import { speechError, SpeechService } from '@shared/services/voice/speech.service'
 
 // - Util's Imports
+import { isAppleMobile } from '@shared/utils/device/device'
 import { formatMoney } from '@shared/utils/format/money'
 import { readTransaction } from '@shared/utils/voice/spokenTransaction'
 
@@ -71,6 +72,9 @@ export class VoiceEntryComponent implements OnInit, OnDestroy {
 
 	public readonly icons = { listen: faMicrophone, stop: faStop }
 	public readonly isSupported: boolean = this.speech.isSupported
+
+	/** On an iPhone the voice of the pages comes and goes with each version; the dictation of its keyboard always works. */
+	public readonly usesDictation: boolean = isAppleMobile()
 
 	//+====================== STATE ======================+\\
 	public isListening: boolean = false
@@ -186,7 +190,7 @@ export class VoiceEntryComponent implements OnInit, OnDestroy {
 			{ label: $localize`Categoría`, value: this.categories.find((item: category) => item.id === draft.idCategory)?.name ?? null },
 			{ label: $localize`Cuenta`, value: this.accounts.find((item: Account) => item.id === draft.idAccount)?.name ?? null },
 			{ label: $localize`Fecha`, value: draft.date.toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }) },
-			{ label: $localize`Descripción`, value: draft.description === '' ? null : draft.description }
+			{ label: $localize`Concepto`, value: draft.concept === '' ? null : draft.concept }
 		]
 	}
 }

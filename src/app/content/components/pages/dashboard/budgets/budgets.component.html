@@ -47,7 +47,7 @@
 			</button>
 		</div>
 
-		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" [disabled]="isFormOpen" (click)="openForm()">
+		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="add()">
 			<fa-icon [icon]="icons.add" />
 			<span i18n>Nuevo presupuesto</span>
 		</button>
@@ -142,56 +142,6 @@
 			</app-card>
 		</div>
 
-		<!--
-			FORM — two fields, so it opens in place instead of in a dialog. The
-			period is the one on screen, which is why it is stated and not asked.
-		-->
-		@if (isFormOpen) {
-			<app-card [customClasses]="'px-6 py-5'">
-				<h5 i18n aria-level="3" class="mb-4 dark:!text-base-color-secundary">Nuevo presupuesto</h5>
-
-				<div class="flex flex-wrap items-end gap-4">
-					<div class="flex min-w-0 flex-1 basis-64 flex-col gap-2">
-						<label i18n class="mp-overline" for="budget-category">Categoría</label>
-						<select id="budget-category" class="mp-field mp-field-select" [(ngModel)]="formCategory">
-							<option i18n [ngValue]="null">Selecciona una categoría</option>
-							@for (item of availableCategories; track item.id) {
-								<option [ngValue]="item.id">{{ item.name }}</option>
-							}
-						</select>
-					</div>
-
-					<div class="flex basis-48 flex-col gap-2">
-						<label i18n class="mp-overline" for="budget-amount">Monto</label>
-						<input id="budget-amount" type="number" min="1" step="1" class="mp-field" placeholder="0" [(ngModel)]="formAmount" />
-					</div>
-
-					<div class="flex items-center gap-2">
-						<button
-							i18n
-							type="button"
-							class="mp-button px-4 py-2 text-sm"
-							[disabled]="formCategory === null || formAmount === null || formAmount <= 0 || isSaving"
-							(click)="saveForm()"
-						>
-							Guardar
-						</button>
-						<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" [disabled]="isSaving" (click)="closeForm()">
-							Cancelar
-						</button>
-					</div>
-				</div>
-
-				<p i18n class="mt-3 text-xs text-base-color-secundary">
-					Aplica del {{ period.from | date: 'd' }} al {{ period.to | date: 'd' }} de {{ period.label }}.
-				</p>
-
-				@if (availableCategories.length === 0) {
-					<p i18n class="mt-2 text-xs text-warning">Todas las categorías de gasto ya tienen presupuesto este mes.</p>
-				}
-			</app-card>
-		}
-
 		<!-- BUDGETS — the plan itself, worst first -->
 		@if (cards.length > 0) {
 			<div class="grid grid-cols-2 gap-6 max-xl:grid-cols-1">
@@ -241,43 +191,11 @@
 							</div>
 
 							<!--
-								Actions share one row with three states: editing the amount,
-								confirming a delete, or at rest. Only one can be open at a
-								time, so opening either closes the other.
+								Actions share one row with two states: confirming a delete, or
+								at rest.
 							-->
 							<div class="mt-auto flex items-center justify-end gap-2 pt-2">
-								@if (editingId === card.id) {
-									<!-- Wrapped rather than width-capped: `.mp-field` is w-full, so the width belongs on the box around it -->
-									<div class="mr-auto w-28">
-										<input type="number" min="1" step="1" class="mp-field" [(ngModel)]="editAmount" />
-									</div>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving"
-										(click)="cancelEdit()"
-										i18n-pTooltip
-										pTooltip="Cancelar"
-										i18n-aria-label
-										aria-label="Cancelar"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.cancel" />
-									</button>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving || editAmount === null || editAmount <= 0"
-										(click)="saveEdit(card)"
-										i18n-pTooltip
-										pTooltip="Guardar monto"
-										i18n-aria-label
-										aria-label="Guardar monto"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.confirm" />
-									</button>
-								} @else if (pendingRemoval === card.id) {
+								@if (pendingRemoval === card.id) {
 									<span i18n class="mr-auto text-sm text-base-color-secundary">¿Eliminar este presupuesto?</span>
 									<button
 										type="button"
@@ -309,7 +227,7 @@
 									<button
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
-										(click)="startEdit(card)"
+										(click)="edit(card)"
 										i18n-pTooltip
 										pTooltip="Editar monto"
 										i18n-aria-label
@@ -347,7 +265,7 @@
 							Abajo están las categorías en las que ya estás gastando, con un monto sugerido según tu historial.
 						</p>
 					} @else {
-						<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="openForm()">Crear el primero</button>
+						<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="add()">Crear el primero</button>
 					}
 				</div>
 			</app-card>

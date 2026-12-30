@@ -160,9 +160,17 @@ export class ValidateFormService {
 				required: $localize`Elige si es de terceros`
 			}
 		},
+		concept: {
+			title: $localize`Concepto inválido`,
+			errors: {
+				maxlength: $localize`Usa 100 caracteres o menos`
+			}
+		},
 		description: {
-			title: $localize`Descripción inválida`,
-			errors: {}
+			title: $localize`Nota inválida`,
+			errors: {
+				maxlength: $localize`Usa 1000 caracteres o menos`
+			}
 		}
 	}
 

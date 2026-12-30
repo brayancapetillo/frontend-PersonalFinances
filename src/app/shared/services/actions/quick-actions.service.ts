@@ -5,7 +5,12 @@ import { take, takeUntil } from 'rxjs'
 // - PrimeNG Imports
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
+// - Model's Imports
+import { Account } from '@shared/models/account/account'
+
 // - Interface's Imports
+import { budgetDialogData } from '@shared/interfaces/dtos/budget/budget'
+import { goalDirection, goalItem, goalMovementsData } from '@shared/interfaces/dtos/goal/goal'
 import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 
@@ -115,15 +120,103 @@ export class QuickActionsService {
 	}
 
 	/**
-	 * Opens the account form.
+	 * Opens the form of a new account.
 	 *
 	 * @public
 	 * @returns {Promise<void>}
 	 */
 	public async addAccount(): Promise<void> {
+		await this.openAccount({ header: $localize`Nueva cuenta` })
+	}
+
+	/**
+	 * Opens the account form with an existing one.
+	 *
+	 * @public
+	 * @param {Account} account - Account to edit.
+	 * @returns {Promise<void>}
+	 */
+	public async editAccount(account: Account): Promise<void> {
+		await this.openAccount({ header: $localize`Editar cuenta`, data: { account } })
+	}
+
+	/**
+	 * Opens the form of a new goal.
+	 *
+	 * @public
+	 * @returns {Promise<void>}
+	 */
+	public async addGoal(): Promise<void> {
+		await this.openGoal({ header: $localize`Nueva meta` })
+	}
+
+	/**
+	 * Opens the goal form with an existing one.
+	 *
+	 * @public
+	 * @param {goalItem} goal - Goal to edit.
+	 * @returns {Promise<void>}
+	 */
+	public async editGoal(goal: goalItem): Promise<void> {
+		await this.openGoal({ header: $localize`Editar meta`, data: { goal } })
+	}
+
+	/**
+	 * Opens the movements of a goal, or registers one of them.
+	 *
+	 * @public
+	 * @param {goalMovementsData} data - The goal, and which way the money moves when it is only one.
+	 * @returns {Promise<void>}
+	 */
+	public async openGoalMovements(data: goalMovementsData): Promise<void> {
+		const headers: Record<goalDirection, string> = { deposit: $localize`Abonar a la meta`, withdrawal: $localize`Retirar de la meta` }
+
+		await this.open(
+			async () => (await import('@shared/components/form-templates/goal/goal-movements/goal-movements.component')).GoalMovementsComponent,
+			{ header: data.direction === undefined ? $localize`Movimientos de la meta` : headers[data.direction], styleClass: SMALL_DIALOG_CLASS, data }
+		)
+	}
+
+	/**
+	 * Opens the form of a budget, for a new one or to correct its amount.
+	 *
+	 * @public
+	 * @param {budgetDialogData} data - The month, the categories that can have one, and the budget to correct.
+	 * @returns {Promise<void>}
+	 */
+	public async openBudget(data: budgetDialogData): Promise<void> {
+		await this.open(async () => (await import('@shared/components/form-templates/budget/budget-form/budget-form.component')).BudgetFormComponent, {
+			header: data.budget === undefined ? $localize`Nuevo presupuesto` : $localize`Editar presupuesto`,
+			styleClass: SMALL_DIALOG_CLASS,
+			data
+		})
+	}
+
+	/**
+	 * Loads the goal form, for a new one or to edit it.
+	 *
+	 * @private
+	 * @param {DynamicDialogConfig} config - Options of the dialog.
+	 * @returns {Promise<void>}
+	 */
+	private async openGoal(config: DynamicDialogConfig): Promise<void> {
+		await this.open(async () => (await import('@shared/components/form-templates/goal/goal-form/goal-form.component')).GoalFormComponent, {
+			styleClass: SMALL_DIALOG_CLASS,
+			...config
+		})
+	}
+
+	/**
+	 * Loads the account form, for a new one or to edit it.
+	 *
+	 * @private
+	 * @param {DynamicDialogConfig} config - Options of the dialog.
+	 * @returns {Promise<void>}
+	 */
+	private async openAccount(config: DynamicDialogConfig): Promise<void> {
 		await this.open(
 			async () => (await import('@shared/components/form-templates/account/account-form/account-form.component')).AccountFormComponent,
-			{ header: $localize`Nueva cuenta`, contentStyle: { height: '100%', overflow: 'auto' } }
+			{ contentStyle: { height: '100%', overflow: 'auto' }, ...config }
 		)
 	}
 

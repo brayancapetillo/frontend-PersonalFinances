@@ -7,6 +7,7 @@ import { distinctUntilChanged, filter, map, Observable, startWith, Subscription 
 // - Component's Imports
 import { CommandPaletteComponent } from '@shared/components/layout/command-palette/command-palette.component'
 import { NotificationPanelComponent } from '@shared/components/layout/notification-panel/notification-panel.component'
+import { SyncPanelComponent } from '@shared/components/layout/sync-panel/sync-panel.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
 // -FontAwesome imports
@@ -17,11 +18,13 @@ import {
 	faBell,
 	faCalendarCheck,
 	faCaretDown,
+	faCloudArrowUp,
 	faLock,
 	faMagnifyingGlass,
 	faMicrophone,
 	faMoon,
 	faPalette,
+	faPlugCircleXmark,
 	faPlus,
 	faReceipt,
 	faRightFromBracket,
@@ -36,6 +39,7 @@ import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboard
 
 // - Interface's Imports
 import { appNotification, navbarMenu } from '@shared/interfaces/components/navbar/navbar'
+import { syncStatus } from '@shared/interfaces/offline/offline'
 import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { userProfile } from '@shared/interfaces/dtos/user/profile.dto'
@@ -47,6 +51,7 @@ import { ThemeService } from '@core/services/auth/theme/theme.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { NotificationService } from '@core/services/notifications/notification.service'
+import { SyncService } from '@core/services/offline/sync.service'
 import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 
 /**
@@ -63,7 +68,7 @@ import { QuickActionsService } from '@shared/services/actions/quick-actions.serv
 @Component({
 	selector: 'app-navbar',
 	standalone: true,
-	imports: [CommonModule, FontAwesomeModule, UserAvatarComponent, NotificationPanelComponent, CommandPaletteComponent],
+	imports: [CommonModule, FontAwesomeModule, UserAvatarComponent, NotificationPanelComponent, SyncPanelComponent, CommandPaletteComponent],
 	templateUrl: './navbar.component.html',
 	styleUrl: './navbar.component.scss'
 })
@@ -77,6 +82,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 	private readonly notificationService: NotificationService = inject(NotificationService)
+
+	/** How this device is with the server. */
+	public readonly sync$: Observable<syncStatus> = inject(SyncService).status
 
 	/** The signed in user, null until it loads. */
 	public readonly profile$: Observable<userProfile | null> = inject(ProfileService).profile
@@ -101,6 +109,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
 		light: faSun,
 		dark: faMoon,
 		bell: faBell,
+		sync: faCloudArrowUp,
+		offline: faPlugCircleXmark,
 		open: faCaretDown,
 		profile: faUser,
 		security: faLock,
@@ -365,6 +375,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
 	 */
 	public get noticesLabel(): string {
 		return this.unread > 0 ? $localize`Avisos, ${this.unread} sin leer` : $localize`Avisos`
+	}
+
+	/**
+	 * Name of the button of the connection, with what is waiting.
+	 *
+	 * @public
+	 * @param {syncStatus} status - How this device is with the server.
+	 * @returns {string}
+	 */
+	public syncLabelOf({ isOnline, pending, refused }: syncStatus): string {
+		const count: number = pending.length + refused.length
+
+		return isOnline ? $localize`Sincronización, ${count} por enviar` : $localize`Sin conexión con tu servidor, ${count} por enviar`
 	}
 
 	/**

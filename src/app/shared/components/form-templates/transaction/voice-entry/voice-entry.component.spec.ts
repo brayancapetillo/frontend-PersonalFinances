@@ -49,7 +49,7 @@ describe('VoiceEntryComponent', () => {
 
 		expect(component.isListening).toBeFalse()
 		expect(close).toHaveBeenCalledOnceWith({
-			draft: jasmine.objectContaining({ amount: 80, idCategory: 2, idAccount: 1, description: 'Uber' })
+			draft: jasmine.objectContaining({ amount: 80, idCategory: 2, idAccount: 1, concept: 'Uber' })
 		})
 	})
 

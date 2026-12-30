@@ -7,7 +7,7 @@ import { catchError, map, Observable, of } from 'rxjs'
 import { environment } from '../../../../../environments/environment'
 
 // - Interface's Imports
-import { createGoal, goalItem, updateGoal } from '@shared/interfaces/dtos/goal/goal'
+import { createGoal, goalItem, saveGoalMovement, updateGoal } from '@shared/interfaces/dtos/goal/goal'
 import { successResponse } from '@shared/interfaces/api/successResponse'
 
 // - Service's Imports
@@ -86,19 +86,44 @@ export class GoalService {
 	}
 
 	/**
-	 * Moves money in or out of a goal.
+	 * Puts money into a goal or takes it out, or corrects one of its movements.
 	 *
 	 * The amount is the movement, not the new balance: the server adds it, so
 	 * two contributions sent from different tabs both land.
 	 *
 	 * @public
-	 * @param {number} id - Goal to move money into.
-	 * @param {number} amount - How much goes in; negative takes money out.
+	 * @param {number} id - The goal.
+	 * @param {saveGoalMovement} movement - The movement; negative takes money out.
+	 * @param {number | null} idMovement - Movement to correct; null for a new one.
 	 * @returns {Observable<boolean>} True when the API accepted it.
 	 */
-	public contribute(id: number, amount: number): Observable<boolean> {
-		return this.http.post<successResponse<unknown>>(`${this.generalUrlGoal}/${id}/contribution`, { amount: amount }).pipe(
+	public saveMovement(id: number, movement: saveGoalMovement, idMovement: number | null = null): Observable<boolean> {
+		const url: string = `${this.generalUrlGoal}/${id}/contribution`
+		const request: Observable<successResponse<unknown>> =
+			idMovement === null
+				? this.http.post<successResponse<unknown>>(url, movement)
+				: this.http.put<successResponse<unknown>>(`${url}/${idMovement}`, movement)
+
+		return request.pipe(
 			map((response: successResponse<unknown>) => response.success),
+			catchError((error: unknown) => {
+				this.errorHandleService.errorHandleHttp('error', error, 'contributeGoal')
+				return of(false)
+			})
+		)
+	}
+
+	/**
+	 * Deletes a movement of a goal, and what it did to it.
+	 *
+	 * @public
+	 * @param {number} id - The goal.
+	 * @param {number} idMovement - Movement to delete.
+	 * @returns {Observable<boolean>} True when the API accepted it.
+	 */
+	public deleteMovement(id: number, idMovement: number): Observable<boolean> {
+		return this.http.delete(`${this.generalUrlGoal}/${id}/contribution/${idMovement}`, { observe: 'response' }).pipe(
+			map(() => true),
 			catchError((error: unknown) => {
 				this.errorHandleService.errorHandleHttp('error', error, 'contributeGoal')
 				return of(false)

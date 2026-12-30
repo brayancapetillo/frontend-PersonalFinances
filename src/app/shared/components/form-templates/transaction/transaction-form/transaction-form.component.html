@@ -51,6 +51,18 @@
 					[options]="category"
 				/>
 			</app-form-field>
+			<app-form-field class="col-span-full" i18n-label label="Concepto" i18n-hint hint="Opcional" [error]="errorOf('concept')">
+				<app-input-suggest
+					i18n-label
+					label="Concepto"
+					i18n-placeHolder
+					placeHolder="Tacos, gasolina, súper…"
+					[control]="formTransaction.controls.concept"
+					[icon]="icons.concept"
+					[suggest]="conceptsFor"
+					(choose)="chooseConcept($event)"
+				/>
+			</app-form-field>
 			<app-form-field i18n-label label="Cuenta" [error]="errorOf('account')">
 				<app-input-select
 					i18n-label
@@ -109,13 +121,13 @@
 					<span class="mp-switch-thumb"></span>
 				</button>
 			</div>
-			<app-form-field class="col-span-full" i18n-label label="Descripción" i18n-hint hint="Opcional">
+			<app-form-field class="col-span-full" i18n-label label="Nota" i18n-hint hint="Opcional" [error]="errorOf('description')">
 				<app-input
 					type="text"
 					i18n-label
-					label="Descripción"
+					label="Nota"
 					i18n-placeHolder
-					placeHolder="Súper de la semana, regalo de Ana…"
+					placeHolder="Con Ana, por su cumpleaños…"
 					[control]="formTransaction.controls.description"
 					[icon]="icons.description"
 				/>

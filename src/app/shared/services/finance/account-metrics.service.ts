@@ -201,7 +201,6 @@ export class AccountMetricsService {
 	 */
 	private urgencyOf(daysToDue?: number): creditUrgency {
 		if (daysToDue === undefined) return 'unknown'
-		if (daysToDue < 0) return 'overdue'
 		if (daysToDue <= DUE_SOON_DAYS) return 'soon'
 
 		return 'ok'

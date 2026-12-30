@@ -3,8 +3,12 @@ export const FIELD_LIMITS = {
 	/** First and last name of a person */
 	personName: 255,
 	minPersonName: 3,
-	/** Name the user gives to a goal or to a scheduled movement */
+	/** Name the user gives to a goal, to a scheduled movement or to a concept */
 	name: 100,
+	/** Note of a movement */
+	note: 1000,
+	/** Why money went in or out of a goal */
+	goalNote: 200,
 	categoryName: 50,
 	street: 150,
 	/** Neighborhood, city and state */

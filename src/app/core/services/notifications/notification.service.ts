@@ -151,12 +151,12 @@ export class NotificationService {
 	private fromCards(accounts: Account[]): appNotification[] {
 		return this.accountMetrics
 			.creditCards(accounts)
-			.filter((card: creditCardStatus) => card.used > 0 && (card.urgency === 'overdue' || card.urgency === 'soon'))
+			.filter((card: creditCardStatus) => card.used > 0 && card.urgency === 'soon')
 			.map((card: creditCardStatus) => ({
 				id: `card-${card.account.id}-${card.paymentDueDate?.toISOString().slice(0, 10)}-${card.urgency}`,
 				icon: faCreditCard,
-				severity: card.urgency === 'overdue' ? 'danger' : 'warning',
-				title: card.urgency === 'overdue' ? $localize`Pago vencido de ${card.name}` : $localize`Pago próximo de ${card.name}`,
+				severity: 'warning',
+				title: $localize`Pago próximo de ${card.name}`,
 				detail: $localize`Debes ${formatMoney(card.used)} · ${this.dueLabel(card.daysToDue ?? 0)}`,
 				link: APP_ROUTES.cards,
 				isRead: false

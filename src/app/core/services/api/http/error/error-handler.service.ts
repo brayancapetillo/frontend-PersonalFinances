@@ -10,6 +10,9 @@ import { typeToastMessage } from '@shared/types/toastMessage/toastMessage'
 import { clientErrorStatusCodes } from '@shared/constants/http/clientErroStatusCode'
 import { serverErrorStatusCodes } from '@shared/constants/http/serverStatusCode'
 
+// - Util's Imports
+import { isUnreachable } from '@shared/utils/http/isUnreachable'
+
 // - Service's Imports
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 
@@ -65,12 +68,36 @@ const CATEGORY_NOT_FOUND: customHttpErrorResponse = failure(
 	$localize`Es posible que la hayas eliminado desde otra ventana. Recarga la página.`
 )
 
+/** Two accounts cannot have the same number */
+const ACCOUNT_NUMBER_TAKEN: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.CONFLICT,
+	'account number is already registered',
+	$localize`Número de cuenta ya registrado`,
+	$localize`Ya hay una cuenta con ese número. Revísalo e inténtalo de nuevo.`
+)
+
 /** One payment cannot change without the rest of its purchase */
 const IS_INSTALLMENT: customHttpErrorResponse = failure(
 	clientErrorStatusCodes.CONFLICT,
 	'the transaction belongs to a purchase in installments',
 	$localize`Es parte de una compra a meses`,
 	$localize`Para quitarla, elimina la compra completa en Cuentas.`
+)
+
+/** A goal can start to follow an account from another window */
+const GOAL_FOLLOWS_ACCOUNT: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.CONFLICT,
+	'the goal follows an account',
+	$localize`La meta sigue a una cuenta`,
+	$localize`Su ahorro cambia con los movimientos de esa cuenta. Recarga la página.`
+)
+
+/** One movement of a goal can be deleted from another window */
+const GOAL_MOVEMENT_NOT_FOUND: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.NOT_FOUND,
+	'goal movement not found',
+	$localize`Este movimiento ya no existe`,
+	$localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`
 )
 
 /**
@@ -188,18 +215,7 @@ export class ErrorHandlerService {
 						}
 					}
 				},
-				{
-					customTitle: $localize`Número de cuenta ya registrado`,
-					customMessage: $localize`Ya hay una cuenta con ese número. Revísalo e inténtalo de nuevo.`,
-					status: clientErrorStatusCodes.CONFLICT,
-					error: {
-						message: 'account number is already registered',
-						error: {
-							status: clientErrorStatusCodes.CONFLICT,
-							name: 'HttpError'
-						}
-					}
-				},
+				ACCOUNT_NUMBER_TAKEN,
 				{
 					customTitle: $localize`Datos incompletos o inválidos`,
 					customMessage: $localize`Revisa los datos de la cuenta e inténtalo de nuevo.`,
@@ -283,6 +299,17 @@ export class ErrorHandlerService {
 		importTransactions: {
 			title: $localize`Error al importar`,
 			errors: [CATEGORY_NOT_FOUND]
+		},
+		renameConcept: {
+			title: $localize`Error al renombrar el concepto`,
+			errors: [
+				failure(
+					clientErrorStatusCodes.NOT_FOUND,
+					'concept not found',
+					$localize`Ese concepto ya no existe`,
+					$localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`
+				)
+			]
 		},
 		receipt: {
 			title: $localize`Error con la foto del ticket`,
@@ -413,9 +440,28 @@ export class ErrorHandlerService {
 				}
 			]
 		},
+		updateAccount: {
+			title: $localize`Error al actualizar la cuenta`,
+			errors: [
+				ACCOUNT_NUMBER_TAKEN,
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'the account has scheduled movements',
+					$localize`La cuenta sigue en uso`,
+					$localize`Tiene movimientos programados o compras a meses. Páusalos o elimínalos antes de archivarla.`
+				)
+			]
+		},
 		deleteAccount: {
 			title: $localize`Error al eliminar la cuenta`,
-			errors: []
+			errors: [
+				failure(
+					clientErrorStatusCodes.CONFLICT,
+					'the account has movements',
+					$localize`La cuenta tiene movimientos`,
+					$localize`Son parte de tu historial. Archívala para dejar de verla sin perderlos.`
+				)
+			]
 		},
 		getSummary: {
 			title: $localize`Error al obtener el resumen`,
@@ -540,6 +586,8 @@ export class ErrorHandlerService {
 		contributeGoal: {
 			title: $localize`Error al registrar el movimiento`,
 			errors: [
+				GOAL_FOLLOWS_ACCOUNT,
+				GOAL_MOVEMENT_NOT_FOUND,
 				{
 					customTitle: $localize`Abono mayor al objetivo`,
 					customMessage: $localize`El abono deja la meta por encima de su objetivo. Sube el objetivo o abona menos.`,
@@ -554,7 +602,7 @@ export class ErrorHandlerService {
 				},
 				{
 					customTitle: $localize`Retiro mayor a lo ahorrado`,
-					customMessage: $localize`No puedes retirar más de lo que lleva la meta.`,
+					customMessage: $localize`La meta no puede quedar en menos de cero.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'the goal cannot hold a negative balance',
@@ -662,9 +710,12 @@ export class ErrorHandlerService {
 				this.messagePNG.add('error', $localize`Error del servidor`, $localize`Algo falló de nuestro lado. Inténtalo de nuevo más tarde.`)
 			}
 
-			// With the application installed, its service worker answers 504 when there is no connection
-			if (error.status === 0 || error.status === serverErrorStatusCodes.GATEWAY_TIMEOUT) {
-				this.messagePNG.add('error', $localize`Sin conexión`, $localize`No se pudo conectar con el servidor. Revisa tu conexión a internet.`)
+			if (isUnreachable(error)) {
+				this.messagePNG.add(
+					'error',
+					$localize`Sin conexión`,
+					$localize`Esto necesita tu servidor y ahora no responde. Inténtalo cuando esté encendido.`
+				)
 			}
 
 			for (const localError of this.errorsHttp[errorSelector].errors) {

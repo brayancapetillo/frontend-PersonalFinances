@@ -9,7 +9,8 @@ export interface Account {
 	idBank: number
 	idAccountType: number
 	balance: number
-	accountNumber: string
+	/** Null for cash, and for the vouchers whose card has none */
+	accountNumber: string | null
 	creditUsed?: number
 	creditLimit?: number
 	cutOffDate?: Date
@@ -18,4 +19,6 @@ export interface Account {
 	updatedAt: Date
 	bank?: Bank
 	accountType?: AccountType
+	/** Put away: its movements still count, but it is no longer offered or added up */
+	isArchived?: boolean
 }

@@ -167,12 +167,8 @@
 												<app-date-field inputId="profile-birthday" [max]="today" [startAt]="adultBirthday" formControlName="birthday" />
 											</div>
 											<div class="flex min-w-0 flex-col gap-2">
-												<label i18n class="mp-label" for="profile-sex">Sexo</label
-												><select id="profile-sex" class="mp-field mp-field-select" formControlName="idSex">
-													@for (sex of sexes; track sex.id) {
-														<option [ngValue]="sex.id">{{ sex.name }}</option>
-													}
-												</select>
+												<span i18n class="mp-label">Sexo</span>
+												<app-select-field i18n-label label="Sexo" formControlName="idSex" [options]="sexes" />
 											</div>
 										</div>
 									</div>
@@ -475,30 +471,28 @@
 									<span i18n class="text-xs text-base-color-secundary">La página se recarga al cambiarlos.</span>
 								</div>
 								<div class="flex flex-col gap-2">
-									<label i18n class="mp-label" for="region-language">Idioma</label>
-									<select
-										id="region-language"
-										class="mp-field mp-field-select"
+									<span i18n class="mp-label">Idioma</span>
+									<app-select-field
+										i18n-label
+										label="Idioma"
+										optionLabel="label"
+										optionValue="value"
+										[options]="languages"
 										[ngModel]="region.language"
 										(ngModelChange)="setRegion({ language: $event })"
-									>
-										@for (option of languages; track option.value) {
-											<option [value]="option.value">{{ option.label }}</option>
-										}
-									</select>
+									/>
 								</div>
 								<div class="flex flex-col gap-2">
-									<label i18n class="mp-label" for="region-currency">Moneda</label>
-									<select
-										id="region-currency"
-										class="mp-field mp-field-select"
+									<span i18n class="mp-label">Moneda</span>
+									<app-select-field
+										i18n-label
+										label="Moneda"
+										optionLabel="label"
+										optionValue="value"
+										[options]="currencies"
 										[ngModel]="region.currency"
 										(ngModelChange)="setRegion({ currency: $event })"
-									>
-										@for (option of currencies; track option.value) {
-											<option [value]="option.value">{{ option.label }}</option>
-										}
-									</select>
+									/>
 									<span i18n class="text-xs text-base-color-secundary">Cambia cómo se escriben tus montos, no los convierte.</span>
 								</div>
 							</div>

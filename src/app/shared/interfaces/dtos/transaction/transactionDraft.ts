@@ -4,5 +4,5 @@ export interface transactionDraft {
 	idCategory: number | null
 	idAccount: number | null
 	date: Date
-	description: string
+	concept: string
 }

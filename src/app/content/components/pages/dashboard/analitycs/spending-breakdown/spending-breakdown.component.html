@@ -1,0 +1,157 @@
+<!-- +============= WHERE IT IS =============+ -->
+<div class="flex min-h-10 flex-wrap items-center justify-between gap-3">
+	<div class="flex min-w-0 items-center gap-3">
+		@if (category) {
+			<button
+				data-back
+				type="button"
+				class="mp-icon-button mp-icon-button-sm"
+				i18n-aria-label
+				aria-label="Volver a todas las categorías"
+				i18n-pTooltip
+				pTooltip="Volver"
+				tooltipPosition="bottom"
+				(click)="back()"
+			>
+				<fa-icon [icon]="icons.back" />
+			</button>
+		} @else {
+			<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
+		}
+		<h4 aria-level="2" class="min-w-0 truncate !text-base-color-secundary" aria-live="polite">
+			@if (category) {
+				<ng-container i18n>En qué se va: {{ category.name }}</ng-container>
+			} @else {
+				<ng-container i18n>En qué se va tu dinero</ng-container>
+			}
+		</h4>
+	</div>
+	@if (category && !isOrganizing) {
+		<button type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="organize()">
+			<fa-icon class="mr-2" [icon]="icons.organize" /><ng-container i18n>Organizar conceptos</ng-container>
+		</button>
+	}
+</div>
+
+@if (rows.length === 0) {
+	<p i18n class="py-10 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+} @else {
+	<div class="mt-4 flex items-center gap-x-10 gap-y-6 max-lg:flex-col">
+		<app-doughnut-chart
+			class="block h-72 w-full max-w-sm shrink-0 lg:w-72 xl:w-80"
+			[slices]="slices"
+			[title]="totalTitle"
+			[total]="total"
+			(sliceClick)="open($event)"
+		/>
+
+		<div class="flex w-full min-w-0 flex-1 flex-col gap-4">
+			@if (isOrganizing) {
+				<!-- +============= JOIN AND RENAME =============+ -->
+				<form class="mp-panel" (submit)="$event.preventDefault(); save()">
+					<p i18n class="text-sm text-base-color-secundary">
+						Elige los que son lo mismo para unirlos, o uno solo para cambiarle el nombre. Se cambian en todos los meses, no solo en este.
+					</p>
+					@if (concepts.length > 0) {
+						<ul class="flex max-h-60 flex-wrap gap-3 overflow-y-auto p-1">
+							@for (item of concepts; track item.concept) {
+								<li class="max-w-full">
+									<button
+										type="button"
+										class="flex max-w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all duration-300"
+										[attr.aria-pressed]="chosen.includes(item)"
+										[ngClass]="
+											chosen.includes(item)
+												? 'font-semibold text-primary-400 shadow-np-input-sm-focus-invert'
+												: 'text-base-color shadow-np-input-sm hover:text-primary-400'
+										"
+										(click)="toggle(item)"
+									>
+										<span class="truncate">{{ item.concept }}</span>
+										<span class="shrink-0 text-xs text-base-color-secundary">{{ item.uses }}</span>
+									</button>
+								</li>
+							}
+						</ul>
+						<div class="flex flex-col gap-2">
+							<label i18n class="mp-label" for="concept-name">Nombre que tendrán</label>
+							<input id="concept-name" type="text" class="mp-field" autocomplete="off" [formControl]="name" />
+							<span class="text-xs text-base-color-secundary" aria-live="polite">
+								@if (affected > 0) {
+									<ng-container i18n>Movimientos que cambian: {{ affected }}.</ng-container>
+									@if (joined; as other) {
+										<ng-container i18n> Ya existe "{{ other.concept }}": quedarán juntos.</ng-container>
+									}
+								} @else {
+									<ng-container i18n>Todavía no eliges ninguno.</ng-container>
+								}
+							</span>
+						</div>
+					} @else {
+						<p i18n class="text-sm text-base-color">Aún no hay conceptos en esta categoría. Escríbelos al registrar un movimiento.</p>
+					}
+					<div class="flex flex-wrap justify-end gap-3">
+						<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" (click)="isOrganizing = false">Cancelar</button>
+						@if (concepts.length > 0) {
+							<button type="submit" class="mp-button px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" [disabled]="!canSave">
+								@if (chosen.length > 1) {
+									<ng-container i18n>Unir conceptos</ng-container>
+								} @else {
+									<ng-container i18n>Cambiar nombre</ng-container>
+								}
+							</button>
+						}
+					</div>
+				</form>
+			} @else {
+				<!-- +============= THE SAME, IN WORDS =============+ -->
+				<ul class="-mx-2 flex max-h-80 flex-col gap-1 overflow-y-auto px-2 py-1">
+					@for (row of rows; track row.key) {
+						<li>
+							<button
+								type="button"
+								class="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-all duration-300 hover:shadow-np-input-sm"
+								[attr.data-row]="row.key"
+								(click)="open(row.key)"
+							>
+								<span class="mp-dot" aria-hidden="true" [style.background-color]="row.color" [style.opacity]="row.opacity"></span>
+								<span class="flex min-w-0 flex-1 flex-col">
+									<span class="truncate text-sm font-semibold text-base-color transition-all duration-300 group-hover:text-primary-400">{{
+										row.name
+									}}</span>
+									<span class="text-xs text-base-color-secundary">
+										@if (row.uses === 1) {
+											<ng-container i18n>1 vez</ng-container>
+										} @else {
+											<ng-container i18n
+												>{{ row.uses }} veces, {{ row.average | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} en promedio</ng-container
+											>
+										}
+									</span>
+								</span>
+								<span class="flex shrink-0 flex-col items-end">
+									<span class="text-sm font-semibold text-base-color">{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+									<span class="text-xs text-base-color-secundary">
+										{{ row.share }}%
+										@if (changeOf(row); as change) {
+											·
+											<span i18n-pTooltip pTooltip="Contra el mes anterior" tooltipPosition="left" [ngClass]="changeClass(row)">{{ change }}</span>
+										}
+									</span>
+								</span>
+								<fa-icon
+									class="shrink-0 text-xs text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
+									[icon]="category ? icons.goTo : icons.open"
+								/>
+							</button>
+						</li>
+					}
+				</ul>
+				<p i18n class="px-3 text-xs text-base-color-secundary">
+					Entre semana {{ week.weekdays | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} · Fin de semana
+					{{ week.weekend | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+				</p>
+			}
+		</div>
+	</div>
+}

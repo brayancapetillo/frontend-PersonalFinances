@@ -1,0 +1,43 @@
+<form class="flex flex-col gap-6 pb-2 pt-2" novalidate [formGroup]="form" (ngSubmit)="save()">
+	<div class="mp-panel">
+		<app-form-field i18n-label label="Categoría" [error]="errorOf('idCategory')">
+			@if (data.budget; as budget) {
+				<app-category-label
+					class="font-semibold text-base-color"
+					[idCategoryType]="budget.idCategoryType"
+					[name]="budget.categoryName"
+					[isOwn]="budget.isOwnCategory"
+				/>
+			} @else if (data.categories.length === 0) {
+				<p i18n class="text-sm text-warning">Todas las categorías de gasto ya tienen presupuesto este mes.</p>
+			} @else {
+				<app-select-field
+					i18n-label
+					label="Categoría"
+					i18n-placeholder
+					placeholder="Elige una categoría"
+					formControlName="idCategory"
+					[hasCategories]="true"
+					[options]="data.categories"
+				/>
+			}
+		</app-form-field>
+		<app-form-field i18n-label label="Cuánto puedes gastar" i18n-hint hint="Al mes" [error]="errorOf('amount')">
+			<app-money-field i18n-label label="Monto" formControlName="amount" />
+		</app-form-field>
+		<p i18n class="text-xs text-base-color-secundary">
+			Aplica del {{ data.period.from | date: 'd' }} al {{ data.period.to | date: 'd' }} de {{ data.period.label }}.
+		</p>
+	</div>
+
+	<div class="flex flex-wrap justify-end gap-4 max-sm:flex-col-reverse">
+		<button i18n type="button" class="mp-button mp-button-secondary px-5" (click)="cancel()">Cancelar</button>
+		<button type="submit" class="mp-button px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+			@if (data.budget === undefined) {
+				<ng-container i18n>Crear presupuesto</ng-container>
+			} @else {
+				<ng-container i18n>Guardar cambios</ng-container>
+			}
+		</button>
+	</div>
+</form>

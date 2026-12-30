@@ -3,6 +3,9 @@ import { DOCUMENT } from '@angular/common'
 import { inject, Injectable } from '@angular/core'
 import { BehaviorSubject, Observable } from 'rxjs'
 
+// - Util's Imports
+import { isAppleMobile, isOpenAsApp } from '@shared/utils/device/device'
+
 /**
  * How the application can be installed:
  * - `installed`: it is already open as an application.
@@ -73,14 +76,8 @@ export class InstallService {
 	}
 
 	private initialState(): installState {
-		const { navigator } = this.window
-		const isOpenAsApp: boolean =
-			this.window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
-		if (isOpenAsApp) return 'installed'
+		if (isOpenAsApp()) return 'installed'
 
-		// The iPad says it is a Mac, but no Mac has a touch screen
-		const isApple: boolean = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
-
-		return isApple ? 'manual' : 'unavailable'
+		return isAppleMobile() ? 'manual' : 'unavailable'
 	}
 }

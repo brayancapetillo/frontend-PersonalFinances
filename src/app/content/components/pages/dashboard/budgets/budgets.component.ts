@@ -1,7 +1,6 @@
 // - Angular Imports
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { distinctUntilChanged, filter, forkJoin, Observable, Subscription, switchMap } from 'rxjs'
 
@@ -41,12 +40,12 @@ import { roundMoney } from '@shared/utils/format/money'
 import { buildMonthPeriod } from '@shared/utils/date/date'
 
 // - Service's Imports
-import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { BudgetService } from '@core/services/api/budget/budget.service'
 import { CategoryService } from '@core/services/api/category/category.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
+import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 
 // - Model's Imports
 import { category } from '@shared/models/category/category'
@@ -93,7 +92,7 @@ const PACE_TOLERANCE: number = 10
 @Component({
 	selector: 'app-budgets',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, ToastModule, TooltipModule],
 	templateUrl: './budgets.component.html',
 	styleUrl: './budgets.component.scss'
 })
@@ -101,7 +100,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly userService: UserService = inject(UserService)
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
-	private readonly unsavedChanges: UnsavedChangesService = inject(UnsavedChangesService)
+	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 	private readonly route: ActivatedRoute = inject(ActivatedRoute)
 	private readonly budgetService: BudgetService = inject(BudgetService)
 	private readonly categoryService: CategoryService = inject(CategoryService)
@@ -140,15 +139,8 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	/** Expense categories with no budget in this period, for the form. */
 	public availableCategories: category[] = []
 
-	//+==================== FORM STATE =====================+\\
-	public isFormOpen: boolean = false
-	public formCategory: number | null = null
-	public formAmount: number | null = null
+	/** Whether a suggested one is being saved. */
 	public isSaving: boolean = false
-
-	/** Budget whose amount is being edited in place, if any. */
-	public editingId: number | null = null
-	public editAmount: number | null = null
 
 	/** Budget awaiting delete confirmation, if any. */
 	public pendingRemoval: number | null = null
@@ -159,10 +151,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFE CYCLES ====================&\\
-	constructor() {
-		this.unsavedChanges.watch(() => this.hasChanges)
-	}
-
 	/**
 	 * Resolves the signed in user, then loads the current month.
 	 *
@@ -184,7 +172,7 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				)
 				.subscribe((result: budgetPayload) => {
 					this.apply(result)
-					if (this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create) this.openForm()
+					if (this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create) this.add()
 				})
 		)
 		this.subscriptions.add(this.dataEvents.changes.subscribe(() => this.reload()))
@@ -321,39 +309,24 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 
 	//&====================== ACTIONS ======================&\\
 	/**
-	 * Opens the new budget form.
+	 * Opens the form of a new budget for the month on screen.
 	 *
 	 * @public
 	 * @returns {void}
 	 */
-	public openForm(): void {
-		this.isFormOpen = true
-		this.formCategory = null
-		this.formAmount = null
+	public add(): void {
+		this.quickActions.openBudget({ period: this.period, categories: this.availableCategories })
 	}
 
 	/**
-	 * Closes the new budget form without saving.
+	 * Opens the form to change the amount of a budget.
 	 *
 	 * @public
+	 * @param {budgetCard} budget - Budget to edit.
 	 * @returns {void}
 	 */
-	public closeForm(): void {
-		this.isFormOpen = false
-		this.formCategory = null
-		this.formAmount = null
-	}
-
-	/**
-	 * Creates the budget described by the form.
-	 *
-	 * @public
-	 * @returns {void}
-	 */
-	public saveForm(): void {
-		if (this.formCategory === null || this.formAmount === null || this.formAmount <= 0 || this.isSaving) return
-
-		this.create(this.formCategory, this.formAmount, () => this.closeForm())
+	public edit(budget: budgetCard): void {
+		this.quickActions.openBudget({ period: this.period, categories: [], budget })
 	}
 
 	/**
@@ -371,59 +344,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Starts editing a budget's amount in place.
-	 *
-	 * @public
-	 * @param {budgetCard} card - Budget to edit.
-	 * @returns {void}
-	 */
-	public startEdit(card: budgetCard): void {
-		this.pendingRemoval = null
-		this.editingId = card.id
-		this.editAmount = card.amount
-	}
-
-	/**
-	 * Abandons the edit.
-	 *
-	 * @public
-	 * @returns {void}
-	 */
-	public cancelEdit(): void {
-		this.editingId = null
-		this.editAmount = null
-	}
-
-	/**
-	 * Saves the edited amount.
-	 *
-	 * @public
-	 * @param {budgetCard} card - Budget being edited.
-	 * @returns {void}
-	 */
-	public saveEdit(card: budgetCard): void {
-		if (this.editAmount === null || this.editAmount <= 0 || this.isSaving) return
-
-		if (this.editAmount === card.amount) {
-			this.cancelEdit()
-			return
-		}
-
-		this.isSaving = true
-
-		this.subscriptions.add(
-			this.budgetService.updateBudget(card.id, { amount: this.editAmount }).subscribe((done: boolean) => {
-				this.isSaving = false
-				if (!done) return
-
-				this.toastMessage.add('success', $localize`Presupuesto actualizado`, $localize`Se actualizó el presupuesto de ${card.categoryName}.`)
-				this.cancelEdit()
-				this.dataEvents.notify()
-			})
-		)
-	}
-
-	/**
 	 * Asks for confirmation before deleting a budget.
 	 *
 	 * @public
@@ -431,7 +351,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	public askRemove(id: number): void {
-		this.cancelEdit()
 		this.pendingRemoval = id
 	}
 
@@ -468,21 +387,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	}
 
 	//&====================== PRIVATE ======================&\\
-	/**
-	 * Whether something typed, in the form or in the row being edited, is not
-	 * saved yet.
-	 *
-	 * @private
-	 * @returns {boolean}
-	 */
-	private get hasChanges(): boolean {
-		if (this.isFormOpen && (this.formCategory !== null || this.formAmount !== null)) return true
-
-		const edited: budgetCard | undefined = this.cards.find((card: budgetCard) => card.id === this.editingId)
-
-		return edited !== undefined && this.editAmount !== edited.amount
-	}
-
 	/**
 	 * Requests the overview plus the category catalogue.
 	 *
@@ -533,10 +437,9 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 	 * @private
 	 * @param {number} idCategory - Category to budget.
 	 * @param {number} amount - Amount of the budget.
-	 * @param {() => void} [onDone] - Run after a successful create.
 	 * @returns {void}
 	 */
-	private create(idCategory: number, amount: number, onDone?: () => void): void {
+	private create(idCategory: number, amount: number): void {
 		this.isSaving = true
 
 		const payload = {
@@ -552,7 +455,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 				if (!done) return
 
 				this.toastMessage.add('success', $localize`Presupuesto creado`, $localize`El presupuesto se registró correctamente.`)
-				if (onDone !== undefined) onDone()
 				this.dataEvents.notify()
 			})
 		)
@@ -728,8 +630,6 @@ export class BudgetsComponent implements OnInit, OnDestroy {
 		if (this.idUser === 0) return
 
 		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
-		this.closeForm()
-		this.cancelEdit()
 		this.cancelRemove()
 
 		this.subscriptions.add(this.request().subscribe((result: budgetPayload) => this.apply(result)))

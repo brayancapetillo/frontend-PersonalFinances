@@ -236,9 +236,6 @@
 									<!-- ---------- BILLING CYCLE ---------- -->
 									<div class="flex flex-col gap-1 rounded-lg px-3 py-2.5 shadow-np-input-sm-focus-invert">
 										<span class="flex items-center gap-2 text-sm font-semibold {{ urgencyClass(cycle) }}">
-											@if (cycle.urgency === 'overdue') {
-												<fa-icon [icon]="icons.warning" />
-											}
 											{{ dueLabel(cycle) }}
 										</span>
 										<div class="flex flex-wrap justify-between gap-2 text-xs text-base-color-secundary">
@@ -325,6 +322,31 @@
 									</a>
 									<button
 										type="button"
+										(click)="editAccount(account)"
+										i18n-pTooltip
+										pTooltip="Editar cuenta"
+										i18n-aria-label
+										aria-label="Editar cuenta"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm"
+									>
+										<fa-icon [icon]="icons.edit" />
+									</button>
+									<button
+										type="button"
+										(click)="setArchived(account, true)"
+										[disabled]="archivingAccount === account.id"
+										i18n-pTooltip
+										pTooltip="Archivar cuenta"
+										i18n-aria-label
+										aria-label="Archivar cuenta"
+										tooltipPosition="top"
+										class="mp-icon-button mp-icon-button-sm"
+									>
+										<fa-icon [icon]="icons.archive" />
+									</button>
+									<button
+										type="button"
 										(click)="askRemove(account.id)"
 										i18n-pTooltip
 										pTooltip="Eliminar cuenta"
@@ -347,5 +369,60 @@
 		@if (cyclesByAccount.size > 0) {
 			<app-installment-plans [accounts]="accounts" />
 		}
+	}
+
+	<!-- +============= ARCHIVED ACCOUNTS =============+ -->
+	@if (!isLoading && archivedAccounts.length > 0) {
+		<app-card [customClasses]="'px-6 py-5'">
+			<div class="flex flex-col">
+				<div class="flex items-center gap-2">
+					<fa-icon class="text-base-color-secundary" [icon]="icons.archive" />
+					<h4 i18n aria-level="2" class="!text-base-color-secundary">Cuentas archivadas</h4>
+				</div>
+				<span i18n class="text-sm text-base-color-secundary"
+					>No suman en tu patrimonio ni se ofrecen al registrar. Sus movimientos siguen en tu historial.</span
+				>
+			</div>
+
+			<ul class="mt-4 flex flex-col gap-3">
+				@for (account of archivedAccounts; track account.id) {
+					<li class="flex flex-wrap items-center justify-between gap-4 rounded-xl px-4 py-3 shadow-np-input-sm-focus-invert">
+						<div class="flex min-w-0 flex-col">
+							<span class="truncate font-semibold text-base-color">{{ account.name }}</span>
+							<span class="text-xs text-base-color-secundary">
+								{{ account.accountType?.name }} · {{ amountOf(account) | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+							</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<a
+								[routerLink]="routes.transactions"
+								[queryParams]="{ idAccount: account.id }"
+								i18n-pTooltip
+								pTooltip="Ver movimientos"
+								i18n-aria-label
+								aria-label="Ver movimientos"
+								tooltipPosition="top"
+								class="mp-icon-button mp-icon-button-sm"
+							>
+								<fa-icon [icon]="icons.movements" />
+							</a>
+							<button
+								type="button"
+								(click)="setArchived(account, false)"
+								[disabled]="archivingAccount === account.id"
+								i18n-pTooltip
+								pTooltip="Recuperar cuenta"
+								i18n-aria-label
+								aria-label="Recuperar cuenta"
+								tooltipPosition="top"
+								class="mp-icon-button mp-icon-button-sm"
+							>
+								<fa-icon [icon]="icons.recover" />
+							</button>
+						</div>
+					</li>
+				}
+			</ul>
+		</app-card>
 	}
 </section>

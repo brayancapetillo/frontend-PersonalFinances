@@ -15,6 +15,8 @@ import { SkeletonModule } from 'primeng/skeleton'
 // - Component's Imports
 import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
+import { MoneyFieldComponent } from '@shared/components/form/money-field/money-field.component'
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
 
 // - Constant's Imports
 import { APP_LOCALE, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
@@ -22,7 +24,7 @@ import { QUICK_ACTION } from '@shared/constants/global/routes/quickAction'
 import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
-import { JOB_FREQUENCIES, PAYROLL_TEMPLATE, TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
+import { JOB_FREQUENCIES, PAYROLL_TEMPLATE, nameTransactionTypes } from '@shared/constants/global/scheduledJob/scheduledJob'
 
 // - Util's Imports
 import { toInputDate } from '@shared/utils/date/date'
@@ -48,6 +50,9 @@ import { ToastMessageService } from '@core/services/messageService/toast-message
 import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { AccountMetricsService } from '@shared/services/finance/account-metrics.service'
 
+/** Day of a month that stands for its last one, in the shorter ones. */
+const LAST_MONTH_DAY: number = 31
+
 /**
  * Scheduled movements: a payroll, a rent, a subscription. The user says how
  * much and how often once, and the server registers each one on its day.
@@ -59,7 +64,17 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 @Component({
 	selector: 'app-scheduled-jobs',
 	standalone: true,
-	imports: [CommonModule, FormsModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule, CategoryLabelComponent, DateFieldComponent],
+	imports: [
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		FontAwesomeModule,
+		SkeletonModule,
+		CategoryLabelComponent,
+		DateFieldComponent,
+		MoneyFieldComponent,
+		SelectFieldComponent
+	],
 	templateUrl: './scheduled-jobs.component.html'
 })
 export class ScheduledJobsComponent implements OnInit, OnDestroy {
@@ -93,7 +108,13 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	public readonly currencyCode: string = CURRENCY_CODE
 
 	/** Days a monthly job can choose. */
-	public readonly monthDays: readonly number[] = Array.from({ length: 31 }, (_: unknown, index: number) => index + 1)
+	public readonly monthDays: ReadonlyArray<{ value: number; label: string }> = Array.from(
+		{ length: LAST_MONTH_DAY },
+		(_: unknown, index: number) => ({
+			value: index + 1,
+			label: index + 1 === LAST_MONTH_DAY ? $localize`31 (o el último día)` : String(index + 1)
+		})
+	)
 
 	//+======================= FORM =======================+\\
 	public readonly form = this.formBuilder.nonNullable.group({
@@ -190,7 +211,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 				this.jobs = jobs ?? []
 				this.accounts = accounts
 				this.categories = categories
-				this.types = types
+				this.types = nameTransactionTypes(types)
 
 				// Only on arrival: every change loads this again
 				const isNew: boolean = this.isLoading && this.route.snapshot.queryParamMap.get(QUICK_ACTION.param) === QUICK_ACTION.create
@@ -317,13 +338,10 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 
 		const job: saveScheduledJob = {
 			...values,
-			// The select of the browser hands the numbers over as text
-			idAccount: Number(values.idAccount),
-			idCategory: Number(values.idCategory),
 			// How necessary an income is means nothing, but the API asks for it
-			idTransactionType: isIncome ? this.types[0].id : Number(values.idTransactionType),
+			idTransactionType: isIncome ? this.types[0].id : values.idTransactionType,
 			name: values.name.trim(),
-			dayOfMonth: values.frequency === 'monthly' ? Number(values.dayOfMonth) : null,
+			dayOfMonth: values.frequency === 'monthly' ? values.dayOfMonth : null,
 			advanceWeekend: this.canAdvanceWeekend && values.advanceWeekend
 		}
 
@@ -425,17 +443,6 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 	}
 
 	//&================= TEMPLATE HELPERS =================&\\
-	/**
-	 * Name of a transaction type in Spanish.
-	 *
-	 * @public
-	 * @param {transactionType} type - Type to name.
-	 * @returns {string}
-	 */
-	public typeLabel(type: transactionType): string {
-		return TRANSACTION_TYPE_LABELS[type.name] ?? type.name
-	}
-
 	/**
 	 * When a job repeats, in words.
 	 *

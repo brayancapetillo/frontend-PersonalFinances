@@ -64,6 +64,17 @@
 				</ul>
 
 				@switch (state) {
+					@case ('on') {
+						<button
+							i18n
+							type="button"
+							class="mp-button mp-button-secondary self-start px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+							[disabled]="isTesting"
+							(click)="testNotices()"
+						>
+							Enviar aviso de prueba
+						</button>
+					}
 					@case ('unsupported') {
 						<p i18n class="text-sm text-base-color-secundary">Este navegador no puede recibirlos aquí.</p>
 					}

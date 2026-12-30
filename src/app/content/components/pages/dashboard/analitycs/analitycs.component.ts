@@ -34,8 +34,11 @@ import { HeatMapComponent } from '@shared/components/chart/heat-map/heat-map.com
 import { SimpleGaugeChartComponent } from '@shared/components/chart/simple-gauge-chart/simple-gauge-chart.component'
 import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
 
+import { SpendingBreakdownComponent } from './spending-breakdown/spending-breakdown.component'
+
 // - Util's Imports
 import { formatMoney, roundMoney } from '@shared/utils/format/money'
+import { movementName, movementNote } from '@shared/utils/text/concept'
 import { categoryCell } from '@shared/utils/table/transactionCells'
 import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/date'
 
@@ -100,6 +103,7 @@ const SAVINGS_HEALTHY_RATE: number = 20
 		HalfDoughnutChartComponent,
 		HeatMapComponent,
 		SimpleGaugeChartComponent,
+		SpendingBreakdownComponent,
 		TableSimpleComponent,
 		SkeletonModule,
 		ToastModule,
@@ -143,6 +147,10 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 
 	/** Month the whole screen is scoped to. */
 	public period!: periodRange
+
+	/** Expenses of the period, and of the one before it. */
+	public expenses: transactionListItem[] = []
+	public previousExpenses: transactionListItem[] = []
 
 	public tiles: analyticsTile[] = []
 	public byAccount: breakdownRow[] = []
@@ -316,6 +324,8 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 		const expenses: transactionListItem[] = result.current.filter((item: transactionListItem) => !item.isIncome)
 		const previousExpenses: transactionListItem[] = result.previous.filter((item: transactionListItem) => !item.isIncome)
 
+		this.expenses = expenses
+		this.previousExpenses = previousExpenses
 		this.tiles = this.buildTiles(result.summary, result.current, expenses)
 		this.byAccount = this.buildBreakdown(
 			expenses,
@@ -376,7 +386,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 				icon: this.icons.biggest,
 				label: $localize`Gasto más grande`,
 				value: biggest !== undefined ? formatMoney(biggest.amount) : formatMoney(0),
-				caption: biggest !== undefined ? `${biggest.categoryName} · ${biggest.description}` : $localize`Sin gastos registrados`
+				caption: biggest !== undefined ? `${biggest.categoryName} · ${movementName(biggest) || '—'}` : $localize`Sin gastos registrados`
 			}
 		]
 	}
@@ -599,7 +609,7 @@ export class AnalitycsComponent implements OnInit, OnDestroy {
 			.slice(0, TOP_MOVEMENTS)
 			.map((item: transactionListItem) => ({
 				transactionDate: { value: new Date(item.transactionDate), typeRow: typeRow.DATE },
-				description: { value: item.description, typeRow: typeRow.STRING },
+				concept: { value: movementName(item) || '—', typeRow: typeRow.STRING, detail: movementNote(item) },
 				nameCategory: categoryCell(item),
 				nameAccount: { value: item.accountName, typeRow: typeRow.STRING },
 				amount: { value: -item.amount, typeRow: typeRow.BALANCE }

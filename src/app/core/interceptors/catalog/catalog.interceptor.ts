@@ -2,17 +2,20 @@
 import { HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http'
 import { map, Observable } from 'rxjs'
 
+// - Service's Imports
+import { STRAIGHT } from '@core/services/offline/sync.service'
+
 // - Constant's Imports
 import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 
 /** The lists whose own entries are the catalogue. */
-const CATALOG_ENDPOINTS: RegExp = /\/(category|categoryType|accountType)$/
+const CATALOG_ENDPOINTS: RegExp = /\/(category|categoryType|accountType|bank)$/
 
 /** Fields that hold the name of an entry nobody can create. The one of a category depends on who did. */
-const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryTypeName'])
+const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryTypeName', 'bankName'])
 
 /** Fields that hold a whole entry. */
-const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'categories', 'byCategory'])
+const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'bank', 'categories', 'byCategory'])
 
 /**
  * Copies a value with the names of the catalogues translated.
@@ -39,7 +42,7 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
 }
 
 /**
- * Translates the categories and the kinds of account as they arrive, so no
+ * Translates the categories, the kinds of account and the banks as they arrive, so no
  * screen has to know they are seeded in English. Names the user wrote, like the
  * one of an account, are left alone.
  *
@@ -47,8 +50,11 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
  * @param {HttpHandlerFn} next - Sends it.
  * @returns {Observable<HttpEvent<unknown>>}
  */
-export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> =>
-	next(request).pipe(
+export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
+	// The copy of this device keeps the names as the API gives them, and they come through here when it answers
+	if (request.context.get(STRAIGHT)) return next(request)
+
+	return next(request).pipe(
 		map((event: HttpEvent<unknown>) => {
 			if (!(event instanceof HttpResponse) || event.body === null || typeof event.body !== 'object') return event
 
@@ -57,3 +63,4 @@ export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unkno
 			return event.clone({ body: { ...rest, data: translate(data, CATALOG_ENDPOINTS.test(request.url)) } })
 		})
 	)
+}

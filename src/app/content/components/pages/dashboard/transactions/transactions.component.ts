@@ -28,6 +28,7 @@ import {
 	faPlus,
 	faReceipt,
 	faScaleBalanced,
+	faTag,
 	faTrash,
 	faXmark
 } from '@fortawesome/free-solid-svg-icons'
@@ -50,6 +51,7 @@ import { roundMoney } from '@shared/utils/format/money'
 import { buildMonthPeriod, toInputDate } from '@shared/utils/date/date'
 import { categoryColor } from '@shared/utils/color/categoryColor'
 import { categoryCell } from '@shared/utils/table/transactionCells'
+import { conceptKey, movementName, movementNote } from '@shared/utils/text/concept'
 
 // - Service's Imports
 import { UserService } from '@core/services/auth/user/user.service'
@@ -89,14 +91,14 @@ import { TableTransactionColumns, typetableTransaction } from '@shared/constants
  */
 const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 	transactionDate: 8,
-	description: 7,
+	concept: 7,
 	nameCategory: 6,
 	nameAccount: 7,
 	amount: 6
 }
 
 /** Everything the period has. */
-const NO_FILTERS: Readonly<ledgerFilters> = { search: '', idAccount: null, idCategory: null, direction: 'all', day: null }
+const NO_FILTERS: Readonly<ledgerFilters> = { search: '', idAccount: null, idCategory: null, concept: null, direction: 'all', day: null }
 
 /**
  * Transactions screen: the ledger.
@@ -154,6 +156,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		search: faMagnifyingGlass,
 		account: faCreditCard,
 		category: faIcons,
+		concept: faTag,
 		clear: faFilterCircleXmark,
 		income: faArrowTrendUp,
 		expense: faArrowTrendDown,
@@ -311,9 +314,20 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 			this.filters.search.trim() !== '' ||
 			this.filters.idAccount !== null ||
 			this.filters.idCategory !== null ||
+			this.filters.concept !== null ||
 			this.filters.direction !== 'all' ||
 			this.filters.day !== null
 		)
+	}
+
+	/**
+	 * The concept filter spelled out.
+	 *
+	 * @public
+	 * @returns {string} Empty when there is none.
+	 */
+	public get conceptLabel(): string {
+		return this.filters.concept === '' ? $localize`Sin concepto` : (this.filters.concept ?? '')
 	}
 
 	/**
@@ -380,6 +394,17 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		this.applyFilters()
 	}
 
+	/**
+	 * Shows every concept again.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public clearConcept(): void {
+		this.filters.concept = null
+		this.applyFilters()
+	}
+
 	//&================= TEMPLATE HELPERS =================&\\
 	/**
 	 * Classes for one of the direction buttons, so the active one reads
@@ -421,8 +446,9 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Applies what the address asks for: an account, a month or a text to look
-	 * for. Cards and the search of the navbar arrive this way.
+	 * Applies what the address asks for: an account, a category, a concept, a
+	 * month or a text to look for. Cards, the analysis and the search of the
+	 * navbar arrive this way.
 	 *
 	 * The address is cleaned afterwards, so asking twice for the same thing
 	 * works twice, even if the filters were changed in between. Anything that
@@ -435,12 +461,18 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	private applyParams(params: ParamMap): void {
 		if (params.keys.length === 0) return
 
-		const idAccount: number = Number(params.get('idAccount'))
+		const idOf = (name: string): number | null => {
+			const id: number = Number(params.get(name))
+
+			return Number.isInteger(id) && id > 0 ? id : null
+		}
 
 		this.setFilters({
 			...NO_FILTERS,
 			search: params.get('search') ?? '',
-			idAccount: Number.isInteger(idAccount) && idAccount > 0 ? idAccount : null
+			idAccount: idOf('idAccount'),
+			idCategory: idOf('idCategory'),
+			concept: params.get('concept')
 		})
 		this.period = buildMonthPeriod(this.readMonth(params.get('month')))
 
@@ -478,7 +510,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		return forkJoin({
 			movements: this.transactionService.getTransactions(this.period, MAX_PAGE_SIZE),
 			transfers: this.transferService.getTransfers(this.period, MAX_PAGE_SIZE),
-			accounts: this.userApiService.getAccountsUser(this.idUser),
+			// With the archived ones: their movements are here too
+			accounts: this.userApiService.getEveryAccount(this.idUser),
 			categories: this.categoryService.getCategories()
 		})
 	}
@@ -523,21 +556,24 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 	 *
 	 * @private
 	 * @param {ledgerEntry} entry - Row to describe.
-	 * @returns {{ description: string, category: string, account: string }}
+	 * @returns {{ concept: string, note: string, category: string, account: string }}
 	 */
-	private textsOf(entry: ledgerEntry): { description: string; category: string; account: string } {
+	private textsOf(entry: ledgerEntry): { concept: string; note: string; category: string; account: string } {
 		if (entry.kind === 'transaction') {
-			const { description, categoryName, accountName, installment } = entry.item
+			const { categoryName, accountName, installment } = entry.item
+			const name: string = movementName(entry.item) || '—'
 
 			return {
-				description: installment === null ? description : $localize`${description} · pago ${installment.number} de ${installment.months}`,
+				concept: installment === null ? name : $localize`${name} · pago ${installment.number} de ${installment.months}`,
+				note: movementNote(entry.item),
 				category: categoryName,
 				account: accountName
 			}
 		}
 
 		return {
-			description: entry.item.description === '' ? '—' : entry.item.description,
+			concept: entry.item.description === '' ? '—' : entry.item.description,
+			note: '',
 			category: entry.item.isCardPayment ? $localize`Pago de tarjeta` : $localize`Transferencia`,
 			account: `${entry.item.fromAccountName} → ${entry.item.toAccountName}`
 		}
@@ -560,17 +596,18 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 		if (this.filters.day !== null && !this.isSameDay(entry.date, this.filters.day)) return false
 
-		const { idAccount, idCategory, direction } = this.filters
+		const { idAccount, idCategory, concept, direction } = this.filters
 
 		if (entry.kind === 'transfer') {
 			// It has no category, and it belongs to both of its accounts
-			if (idCategory !== null || direction === 'income' || direction === 'expense') return false
+			if (idCategory !== null || concept !== null || direction === 'income' || direction === 'expense') return false
 
 			return idAccount === null || entry.item.idFromAccount === idAccount || entry.item.idToAccount === idAccount
 		}
 
 		if (idAccount !== null && entry.item.idAccount !== idAccount) return false
 		if (idCategory !== null && entry.item.idCategory !== idCategory) return false
+		if (concept !== null && conceptKey(entry.item.concept) !== conceptKey(concept)) return false
 
 		return direction === 'all' || direction === (entry.item.isIncome ? 'income' : 'expense')
 	}
@@ -608,7 +645,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
 			return {
 				transactionDate: { value: entry.date, typeRow: typeRow.DATE },
-				description: { value: texts.description, typeRow: typeRow.STRING },
+				concept: { value: texts.concept, typeRow: typeRow.STRING, detail: texts.note },
 				nameCategory:
 					entry.kind === 'transfer'
 						? { value: texts.category, typeRow: typeRow.CATEGORY, category: { idCategoryType: null, isOwn: false } }
@@ -898,6 +935,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 		return [
 			this.accounts.find(({ id }: Account) => id === idAccount)?.name ?? '',
 			this.categories.find(({ id }: category) => id === idCategory)?.name ?? '',
+			this.conceptLabel,
 			directions[direction],
 			this.dayLabel,
 			search.trim() === '' ? '' : `"${search.trim()}"`

@@ -31,6 +31,7 @@ import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboard
 
 // - Util's Imports
 import { formatMoney } from '@shared/utils/format/money'
+import { movementName } from '@shared/utils/text/concept'
 
 // - Interface's Imports
 import { searchGroup, searchResult } from '@shared/interfaces/components/navbar/navbar'
@@ -442,7 +443,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 	 */
 	private toTransactionResult(item: transactionListItem): searchResult {
 		const date: Date = new Date(item.transactionDate)
-		const title: string = item.description.trim() !== '' ? item.description : item.categoryName
+		const title: string = movementName(item) || item.categoryName
 		const amount: string = formatMoney(item.isIncome ? item.amount : -item.amount)
 
 		return {
@@ -450,7 +451,7 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
 			icon: item.isIncome ? faArrowTrendUp : faArrowTrendDown,
 			title: title,
 			detail: `${amount} · ${item.accountName} · ${this.datePipe.transform(date, 'd MMM y')}`,
-			haystack: this.normalize(`${item.description} ${item.categoryName} ${item.accountName} ${item.amount}`),
+			haystack: this.normalize(`${item.concept ?? ''} ${item.description} ${item.categoryName} ${item.accountName} ${item.amount}`),
 			run: () =>
 				this.router.navigate([APP_ROUTES.transactions], {
 					queryParams: { month: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`, search: title }
