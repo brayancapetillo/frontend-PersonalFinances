@@ -14,8 +14,9 @@
 	@apply text-2xl font-semibold text-base-color;
 }
 
-.p-dialog .p-dialog-header-icons {
-	@apply rounded-full bg-surface-section p-1.5 shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover;
+/* The raised circle is the button itself, so it closes wherever it is touched and not only on its cross */
+.p-dialog .p-dialog-header-icons .p-dialog-header-icon {
+	@apply grid h-10 w-10 place-items-center rounded-full bg-surface-section text-base-color-secundary shadow-np-input-sm outline-none transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-hover focus-visible:shadow-np-input-sm-focus-invert active:shadow-np-input-sm-focus-invert;
 }
 
 .p-dialog .p-dialog-content {
