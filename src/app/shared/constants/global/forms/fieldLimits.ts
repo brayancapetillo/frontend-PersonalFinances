@@ -7,6 +7,8 @@ export const FIELD_LIMITS = {
 	name: 100,
 	/** Note of a movement */
 	note: 1000,
+	/** Why money went in or out of a goal */
+	goalNote: 200,
 	categoryName: 50,
 	street: 150,
 	/** Neighborhood, city and state */
