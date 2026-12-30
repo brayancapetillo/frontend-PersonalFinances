@@ -5,7 +5,7 @@
 ## Pendiente inmediato
 
 - [x] Configurar el servidor de correo en `.env.development.local` (ver `.env.example`)
-- [ ] Actualizar la base de datos (cuentas archivadas, sincronización y conceptos): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
+- [ ] Actualizar la base de datos (cuentas archivadas, sincronización, conceptos, vales y movimientos de metas): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
 - [ ] Crear las llaves de los avisos (`npx web-push generate-vapid-keys`) y ponerlas en `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`
 - [x] Hacer commit de los cambios de la navbar y de Programados
 
@@ -45,6 +45,9 @@
 - [x] Editar una cuenta: nombre, banco, número, saldo, y el límite y las fechas de las tarjetas
 - [x] Fechas de corte y de pago que avanzan solas cada mes
 - [x] Archivar una cuenta con movimientos, sin perder su historial
+- [x] Cuentas de vales de despensa, con su emisor, y efectivo sin número de cuenta
+- [x] Metas que siguen el saldo de una cuenta, o con abonos y retiros propios que se pueden corregir
+- [x] Metas y presupuestos en ventanas, y todos los montos con formato de moneda
 
 ## 2. Seguridad
 
