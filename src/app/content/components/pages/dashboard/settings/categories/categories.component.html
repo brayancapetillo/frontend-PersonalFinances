@@ -35,13 +35,16 @@
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="category-type">Tipo</label>
-						<select id="category-type" class="mp-field mp-field-select" formControlName="idCategoryType">
-							<option i18n [ngValue]="0" disabled>Elige un tipo</option>
-							@for (type of types; track type.id) {
-								<option [ngValue]="type.id">{{ type.name }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Tipo</span>
+						<app-select-field
+							i18n-label
+							label="Tipo"
+							i18n-placeholder
+							placeholder="Elige un tipo"
+							formControlName="idCategoryType"
+							[hasCategories]="true"
+							[options]="types"
+						/>
 						@if (form.controls.idCategoryType.touched && form.controls.idCategoryType.invalid) {
 							<span i18n class="text-xs text-danger">Elige un tipo.</span>
 						}
