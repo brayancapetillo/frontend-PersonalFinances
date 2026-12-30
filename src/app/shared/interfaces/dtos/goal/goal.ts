@@ -1,30 +1,68 @@
+/**
+ * How a movement of a goal came to be: what it had when it was created, what
+ * the user put in or took out, or what was left when it stopped following an
+ * account.
+ */
+export type goalMovementKind = 'opening' | 'manual' | 'adjustment'
+
+/** Money that went into a goal, or out of it. */
+export interface goalMovement {
+	/** Zero while the server has not given it one: until then it cannot be changed */
+	id: number
+	idGoal: number
+	/** Negative when it is a withdrawal */
+	amount: number
+	/** Why; a withdrawal always says it */
+	note: string
+	kind: goalMovementKind
+	/** Serialised as an ISO string over the wire */
+	movementDate: string
+	createdAt: string
+}
+
+/** Body of a movement of a goal, for a new one or to correct it. */
+export interface saveGoalMovement {
+	amount: number
+	note: string
+	movementDate: string
+}
+
 /** One goal as `GET /_api/v/goal` returns it. */
 export interface goalItem {
 	id: number
 	idUser: number
 	name: string
 	targetAmount: number
+	/** Sum of its movements, or the balance of the account it follows */
 	currentAmount: number
 	/** Serialised as an ISO string over the wire */
 	targetDate: string
 	/** Serialised as an ISO string over the wire */
 	createdAt: string
+	/** Account whose balance it follows; null when it has movements of its own */
+	idAccount: number | null
+	accountName: string | null
+	/** Its own movements, the newest first */
+	movements: goalMovement[]
 }
 
 /** Body of `POST /_api/v/goal`. */
 export interface createGoal {
 	name: string
 	targetAmount: number
+	/** What it starts with; not for one that follows an account */
 	currentAmount?: number
 	targetDate: string
+	idAccount?: number | null
 }
 
 /** Body of `PUT /_api/v/goal/:id`. */
 export interface updateGoal {
 	name?: string
 	targetAmount?: number
-	currentAmount?: number
 	targetDate?: string
+	/** Null to go back to movements of its own */
+	idAccount?: number | null
 }
 
 /**
@@ -40,6 +78,8 @@ export type goalState = 'achieved' | 'overdue' | 'atRisk' | 'onTrack'
 /** A goal with everything the card needs already worked out. */
 export interface goalCard {
 	id: number
+	/** The goal itself, for the windows that change it. */
+	goal: goalItem
 	name: string
 	targetAmount: number
 	currentAmount: number
@@ -77,4 +117,24 @@ export interface goalsSummary {
 	achieved: number
 	/** Goals behind their own pace, or already past their deadline. */
 	atRisk: number
+}
+
+/** Which way the money of a goal moves. */
+export type goalDirection = 'deposit' | 'withdrawal'
+
+/** What the window of the movements of a goal needs to open. */
+export interface goalMovementsData {
+	goal: goalItem
+	/** To register one movement and close; without it, all of them are listed. */
+	direction?: goalDirection
+}
+
+/** A movement as the list of a goal shows it, its own or of the account it follows. */
+export interface goalMovementRow {
+	key: string
+	date: string
+	title: string
+	amount: number
+	/** The movement to change; undefined when it cannot be changed from here. */
+	movement?: goalMovement
 }
