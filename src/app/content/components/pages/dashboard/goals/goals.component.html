@@ -22,7 +22,7 @@
 			</span>
 		</div>
 
-		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" [disabled]="isFormOpen" (click)="openForm()">
+		<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm" (click)="add()">
 			<fa-icon [icon]="icons.add" />
 			<span i18n>Nueva meta</span>
 		</button>
@@ -114,54 +114,6 @@
 			</app-card>
 		</div>
 
-		<!-- FORM — opens in place; the deadline comes defaulted a year out -->
-		@if (isFormOpen) {
-			<app-card [customClasses]="'px-6 py-5'">
-				<h5 i18n aria-level="3" class="mb-4 dark:!text-base-color-secundary">Nueva meta</h5>
-
-				<div class="flex flex-wrap items-end gap-4">
-					<div class="flex min-w-0 flex-1 basis-56 flex-col gap-2">
-						<label i18n class="mp-overline" for="goal-name">Nombre</label>
-						<input
-							id="goal-name"
-							type="text"
-							[attr.maxlength]="limits.name"
-							class="mp-field"
-							i18n-placeholder
-							placeholder="Enganche del coche"
-							[(ngModel)]="formName"
-						/>
-					</div>
-
-					<div class="flex basis-40 flex-col gap-2">
-						<label i18n class="mp-overline" for="goal-target">Objetivo</label>
-						<input id="goal-target" type="number" min="1" step="1" class="mp-field" placeholder="0" [(ngModel)]="formTarget" />
-					</div>
-
-					<div class="flex basis-40 flex-col gap-2">
-						<label i18n class="mp-overline" for="goal-current">Ya ahorrado</label>
-						<input id="goal-current" type="number" min="0" step="1" class="mp-field" placeholder="0" [(ngModel)]="formCurrent" />
-					</div>
-
-					<div class="flex basis-44 flex-col gap-2">
-						<label i18n class="mp-overline" for="goal-date">Fecha límite</label>
-						<app-date-field inputId="goal-date" [(ngModel)]="formDate" />
-					</div>
-
-					<div class="flex items-center gap-2">
-						<button i18n type="button" class="mp-button px-4 py-2 text-sm" [disabled]="!isFormValid || isSaving" (click)="saveForm()">Guardar</button>
-						<button i18n type="button" class="mp-button mp-button-secondary px-4 py-2 text-sm" [disabled]="isSaving" (click)="closeForm()">
-							Cancelar
-						</button>
-					</div>
-				</div>
-
-				@if (formTarget !== null && formCurrent !== null && formCurrent > formTarget) {
-					<p i18n class="mt-3 text-xs text-danger">Lo ya ahorrado no puede superar el objetivo.</p>
-				}
-			</app-card>
-		}
-
 		<!-- GOALS — open ones by deadline, the met ones at the end -->
 		@if (cards.length > 0) {
 			<div class="grid grid-cols-2 gap-6 max-xl:grid-cols-1">
@@ -172,6 +124,12 @@
 								<div class="flex min-w-0 flex-col gap-1">
 									<h5 aria-level="3" class="truncate dark:!text-base-color-secundary">{{ card.name }}</h5>
 									<span class="mp-chip self-start" [ngClass]="stateTextClass(card.state)">{{ stateLabel(card.state) }}</span>
+									@if (card.goal.idAccount) {
+										<span class="flex min-w-0 items-center gap-2 text-xs text-base-color-secundary">
+											<fa-icon [icon]="icons.account" />
+											<span i18n class="truncate">Sigue a {{ card.goal.accountName }}</span>
+										</span>
+									}
 								</div>
 
 								<div class="flex flex-col items-end">
@@ -217,82 +175,11 @@
 							</div>
 
 							<!--
-								Actions share one row with four states: contributing, editing,
-								confirming a delete, or at rest. Opening any one closes the rest.
+								Actions share one row with two states: confirming a delete, or at
+								rest. What a goal that follows an account holds changes in the account.
 							-->
 							<div class="mt-auto flex flex-wrap items-center justify-end gap-2 pt-2">
-								@if (contributingId === card.id) {
-									<div class="mr-auto flex w-36 min-w-0 flex-col gap-1">
-										<input
-											type="number"
-											step="1"
-											class="mp-field"
-											i18n-placeholder
-											placeholder="Monto"
-											[(ngModel)]="contributionAmount"
-											(keyup.enter)="saveContribution(card)"
-										/>
-										<span i18n class="text-xs text-base-color-secundary">En negativo para retirar</span>
-									</div>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving"
-										(click)="cancelContribution()"
-										i18n-pTooltip
-										pTooltip="Cancelar"
-										i18n-aria-label
-										aria-label="Cancelar"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.cancel" />
-									</button>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving || contributionAmount === null || contributionAmount === 0"
-										(click)="saveContribution(card)"
-										i18n-pTooltip
-										pTooltip="Registrar"
-										i18n-aria-label
-										aria-label="Registrar"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.confirm" />
-									</button>
-								} @else if (editingId === card.id) {
-									<div class="mr-auto flex flex-wrap items-center gap-2">
-										<div class="w-40"><input type="text" [attr.maxlength]="limits.name" class="mp-field" [(ngModel)]="editName" /></div>
-										<div class="w-28"><input type="number" min="1" step="1" class="mp-field" [(ngModel)]="editTarget" /></div>
-										<div class="w-40"><app-date-field i18n-label label="Fecha límite" [(ngModel)]="editDate" /></div>
-									</div>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving"
-										(click)="cancelEdit()"
-										i18n-pTooltip
-										pTooltip="Cancelar"
-										i18n-aria-label
-										aria-label="Cancelar"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.cancel" />
-									</button>
-									<button
-										type="button"
-										class="mp-icon-button mp-icon-button-sm"
-										[disabled]="isSaving || !isEditValid(card)"
-										(click)="saveEdit(card)"
-										i18n-pTooltip
-										pTooltip="Guardar cambios"
-										i18n-aria-label
-										aria-label="Guardar cambios"
-										tooltipPosition="top"
-									>
-										<fa-icon [icon]="icons.confirm" />
-									</button>
-								} @else if (pendingRemoval === card.id) {
+								@if (pendingRemoval === card.id) {
 									<span i18n class="mr-auto text-sm text-base-color-secundary">¿Eliminar esta meta?</span>
 									<button
 										type="button"
@@ -321,24 +208,50 @@
 										<fa-icon [icon]="icons.confirm" />
 									</button>
 								} @else {
-									@if (card.state !== 'achieved') {
+									@if (!card.goal.idAccount && card.state !== 'achieved') {
 										<button
 											type="button"
 											class="mp-icon-button mp-icon-button-sm"
-											(click)="startContribution(card)"
+											(click)="openMovements(card, 'deposit')"
 											i18n-pTooltip
-											pTooltip="Abonar o retirar"
+											pTooltip="Abonar"
 											i18n-aria-label
-											aria-label="Abonar o retirar"
+											aria-label="Abonar"
 											tooltipPosition="top"
 										>
 											<fa-icon [icon]="icons.contribute" />
 										</button>
 									}
+									@if (!card.goal.idAccount && card.currentAmount > 0) {
+										<button
+											type="button"
+											class="mp-icon-button mp-icon-button-sm"
+											(click)="openMovements(card, 'withdrawal')"
+											i18n-pTooltip
+											pTooltip="Retirar"
+											i18n-aria-label
+											aria-label="Retirar"
+											tooltipPosition="top"
+										>
+											<fa-icon [icon]="icons.withdraw" />
+										</button>
+									}
 									<button
 										type="button"
 										class="mp-icon-button mp-icon-button-sm"
-										(click)="startEdit(card)"
+										(click)="openMovements(card)"
+										i18n-pTooltip
+										pTooltip="Ver movimientos"
+										i18n-aria-label
+										aria-label="Ver movimientos"
+										tooltipPosition="top"
+									>
+										<fa-icon [icon]="icons.movements" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										(click)="edit(card)"
 										i18n-pTooltip
 										pTooltip="Editar meta"
 										i18n-aria-label
@@ -373,7 +286,7 @@
 					<p i18n class="max-w-md text-xs text-base-color-secundary">
 						Una meta es un monto y una fecha. Con las dos, la app te dice cuánto apartar cada mes para llegar a tiempo.
 					</p>
-					<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="openForm()">Crear la primera</button>
+					<button i18n type="button" class="mp-button px-4 py-2 text-sm" (click)="add()">Crear la primera</button>
 				</div>
 			</app-card>
 		}
