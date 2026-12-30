@@ -5,6 +5,9 @@ import { take, takeUntil } from 'rxjs'
 // - PrimeNG Imports
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
+// - Model's Imports
+import { Account } from '@shared/models/account/account'
+
 // - Interface's Imports
 import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
@@ -115,15 +118,37 @@ export class QuickActionsService {
 	}
 
 	/**
-	 * Opens the account form.
+	 * Opens the form of a new account.
 	 *
 	 * @public
 	 * @returns {Promise<void>}
 	 */
 	public async addAccount(): Promise<void> {
+		await this.openAccount({ header: $localize`Nueva cuenta` })
+	}
+
+	/**
+	 * Opens the account form with an existing one.
+	 *
+	 * @public
+	 * @param {Account} account - Account to edit.
+	 * @returns {Promise<void>}
+	 */
+	public async editAccount(account: Account): Promise<void> {
+		await this.openAccount({ header: $localize`Editar cuenta`, data: { account } })
+	}
+
+	/**
+	 * Loads the account form, for a new one or to edit it.
+	 *
+	 * @private
+	 * @param {DynamicDialogConfig} config - Options of the dialog.
+	 * @returns {Promise<void>}
+	 */
+	private async openAccount(config: DynamicDialogConfig): Promise<void> {
 		await this.open(
 			async () => (await import('@shared/components/form-templates/account/account-form/account-form.component')).AccountFormComponent,
-			{ header: $localize`Nueva cuenta`, contentStyle: { height: '100%', overflow: 'auto' } }
+			{ contentStyle: { height: '100%', overflow: 'auto' }, ...config }
 		)
 	}
 
