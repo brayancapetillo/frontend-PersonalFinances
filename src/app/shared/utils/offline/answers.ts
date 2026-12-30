@@ -5,7 +5,7 @@ import { financesSnapshot } from '@shared/interfaces/offline/offline'
 
 // - Util's Imports
 import { conceptsOf } from '@shared/utils/text/concept'
-import { budgetsOf, projectionOf, summaryOf, within } from '@shared/utils/offline/totals'
+import { budgetsOf, goalsOf, projectionOf, summaryOf, within } from '@shared/utils/offline/totals'
 
 /** What a request asks for besides its path. */
 export type answerFilters = Partial<Record<'from' | 'to' | 'limit' | 'order', string>>
@@ -20,7 +20,7 @@ const LISTS: Record<string, (snapshot: financesSnapshot) => unknown> = {
 	accountType: ({ accountTypes }) => accountTypes,
 	transactionType: ({ transactionTypes }) => transactionTypes,
 	bank: ({ banks }) => banks,
-	goal: ({ goals }) => goals,
+	goal: goalsOf,
 	scheduledJob: ({ jobs }) => jobs,
 	'summary/projection': projectionOf,
 	'transaction/concept': ({ transactions }) => conceptsOf(transactions)
