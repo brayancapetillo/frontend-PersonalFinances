@@ -600,7 +600,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 				icon: faWallet,
 				label: $localize`Saldo disponible`,
 				amount: liquid,
-				caption: $localize`En ${liquidAccounts} ${liquidAccounts === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
+				caption: $localize`En ${liquidAccounts} ${liquidAccounts === 1 ? $localize`cuenta` : $localize`cuentas`}, sin contar tus tarjetas`,
 				percent: null,
 				inverse: false
 			},
