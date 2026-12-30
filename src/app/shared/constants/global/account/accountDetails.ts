@@ -1,5 +1,12 @@
+// - Constant's Imports
+import { VOUCHER_ISSUERS } from '@shared/constants/global/account/voucherIssuers'
+
 // - Type's Imports
 import { AccountDetails } from '@shared/types/global/account/accountTypeType'
+import { tBank } from '@shared/types/global/bank/bank'
+
+/** Where the cash is in the catalogue of banks. */
+const CASH_BANK_ID: number = 17
 
 /**
  * Bank artwork used by the credit card component, keyed by the bank identifier
@@ -139,8 +146,19 @@ export const AccountTypeDetails: AccountDetails[] = [
 		cardIssuer: 2,
 		imageCardIssuer: 'visa.png'
 	},
+	// The ones that issue vouchers come after the cash in the catalogue
+	...VOUCHER_ISSUERS.map(
+		(name: tBank, index: number): AccountDetails => ({
+			id: CASH_BANK_ID + 1 + index,
+			name,
+			image: 'vouchers.svg',
+			directionLeft: true,
+			cardIssuer: 4,
+			imageCardIssuer: 'vouchersLogo.svg'
+		})
+	),
 	{
-		id: 17,
+		id: CASH_BANK_ID,
 		name: 'Efectivo',
 		image: 'cash.png',
 		directionLeft: false,
