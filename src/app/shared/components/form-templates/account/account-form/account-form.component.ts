@@ -7,6 +7,7 @@ import { firstValueFrom, Subscription } from 'rxjs'
 // - FontAwesome Imports
 import { FontAwesomeModule, IconDefinition } from '@fortawesome/angular-fontawesome'
 import {
+	faBasketShopping,
 	faBuildingColumns,
 	faBusinessTime,
 	faCalendarDays,
@@ -33,6 +34,8 @@ import { CreditCardComponent } from '@shared/components/media/credit-card/credit
 
 // - Constant's Imports
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
+import { isVoucherIssuer } from '@shared/constants/global/account/voucherIssuers'
+import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 
 // - Interface's Imports
 import { successResponse } from '@shared/interfaces/api/successResponse'
@@ -61,7 +64,7 @@ import { AccountMetricsService } from '@shared/services/finance/account-metrics.
 import { ValidateFormService } from '@shared/services/forms/validate-form.service'
 
 /** Name of the bank the catalogue keeps for what is in no bank. */
-const CASH_BANK: string = 'Efectivo'
+const CASH_BANK: string = catalogLabel('Efectivo')
 
 /** Digits of an account number, the ones the API asks for. */
 const ACCOUNT_NUMBER_LENGTH: number = 16
@@ -73,20 +76,22 @@ const FIELDS_BY_KIND: Record<
 > = {
 	[EAccountType.Debit]: ['bank', 'numberCard', 'balance'],
 	[EAccountType.Credit]: ['bank', 'numberCard', 'creditUsed', 'creditLimit', 'cutOffDate', 'paymentDueDate'],
-	[EAccountType.cash]: ['balance']
+	[EAccountType.cash]: ['balance'],
+	[EAccountType.voucher]: ['bank', 'numberCard', 'balance']
 }
 
 /** Icon and use of each kind, by its identifier. */
 const KIND_DETAILS: Record<EAccountType, Pick<choiceOption<AccountType>, 'icon' | 'hint'>> = {
 	[EAccountType.Debit]: { icon: faWallet, hint: $localize`Nómina, ahorro o inversión` },
 	[EAccountType.Credit]: { icon: faCreditCard, hint: $localize`Con fecha de corte y de pago` },
-	[EAccountType.cash]: { icon: faMoneyBillWave, hint: $localize`Lo que traes en la cartera` }
+	[EAccountType.cash]: { icon: faMoneyBillWave, hint: $localize`Lo que traes en la cartera` },
+	[EAccountType.voucher]: { icon: faBasketShopping, hint: $localize`Despensa, comida o gasolina` }
 }
 
 /**
  * Form of an account, for a new one or to correct it. The kind comes first because
- * it decides the rest: a card has a limit and its dates, and cash has neither bank
- * nor number. That is also why it cannot be changed later.
+ * it decides the rest: a card has a limit and its dates, cash has neither bank
+ * nor number, and vouchers have an issuer instead of a bank. That is also why it cannot be changed later.
  *
  * @component
  * @example
@@ -150,6 +155,10 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	}
 
 	//+====================== STATE =======================+\\
+	/** Every bank and issuer. */
+	private catalog: Bank[] = []
+
+	/** Where the chosen kind of account can be: a bank, or an issuer of vouchers. */
 	public banks: Bank[] = []
 	public accountKinds: choiceOption<AccountType>[] = []
 	public isSaving: boolean = false
@@ -183,7 +192,7 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 				firstValueFrom(this.accountTypeService.getAccountsType())
 			])
 
-			this.banks = banks
+			this.catalog = banks
 			this.accountKinds = types.map((type: AccountType) => ({ value: type, label: type.name, ...KIND_DETAILS[type.id as EAccountType] }))
 			this.formCard.controls.accountType.setValue(
 				types.find(({ id }: AccountType) => id === (this.editing?.idAccountType ?? EAccountType.Debit)) ?? null
@@ -283,6 +292,31 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	 */
 	public get isCash(): boolean {
 		return this.kind === EAccountType.cash
+	}
+
+	/**
+	 * Whether it is a card of vouchers, whose bank is who issues it.
+	 *
+	 * @public
+	 * @returns {boolean}
+	 */
+	public get isVoucher(): boolean {
+		return this.kind === EAccountType.voucher
+	}
+
+	/** Who has the account. */
+	public get bankLabel(): string {
+		return this.isVoucher ? $localize`Emisor` : $localize`Banco`
+	}
+
+	/** What to choose as who has the account. */
+	public get bankPlaceholder(): string {
+		return this.isVoucher ? $localize`Elige quién los emite` : $localize`Elige un banco`
+	}
+
+	/** How to write the number, and whether it can be left out. */
+	public get numberHint(): string {
+		return this.isVoucher ? $localize`Opcional, 16 dígitos` : $localize`16 dígitos`
 	}
 
 	/**
@@ -388,8 +422,8 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Leaves only the fields the chosen kind has. The others keep what they had,
-	 * in case the user goes back.
+	 * Leaves only the fields the chosen kind has, and the banks it can be in.
+	 * The others keep what they had, in case the user goes back.
 	 *
 	 * @private
 	 * @returns {void}
@@ -402,6 +436,16 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 			if (asked.has(field)) control.enable({ emitEvent: false })
 			else control.disable({ emitEvent: false })
 		}
+
+		const { bank, numberCard } = this.formCard.controls
+		this.banks = this.catalog.filter((item: Bank) => item.name !== CASH_BANK && isVoucherIssuer(item) === this.isVoucher)
+		if (bank.value !== null && !this.banks.includes(bank.value)) bank.setValue(null, { emitEvent: false })
+
+		// Not everybody has the card of the vouchers at hand, and nothing depends on its number
+		if (this.isVoucher) numberCard.removeValidators(Validators.required)
+		else numberCard.addValidators(Validators.required)
+		numberCard.updateValueAndValidity({ emitEvent: false })
+
 		this.formCard.updateValueAndValidity()
 	}
 
@@ -415,14 +459,14 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	private toDTO(): registerAccountDTO {
 		// Without the disabled ones
 		const { name, accountType, bank, numberCard, balance, creditUsed, creditLimit, cutOffDate, paymentDueDate } = this.formCard.value
-		const accountBank: Bank | null | undefined = this.isCash ? this.banks.find((item: Bank) => item.name === CASH_BANK) : bank
+		const accountBank: Bank | null | undefined = this.isCash ? this.catalog.find((item: Bank) => item.name === CASH_BANK) : bank
 
 		return {
 			name: name ?? '',
 			idBank: accountBank?.id ?? 0,
 			idAccountType: accountType?.id ?? 0,
 			balance: balance ?? this.editing?.balance ?? 0,
-			accountNumber: this.isCash ? (this.editing?.accountNumber ?? this.cashNumber()) : (numberCard ?? '').replace(/\D/g, ''),
+			accountNumber: (numberCard ?? '').replace(/\D/g, '') || null,
 			creditUsed: creditUsed ?? undefined,
 			creditLimit: creditLimit ?? undefined,
 			cutOffDate: cutOffDate ? toApiDay(cutOffDate) : undefined,
@@ -448,16 +492,6 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Number for the cash, which has none: the API asks for one that nobody else has.
-	 *
-	 * @private
-	 * @returns {string}
-	 */
-	private cashNumber(): string {
-		return Array.from(crypto.getRandomValues(new Uint8Array(ACCOUNT_NUMBER_LENGTH)), (value: number) => value % 10).join('')
-	}
-
-	/**
 	 * The account as it would look with what is written.
 	 *
 	 * @private
@@ -465,7 +499,7 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 	 */
 	private buildPreview(): dataAccountCard {
 		const { name, bank, accountType } = this.formCard.getRawValue()
-		const cashBank: Bank | undefined = this.banks.find((item: Bank) => item.name === CASH_BANK)
+		const cashBank: Bank | undefined = this.catalog.find((item: Bank) => item.name === CASH_BANK)
 		const accountBank: Bank | undefined = this.isCash || bank === null ? cashBank : bank
 
 		return this.accountMetrics.toAccountCards([
@@ -478,7 +512,7 @@ export class AccountFormComponent implements OnInit, OnDestroy {
 				idAccountType: accountType?.id ?? 0,
 				accountType: accountType ?? undefined,
 				balance: 0,
-				accountNumber: '',
+				accountNumber: null,
 				createdAt: new Date(),
 				updatedAt: new Date()
 			}
