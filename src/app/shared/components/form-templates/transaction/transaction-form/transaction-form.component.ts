@@ -6,11 +6,21 @@ import { Account } from '@shared/models/account/account'
 import { category } from '@shared/models/category/category'
 import { transactionType } from '@shared/models/transactionType/transactionType'
 import { InputNumberComponent } from '../../../form/input-number/input-number.component'
-import { faArrowTrendDown, faArrowTrendUp, faBusinessTime, faComment, faCreditCard, faIcons, faLayerGroup } from '@fortawesome/free-solid-svg-icons'
+import {
+	faArrowTrendDown,
+	faArrowTrendUp,
+	faBusinessTime,
+	faComment,
+	faCreditCard,
+	faIcons,
+	faLayerGroup,
+	faTag
+} from '@fortawesome/free-solid-svg-icons'
 import { InputSelectComponent } from '../../../form/input-select/input-select.component'
 import { categoryType } from '@shared/models/categoryType/categoryType'
 import { InputDateComponent } from '../../../form/input-date/input-date.component'
 import { InputComponent } from '../../../form/input/input.component'
+import { InputSuggestComponent } from '../../../form/input-suggest/input-suggest.component'
 import { UnsavedChangesService } from '@core/services/forms/unsaved-changes.service'
 import { ToastMessageService } from '@core/services/messageService/toast-message.service'
 import { firstValueFrom, Subscription } from 'rxjs'
@@ -25,6 +35,8 @@ import { createTransactionPFDTO } from '@shared/interfaces/dtos/transaction/crea
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
 import { fromInputDate, toInputDate } from '@shared/utils/date/date'
+import { conceptKey, knownConcept, suggestConcepts } from '@shared/utils/text/concept'
+import { conceptUse } from '@shared/interfaces/dtos/transaction/concept'
 import { ChoiceFieldComponent } from '@shared/components/form/choice-field/choice-field.component'
 import { FormFieldComponent } from '@shared/components/form/form-field/form-field.component'
 import { ReceiptFieldComponent } from '@shared/components/form/receipt-field/receipt-field.component'
@@ -61,6 +73,7 @@ import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/s
 		InputSelectComponent,
 		InputDateComponent,
 		InputComponent,
+		InputSuggestComponent,
 		ReceiptFieldComponent
 	],
 	templateUrl: './transaction-form.component.html',
@@ -98,7 +111,8 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		transactionDate: this.formBuilder.control<Date | null>(this.firstDate(), Validators.required),
 		TransactionType: this.formBuilder.control<transactionType | null>(null, Validators.required),
 		thirdParties: this.formBuilder.nonNullable.control<boolean>(false),
-		description: this.formBuilder.control<string | null>(null)
+		concept: this.formBuilder.control<string | null>(null, Validators.maxLength(FIELD_LIMITS.name)),
+		description: this.formBuilder.control<string | null>(null, Validators.maxLength(FIELD_LIMITS.note))
 	})
 
 	private CategorySubscription!: Subscription
@@ -113,6 +127,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		category: faIcons,
 		account: faCreditCard,
 		transactionDate: faBusinessTime,
+		concept: faTag,
 		description: faComment
 	}
 
@@ -131,6 +146,10 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 
 	/** The same ones, as the options of their field. */
 	public necessities: choiceOption<transactionType>[] = []
+
+	//+================ CONCEPTS ===================+\\
+	/** What the user has written before, the most used first. */
+	private concepts: conceptUse[] = []
 
 	//+================== STATE ====================+\\
 	/** Transaction being edited, if any. */
@@ -165,6 +184,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		try {
 			this.getUserData()
 			this.initFormSubscriptions()
+			void this.loadConcepts()
 			await Promise.all([this.loadCategories(), this.loadCategoriesType(), this.loadTransactionsType(), this.loadAccountsUser()])
 			if (this.editing !== undefined) this.fillForm(this.editing)
 			if (this.dialogConfig.data?.draft !== undefined) this.fillDraft(this.dialogConfig.data.draft)
@@ -189,6 +209,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			transactionDate: new Date(item.transactionDate),
 			TransactionType: this.transactionType.find((option: transactionType) => option.id === item.idTransactionType) ?? null,
 			thirdParties: item.thirdParties,
+			concept: item.concept,
 			description: item.description
 		})
 		if (item.hasReceipt) this.loadReceipt(item.id)
@@ -209,7 +230,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			account: this.accountsUser.find((option: Account) => option.id === draft.idAccount) ?? null,
 			transactionDate: fromInputDate(toInputDate(draft.date)),
 			TransactionType: this.transactionType.find((option: transactionType) => option.name === TRANSACTION_TYPE_LABELS['required']) ?? null,
-			description: draft.description
+			concept: draft.concept
 		})
 		this.formTransaction.markAsDirty()
 	}
@@ -275,6 +296,32 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	}
 
 	/**
+	 * What to offer while the concept is typed: the ones of its category, or all
+	 * of them while there is none.
+	 *
+	 * @public
+	 * @param {string} typed - What is written so far.
+	 * @returns {string[]}
+	 */
+	public readonly conceptsFor = (typed: string): string[] =>
+		suggestConcepts(this.concepts, typed, this.formTransaction.controls.category.value?.id ?? null)
+
+	/**
+	 * Fills the category a concept usually has, when it was chosen first.
+	 *
+	 * @public
+	 * @param {string} concept - The one that was chosen.
+	 * @returns {void}
+	 */
+	public chooseConcept(concept: string): void {
+		const { category } = this.formTransaction.controls
+		if (category.value !== null) return
+
+		const usual: conceptUse | undefined = this.concepts.find((item: conceptUse) => conceptKey(item.concept) === conceptKey(concept))
+		category.setValue(this.categoryCopy.find(({ id }) => id === usual?.idCategory) ?? null)
+	}
+
+	/**
 	 * Whether the money comes in, by the chosen type.
 	 *
 	 * @public
@@ -321,6 +368,10 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		})
 	}
 
+	private async loadConcepts(): Promise<void> {
+		this.concepts = await firstValueFrom(this.transactionService.getConcepts())
+	}
+
 	private async loadCategories(): Promise<void> {
 		this.category = await firstValueFrom(this.categoryService.getCategories())
 		this.categoryCopy = this.category
@@ -339,7 +390,10 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 	}
 
 	private async loadAccountsUser(): Promise<void> {
-		this.accountsUser = await firstValueFrom(this.userAPIService.getAccountsUser(this.userData.id))
+		const accounts: Account[] = await firstValueFrom(this.userAPIService.getEveryAccount(this.userData.id))
+
+		// The one it already had stays, even if it was archived later
+		this.accountsUser = accounts.filter(({ id, isArchived }: Account) => !isArchived || id === this.editing?.idAccount)
 	}
 
 	private initFormSubscriptions(): void {
@@ -388,13 +442,14 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 			return
 		}
 
-		const { amount, category, account, transactionDate, TransactionType, thirdParties, description } = this.formTransaction.controls
+		const { amount, category, account, transactionDate, TransactionType, thirdParties, concept, description } = this.formTransaction.controls
 
 		const values: createTransactionPFDTO = {
 			amount: amount.value ?? 0,
 			transactionDate: transactionDate.value ?? new Date(),
 			thirdParties: thirdParties.value,
-			description: description.value ?? '',
+			concept: knownConcept(this.concepts, concept.value, category.value?.id ?? 0),
+			description: (description.value ?? '').trim(),
 			idCategory: category.value?.id ?? 0,
 			idAccount: account.value?.id ?? 0,
 			idTransactionType: TransactionType.value?.id ?? 0
