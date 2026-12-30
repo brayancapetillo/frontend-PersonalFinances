@@ -12,6 +12,9 @@ import { faFileArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { DynamicDialogRef } from 'primeng/dynamicdialog'
 import { SkeletonModule } from 'primeng/skeleton'
 
+// - Component's Imports
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
+
 // - Constant's Imports
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
 import { APP_REGION, CURRENCY_CODE } from '@shared/constants/global/locale/locale'
@@ -83,7 +86,7 @@ interface importSummary {
 @Component({
 	selector: 'app-statement-import',
 	standalone: true,
-	imports: [CommonModule, FormsModule, FontAwesomeModule, SkeletonModule],
+	imports: [CommonModule, FormsModule, FontAwesomeModule, SelectFieldComponent, SkeletonModule],
 	templateUrl: './statement-import.component.html'
 })
 export class StatementImportComponent implements OnInit, OnDestroy {
@@ -125,6 +128,9 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 
 	/** What was understood of the file; null while there is none. */
 	public guess: statementGuess | null = null
+
+	/** The columns of the file, to say which one is each field. */
+	public columnOptions: { value: number; label: string }[] = []
 
 	/** Whether the file writes the charges as positive. */
 	public isInverted: boolean = false
@@ -242,6 +248,7 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 		}
 
 		this.guess = guessStatement(content, (position: number) => $localize`Columna ${position}`)
+		this.columnOptions = [{ value: -1, label: $localize`No tiene` }, ...this.guess.headers.map((label: string, value: number) => ({ value, label }))]
 		this.isInverted = false
 		this.refresh()
 	}
