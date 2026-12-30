@@ -68,51 +68,52 @@
 					</div>
 					<div class="flex flex-col gap-2">
 						<label i18n class="mp-label" for="job-amount">Monto</label>
-						<input id="job-amount" type="number" inputmode="decimal" step="0.01" min="0" class="mp-field" formControlName="amount" />
+						<app-money-field inputId="job-amount" formControlName="amount" />
 						@if (form.controls.amount.touched && form.controls.amount.invalid) {
 							<span i18n class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="job-account">Cuenta</label>
-						<select id="job-account" class="mp-field mp-field-select" formControlName="idAccount">
-							@for (account of accounts; track account.id) {
-								<option [value]="account.id">{{ account.name }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Cuenta</span>
+						<app-select-field i18n-label label="Cuenta" formControlName="idAccount" [options]="accounts" />
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="job-category">Categoría</label>
-						<select id="job-category" class="mp-field mp-field-select" formControlName="idCategory">
-							<option i18n [value]="0" disabled>Elige una categoría</option>
-							@for (item of visibleCategories; track item.id) {
-								<option [value]="item.id">{{ item.name }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Categoría</span>
+						<app-select-field
+							i18n-label
+							label="Categoría"
+							i18n-placeholder
+							placeholder="Elige una categoría"
+							[hasCategories]="true"
+							formControlName="idCategory"
+							[options]="visibleCategories"
+						/>
 						@if (form.controls.idCategory.touched && form.controls.idCategory.invalid) {
 							<span i18n class="text-xs text-danger">Elige una categoría.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="job-frequency">Se repite</label>
-						<select id="job-frequency" class="mp-field mp-field-select" formControlName="frequency">
-							@for (item of frequencies; track item.value) {
-								<option [value]="item.value">{{ item.label }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Se repite</span>
+						<app-select-field
+							i18n-label
+							label="Se repite"
+							formControlName="frequency"
+							optionLabel="label"
+							optionValue="value"
+							[options]="frequencies"
+						/>
 					</div>
 					@if (form.controls.frequency.value === 'monthly') {
 						<div class="flex flex-col gap-2">
-							<label i18n class="mp-label" for="job-day">Día del mes</label>
-							<select id="job-day" class="mp-field mp-field-select" formControlName="dayOfMonth">
-								@for (day of monthDays; track day) {
-									@if (day === 31) {
-										<option i18n [value]="day">31 (o el último día)</option>
-									} @else {
-										<option [value]="day">{{ day }}</option>
-									}
-								}
-							</select>
+							<span i18n class="mp-label">Día del mes</span>
+							<app-select-field
+								i18n-label
+								label="Día del mes"
+								formControlName="dayOfMonth"
+								optionLabel="label"
+								optionValue="value"
+								[options]="monthDays"
+							/>
 						</div>
 					}
 					<div class="flex flex-col gap-2">
@@ -124,12 +125,8 @@
 					</div>
 					@if (!form.controls.isIncome.value) {
 						<div class="flex flex-col gap-2">
-							<label i18n class="mp-label" for="job-type">Qué tan necesario es</label>
-							<select id="job-type" class="mp-field mp-field-select" formControlName="idTransactionType">
-								@for (type of types; track type.id) {
-									<option [value]="type.id">{{ typeLabel(type) }}</option>
-								}
-							</select>
+							<span i18n class="mp-label">Qué tan necesario es</span>
+							<app-select-field i18n-label label="Qué tan necesario es" formControlName="idTransactionType" [options]="types" />
 						</div>
 					}
 				</div>
