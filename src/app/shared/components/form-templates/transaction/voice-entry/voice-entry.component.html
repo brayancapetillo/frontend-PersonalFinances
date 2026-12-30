@@ -1,5 +1,16 @@
 <form class="flex flex-col gap-6 pb-6 pt-2" (ngSubmit)="confirm()">
-	@if (isSupported) {
+	@if (usesDictation) {
+		<div class="flex items-center gap-4 rounded-xl p-4 shadow-np-input-sm-focus-invert">
+			<span class="mp-popover-icon text-primary-400"><fa-icon class="flex" [icon]="icons.listen" /></span>
+			<div class="flex min-w-0 flex-col gap-1">
+				<span i18n class="text-sm font-semibold text-base-color">Dicta con tu teclado</span>
+				<span i18n class="text-xs text-base-color-secundary">
+					Toca el cuadro de abajo, luego el micrófono del teclado, y di qué pasó. Si no lo ves, actívalo en Ajustes, General, Teclado, Activar
+					dictado.
+				</span>
+			</div>
+		</div>
+	} @else if (isSupported) {
 		<div class="flex flex-col items-center gap-3 text-center">
 			<button
 				type="button"
