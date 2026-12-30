@@ -44,19 +44,17 @@
 				/>
 			</app-form-field>
 			@if (!isCash) {
-				<app-form-field i18n-label label="Banco" [error]="errorOf('bank')">
+				<app-form-field [label]="bankLabel" [error]="errorOf('bank')">
 					<app-input-select
-						i18n-label
-						label="Banco"
-						i18n-placeHolder
-						placeHolder="Elige un banco"
 						optionLabel="name"
+						[label]="bankLabel"
+						[placeHolder]="bankPlaceholder"
 						[control]="formCard.controls.bank"
 						[icon]="icons.bank"
 						[options]="banks"
 					/>
 				</app-form-field>
-				<app-form-field i18n-label label="Número de cuenta o tarjeta" i18n-hint hint="16 dígitos" [error]="errorOf('numberCard')">
+				<app-form-field i18n-label label="Número de cuenta o tarjeta" [hint]="numberHint" [error]="errorOf('numberCard')">
 					<app-input-mask
 						i18n-label
 						label="Número de cuenta o tarjeta"
