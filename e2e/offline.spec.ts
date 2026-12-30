@@ -11,7 +11,9 @@ test.beforeAll(async () => await mailbox.open())
 test.afterAll(async () => await mailbox.close())
 
 /** The computer with the server is off: nobody answers. */
-const turnServerOff = async (page: Page): Promise<void> => await page.route(API, async (route) => await route.abort())
+const turnServerOff = async (page: Page): Promise<void> => {
+	await page.route(API, async (route) => await route.abort())
+}
 
 const turnServerOn = async (page: Page): Promise<void> => {
 	await page.unrouteAll()
