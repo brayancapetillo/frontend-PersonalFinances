@@ -232,6 +232,7 @@ const readAccount = (text: string, accounts: Account[]): { idAccount: number | n
 	}
 	const types: Array<[RegExp, EAccountType]> = [
 		[/\b(efectivo|cash)\b/, EAccountType.cash],
+		[/\b(vales?(?: de despensa)?|(?:meal |food )?vouchers?)\b/, EAccountType.voucher],
 		[/\b((?:tarjeta de )?credito|credit(?: card)?)\b/, EAccountType.Credit],
 		[/\b((?:tarjeta de )?debito|debit(?: card)?)\b/, EAccountType.Debit]
 	]
