@@ -18,4 +18,6 @@ export interface Account {
 	updatedAt: Date
 	bank?: Bank
 	accountType?: AccountType
+	/** Put away: its movements still count, but it is no longer offered or added up */
+	isArchived?: boolean
 }
