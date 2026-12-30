@@ -2,6 +2,7 @@
 import { budgetListItem, budgetOverview, unbudgetedCategory } from '@shared/interfaces/dtos/budget/budget'
 import { balanceProjection, projectedMovement } from '@shared/interfaces/dtos/dashboard/balanceProjection'
 import { categoryExpense, dashboardSummary, monthlyFlowPoint } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
+import { goalItem } from '@shared/interfaces/dtos/goal/goal'
 import { scheduledJob } from '@shared/interfaces/dtos/scheduledJob/scheduledJob'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { financesSnapshot } from '@shared/interfaces/offline/offline'
@@ -114,6 +115,20 @@ export const summaryOf = ({ transactions, categories }: financesSnapshot, from: 
 		flow
 	}
 }
+
+/**
+ * The goals, and in the ones that follow an account what it has now: never
+ * less than nothing, the same as the server.
+ *
+ * @param {financesSnapshot} snapshot - The copy.
+ * @returns {goalItem[]}
+ */
+export const goalsOf = ({ goals, accounts }: financesSnapshot): goalItem[] =>
+	goals.map((goal: goalItem) => {
+		const account: Account | undefined = accounts.find(({ id }: Account) => id === goal.idAccount)
+
+		return account === undefined ? goal : { ...goal, currentAmount: Math.max(roundMoney(Number(account.balance)), 0) }
+	})
 
 /**
  * The budgets of a period with what was spent of each, and what was spent
