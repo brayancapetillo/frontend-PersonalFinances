@@ -28,6 +28,9 @@ import { CheckboxComponent } from '@shared/components/input/checkbox/checkbox.co
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
 import { Model3dComponent } from '@shared/components/models/model3d/model3d.component'
 
+// -Util's import
+import { isOpenAsApp } from '@shared/utils/device/device'
+
 // -Constant's imports
 import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
 import { APP_REGION, LANGUAGES } from '@shared/constants/global/locale/locale'
@@ -115,7 +118,8 @@ export class LoginComponent {
 		email: ['', [Validators.required, Validators.email]],
 		// The rules are for choosing a password: whoever chose theirs before they existed has to get in too
 		password: ['', Validators.required],
-		remember: [false]
+		// The application on a phone is of one person, and closing it must not leave them out while the server is off
+		remember: [isOpenAsApp()]
 	})
 	public formRegister = this.formBuilder.nonNullable.group(
 		{
