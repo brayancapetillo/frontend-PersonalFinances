@@ -12,7 +12,7 @@
 		},
 		{
 			"name": "screens",
-			"installMode": "lazy",
+			"installMode": "prefetch",
 			"updateMode": "prefetch",
 			"resources": {
 				"files": ["/*.js", "/media/**", "/assets/icons/**", "/assets/images/**"]
