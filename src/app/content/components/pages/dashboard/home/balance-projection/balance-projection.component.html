@@ -18,7 +18,7 @@
 						{{ projection.projected | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 					</span>
 					<div class="flex flex-wrap gap-x-2 text-sm text-base-color-secundary">
-						<span i18n>Hoy tienes {{ projection.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} en débito y efectivo</span>
+						<span i18n>Hoy tienes {{ projection.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} sin contar tus tarjetas</span>
 						@if (change !== 0) {
 							<span class="font-semibold" [ngClass]="change < 0 ? 'text-danger' : 'text-success'"
 								>{{ change > 0 ? '+' : '' }}{{ change | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span
