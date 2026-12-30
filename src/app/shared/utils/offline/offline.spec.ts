@@ -2,6 +2,7 @@
 import { budgetOverview } from '@shared/interfaces/dtos/budget/budget'
 import { balanceProjection } from '@shared/interfaces/dtos/dashboard/balanceProjection'
 import { dashboardSummary } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
+import { goalItem } from '@shared/interfaces/dtos/goal/goal'
 import { scheduledJob } from '@shared/interfaces/dtos/scheduledJob/scheduledJob'
 import { transactionListItem } from '@shared/interfaces/dtos/transaction/transactionListItem'
 import { conceptUse } from '@shared/interfaces/dtos/transaction/concept'
@@ -95,6 +96,46 @@ describe('finances without the server', () => {
 		expect(refusal('POST', 'budget', { idCategory: 7, amount: 1, startDate: at(2026, 11, 15), endDate: at(2027, 0, 15) })).toBe(
 			'category is already budgeted for that period'
 		)
+	})
+
+	/** What the only goal holds, and its movements. */
+	const goal = (): unknown[] => {
+		const [{ currentAmount, movements, accountName }] = answerFrom('goal', {}, snapshot) as goalItem[]
+
+		return [currentAmount, movements.map(({ amount }) => amount), accountName]
+	}
+
+	it('should keep the movements of a goal, and what they add up to', () => {
+		change('POST', 'goal', { name: 'Viaje', targetAmount: 1000, currentAmount: 300, targetDate: at(2030, 0, 1) }, -2)
+		change('POST', 'goal/-2/contribution', { amount: 200, note: '', movementDate: at(2026, 11, 1) }, -3)
+		change('POST', 'goal/-2/contribution', { amount: -50, note: 'Una llanta', movementDate: at(2026, 11, 29) }, -4)
+		expect(goal()).toEqual([450, [-50, 300, 200], null])
+
+		change('PUT', 'goal/-2/contribution/-4', { amount: -400, note: 'Cuatro llantas' })
+		expect(goal()).toEqual([100, [-400, 300, 200], null])
+		expect(refusal('DELETE', 'goal/-2/contribution/-3')).toBe('the goal cannot hold a negative balance')
+		expect(refusal('DELETE', 'goal/-2/contribution/99')).toBe('goal movement not found')
+
+		change('DELETE', 'goal/-2/contribution/-4')
+		expect(goal()).toEqual([500, [300, 200], null])
+	})
+
+	it('should make a goal follow its account, and leave it what it had', () => {
+		change('POST', 'goal', { name: 'Casa', targetAmount: 5000, targetDate: at(2030, 0, 1), idAccount: 1 }, -2)
+		change('POST', 'transaction', expense())
+		expect(goal()).toEqual([949.9, [], 'Nómina'])
+		expect(refusal('POST', 'goal/-2/contribution', { amount: 1 })).toBe('the goal follows an account')
+
+		change('PUT', 'goal/-2', { idAccount: null })
+		change('DELETE', 'transaction/-1')
+		expect(goal()).toEqual([949.9, [949.9], null])
+	})
+
+	it('should let the accounts without a number be as many as needed', () => {
+		const cash = { name: 'Cartera', idBank: 17, idAccountType: 3, balance: 10, accountNumber: null }
+		change('POST', 'account', cash, -2)
+
+		expect(refusal('POST', 'account', { ...cash, name: 'Alcancía' })).toBe('')
 	})
 
 	it('should archive an account only while nothing is scheduled in it', () => {
