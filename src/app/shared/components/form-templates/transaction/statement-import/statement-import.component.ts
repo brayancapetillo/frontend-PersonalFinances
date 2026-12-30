@@ -59,6 +59,8 @@ const ERROR_TEXTS: Record<statementError, string> = {
 interface importRow extends statementLine {
 	isSelected: boolean
 	isDuplicate: boolean
+	/** What the user called it the last time; empty when it is new. */
+	concept: string
 	/** 0 while it has none. */
 	idCategory: number
 }
@@ -308,6 +310,7 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 				...line,
 				isDuplicate: hints[index].isDuplicate,
 				isSelected: !hints[index].isDuplicate,
+				concept: hints[index].concept,
 				// First what the user did before, then what the text says
 				idCategory: hints[index].idCategory ?? findCategory(line.description, this.categoriesFor(line.amount)) ?? 0
 			}))
@@ -456,7 +459,13 @@ export class StatementImportComponent implements OnInit, OnDestroy {
 					movesBalance: this.movesBalance,
 					lines: this.rows
 						.filter((row: importRow) => row.isSelected)
-						.map(({ day, amount, description, idCategory }: importRow) => ({ day, amount: Math.abs(amount), description, idCategory }))
+						.map(({ day, amount, concept, description, idCategory }: importRow) => ({
+							day,
+							amount: Math.abs(amount),
+							concept,
+							description,
+							idCategory
+						}))
 				})
 				.subscribe((count: number | null) => {
 					this.isSaving = false
