@@ -9,13 +9,13 @@ import { STRAIGHT } from '@core/services/offline/sync.service'
 import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 
 /** The lists whose own entries are the catalogue. */
-const CATALOG_ENDPOINTS: RegExp = /\/(category|categoryType|accountType)$/
+const CATALOG_ENDPOINTS: RegExp = /\/(category|categoryType|accountType|bank)$/
 
 /** Fields that hold the name of an entry nobody can create. The one of a category depends on who did. */
-const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryTypeName'])
+const NAME_FIELDS: ReadonlySet<string> = new Set(['categoryTypeName', 'bankName'])
 
 /** Fields that hold a whole entry. */
-const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'categories', 'byCategory'])
+const ENTRY_FIELDS: ReadonlySet<string> = new Set(['category', 'categoryType', 'accountType', 'bank', 'categories', 'byCategory'])
 
 /**
  * Copies a value with the names of the catalogues translated.
@@ -42,7 +42,7 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
 }
 
 /**
- * Translates the categories and the kinds of account as they arrive, so no
+ * Translates the categories, the kinds of account and the banks as they arrive, so no
  * screen has to know they are seeded in English. Names the user wrote, like the
  * one of an account, are left alone.
  *
