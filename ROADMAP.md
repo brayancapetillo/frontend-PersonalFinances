@@ -1,11 +1,11 @@
 # Roadmap de PersonalFinances
 
-Última actualización: 27 de diciembre de 2026. Cubre el frontend y el backend.
+Última actualización: 30 de diciembre de 2026. Cubre el frontend y el backend.
 
 ## Pendiente inmediato
 
-- [ ] Configurar el servidor de correo en `.env.development.local` (ver `.env.example`)
-- [ ] Actualizar la base de datos (programados, saldos, transferencias, acceso y funciones nuevas): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
+- [x] Configurar el servidor de correo en `.env.development.local` (ver `.env.example`)
+- [ ] Actualizar la base de datos (cuentas archivadas, sincronización y conceptos): `npx prisma migrate deploy` y `npx prisma generate`, y reiniciar el backend
 - [ ] Crear las llaves de los avisos (`npx web-push generate-vapid-keys`) y ponerlas en `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`
 - [x] Hacer commit de los cambios de la navbar y de Programados
 
@@ -42,6 +42,9 @@
 - [x] Que cada movimiento, manual o programado, actualice el saldo de su cuenta
 - [x] Editar y eliminar transacciones, y que el saldo se corrija
 - [x] Transferencias entre cuentas propias, incluido el pago de la tarjeta, sin contarlas como ingreso o gasto
+- [x] Editar una cuenta: nombre, banco, número, saldo, y el límite y las fechas de las tarjetas
+- [x] Fechas de corte y de pago que avanzan solas cada mes
+- [x] Archivar una cuenta con movimientos, sin perder su historial
 
 ## 2. Seguridad
 
@@ -77,14 +80,17 @@
 - [x] Compras a meses sin intereses
 - [x] App instalable (PWA) con notificaciones
 - [x] Foto del ticket en cada transacción
+- [x] Usar la aplicación con el servidor apagado, y sincronizar cuando vuelve, sin repetir nada
+- [x] Concepto y nota en cada movimiento: el concepto se autocompleta con lo que ya se usó
+- [x] Dona de gasto por categoría, con su desglose por concepto, y unir o renombrar conceptos
 
 ## 6. Nube
 
 - [x] Quitar `localhost` de la configuración de producción (los servicios ya usan la misma dirección)
 - [x] Script de arranque de producción en el backend
 - [x] Ambientes separados: desarrollo, pruebas y producción
-- [ ] Probar la instalación y los avisos en un teléfono: necesitan HTTPS
+- [ ] Confirmar que los avisos llegan al iPhone: Configuración, Aplicación, Enviar aviso de prueba
 - [ ] Despliegue automático, HTTPS y secretos fuera del código
 - [ ] Respaldos automáticos de la base de datos, y probar que se pueden restaurar
 - [ ] Registro de errores y alertas
-- [ ] El backend debe estar siempre encendido: los programados dependen de él. Ya se puede dejar como servicio en Windows: `npm run service:publish` y `npm run service:install` en el backend
+- [x] Backend como servicio de Windows, que registra lo programado al encender la computadora: `npm run service:publish` y `npm run service:install` en el backend
