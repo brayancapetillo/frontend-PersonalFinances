@@ -43,7 +43,7 @@ export class App {
 	}
 
 	/** Chooses an option of a list, by its name. */
-	public async choose(form: Locator, title: string, option: string): Promise<void> {
+	public async choose(form: Locator | Page, title: string, option: string): Promise<void> {
 		await form.getByRole('combobox', { name: title, exact: true }).click()
 		await this.page.getByRole('option', { name: option, exact: true }).click()
 	}
