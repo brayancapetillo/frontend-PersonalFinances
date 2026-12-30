@@ -13,7 +13,8 @@ import { formatMoney } from '@shared/utils/format/money'
 /** Names of the columns, in their order. */
 const COLUMNS: readonly string[] = [
 	$localize`Fecha`,
-	$localize`Descripción`,
+	$localize`Concepto`,
+	$localize`Nota`,
 	$localize`Categoría`,
 	$localize`Cuenta`,
 	$localize`Tipo`,
@@ -68,18 +69,27 @@ export class ExportService {
 				...report.rows.map((row: reportRow) => [
 					// Excel has no time zones: it writes the date in UTC
 					{ value: new Date(Date.UTC(row.date.getFullYear(), row.date.getMonth(), row.date.getDate())), type: Date },
-					{ value: row.description, type: String },
+					{ value: row.concept, type: String },
+					{ value: row.note, type: String },
 					{ value: row.category, type: String },
 					{ value: row.account, type: String },
 					{ value: KIND_LABELS[row.kind], type: String },
 					money(row.amount)
 				]),
 				[],
-				...this.totalsOf(report).map(([label, value]) => [null, null, null, null, bold(label), { ...money(value), fontWeight: 'bold' as const }])
+				...this.totalsOf(report).map(([label, value]) => [
+					null,
+					null,
+					null,
+					null,
+					null,
+					bold(label),
+					{ ...money(value), fontWeight: 'bold' as const }
+				])
 			],
 			{
 				sheet: $localize`Movimientos`,
-				columns: [12, 36, 24, 28, 14, 16].map((width: number) => ({ width })),
+				columns: [12, 28, 32, 24, 28, 14, 16].map((width: number) => ({ width })),
 				dateFormat: APP_REGION.language === 'en' ? 'mm/dd/yyyy' : 'dd/mm/yyyy',
 				stickyRowsCount: 1
 			}
@@ -113,21 +123,22 @@ export class ExportService {
 			body: report.rows.map((row: reportRow) =>
 				[
 					row.date.toLocaleDateString(APP_LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' }),
-					row.description,
+					row.concept,
+					row.note,
 					row.category,
 					row.account,
 					KIND_LABELS[row.kind],
 					formatMoney(row.amount)
 				].map((text: string) => this.printable(text))
 			),
-			foot: this.totalsOf(report).map(([label, value]) => ['', '', '', '', label, this.printable(formatMoney(value))]),
+			foot: this.totalsOf(report).map(([label, value]) => ['', '', '', '', '', label, this.printable(formatMoney(value))]),
 			showFoot: 'lastPage',
 			styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.8, textColor: [...PDF_COLORS.text] },
 			headStyles: { fillColor: [...PDF_COLORS.header], textColor: 255 },
 			footStyles: { fillColor: 255, textColor: [...PDF_COLORS.title], fontStyle: 'bold' },
-			columnStyles: { 0: { cellWidth: 20 }, 4: { cellWidth: 24 }, 5: { cellWidth: 28, halign: 'right' } },
+			columnStyles: { 0: { cellWidth: 20 }, 5: { cellWidth: 24 }, 6: { cellWidth: 26, halign: 'right' } },
 			didParseCell: ({ section, column, row, cell }) => {
-				if (column.index !== 5) return
+				if (column.index !== 6) return
 
 				cell.styles.halign = 'right'
 				const kind: reportRow['kind'] | undefined = section === 'body' ? report.rows[row.index]?.kind : undefined
