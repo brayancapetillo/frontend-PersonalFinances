@@ -44,55 +44,37 @@
 					</div>
 					<div class="flex flex-col gap-2">
 						<label i18n class="mp-label" for="plan-amount">Precio total</label>
-						<input
-							id="plan-amount"
-							type="number"
-							inputmode="decimal"
-							step="0.01"
-							min="0"
-							class="mp-field"
-							placeholder="0.00"
-							formControlName="totalAmount"
-						/>
+						<app-money-field inputId="plan-amount" formControlName="totalAmount" />
 						@if (form.controls.totalAmount.touched && form.controls.totalAmount.invalid) {
 							<span i18n class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="plan-months">Meses</label>
-						<select id="plan-months" class="mp-field mp-field-select" formControlName="months">
-							@for (count of months; track count) {
-								<option [ngValue]="count">{{ count }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Meses</span>
+						<app-select-field i18n-label label="Meses" formControlName="months" optionLabel="" optionValue="" [options]="months" />
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="plan-account">Tarjeta</label>
-						<select id="plan-account" class="mp-field mp-field-select" formControlName="idAccount">
-							@for (card of cards; track card.id) {
-								<option [ngValue]="card.id">{{ card.name }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Tarjeta</span>
+						<app-select-field i18n-label label="Tarjeta" formControlName="idAccount" [options]="cards" />
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="plan-category">Categoría</label>
-						<select id="plan-category" class="mp-field mp-field-select" formControlName="idCategory">
-							<option i18n [ngValue]="0" disabled>Elige una categoría</option>
-							@for (item of categories; track item.id) {
-								<option [ngValue]="item.id">{{ item.name }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Categoría</span>
+						<app-select-field
+							i18n-label
+							label="Categoría"
+							i18n-placeholder
+							placeholder="Elige una categoría"
+							[hasCategories]="true"
+							formControlName="idCategory"
+							[options]="categories"
+						/>
 						@if (form.controls.idCategory.touched && form.controls.idCategory.invalid) {
 							<span i18n class="text-xs text-danger">Elige una categoría.</span>
 						}
 					</div>
 					<div class="flex flex-col gap-2">
-						<label i18n class="mp-label" for="plan-type">Qué tan necesario es</label>
-						<select id="plan-type" class="mp-field mp-field-select" formControlName="idTransactionType">
-							@for (type of types; track type.id) {
-								<option [ngValue]="type.id">{{ typeLabel(type) }}</option>
-							}
-						</select>
+						<span i18n class="mp-label">Qué tan necesario es</span>
+						<app-select-field i18n-label label="Qué tan necesario es" formControlName="idTransactionType" [options]="types" />
 					</div>
 					<div class="flex flex-col gap-2">
 						<label i18n class="mp-label" for="plan-date">Fecha de compra</label>
