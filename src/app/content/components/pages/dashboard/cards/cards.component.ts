@@ -542,7 +542,7 @@ export class CardsComponent implements OnInit, OnDestroy {
 				icon: this.icons.wallet,
 				label: $localize`Saldo disponible`,
 				amount: this.grossAssets,
-				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`} de débito y efectivo`,
+				caption: $localize`En ${liquidCount} ${liquidCount === 1 ? $localize`cuenta` : $localize`cuentas`}, sin contar tus tarjetas`,
 				percent: null,
 				inverse: false
 			},
@@ -568,8 +568,8 @@ export class CardsComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Splits the money three ways: what is in debit, what is in cash, and what
-	 * is owed. Shares are taken over the gross assets, so the debt slice reads
+	 * Splits the money: what is in debit, what is in cash, what is in vouchers
+	 * for whoever has them, and what is owed. Shares are taken over the gross assets, so the debt slice reads
 	 * as "this much of what I hold is already spoken for".
 	 *
 	 * @private
@@ -577,20 +577,21 @@ export class CardsComponent implements OnInit, OnDestroy {
 	 * @returns {wealthSlice[]}
 	 */
 	private buildSlices(accounts: Account[]): wealthSlice[] {
-		const debit: number = this.sumBalance(accounts, EAccountType.Debit)
-		const cash: number = this.sumBalance(accounts, EAccountType.cash)
 		const base: number = this.grossAssets > 0 ? this.grossAssets : 1
+		const slice = (key: string, label: string, amount: number, colorClass: string): wealthSlice => ({
+			key,
+			label,
+			amount: roundMoney(amount),
+			share: Math.round((amount / base) * 100),
+			colorClass
+		})
+		const hasVouchers: boolean = accounts.some((account: Account) => account.idAccountType === EAccountType.voucher)
 
 		return [
-			{ key: 'debit', label: $localize`En débito`, amount: roundMoney(debit), share: Math.round((debit / base) * 100), colorClass: 'bg-primary-400' },
-			{ key: 'cash', label: $localize`En efectivo`, amount: roundMoney(cash), share: Math.round((cash / base) * 100), colorClass: 'bg-success' },
-			{
-				key: 'debt',
-				label: $localize`Debes`,
-				amount: roundMoney(this.totalDebt),
-				share: Math.round((this.totalDebt / base) * 100),
-				colorClass: 'bg-danger'
-			}
+			slice('debit', $localize`En débito`, this.sumBalance(accounts, EAccountType.Debit), 'bg-primary-400'),
+			slice('cash', $localize`En efectivo`, this.sumBalance(accounts, EAccountType.cash), 'bg-success'),
+			...(hasVouchers ? [slice('voucher', $localize`En vales`, this.sumBalance(accounts, EAccountType.voucher), 'bg-info')] : []),
+			slice('debt', $localize`Debes`, this.totalDebt, 'bg-danger')
 		]
 	}
 
