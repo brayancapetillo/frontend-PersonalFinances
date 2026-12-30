@@ -16,7 +16,10 @@ const REFUSAL_TEXTS: Record<string, string> = {
 	'a category with that name already exists': $localize`Ya hay una categoría con ese nombre.`,
 	'a goal with that name already exists': $localize`Ya hay una meta con ese nombre.`,
 	'category is already budgeted for that period': $localize`Esa categoría ya tiene un presupuesto en ese periodo.`,
-	'the contribution exceeds the target amount': $localize`Supera lo que falta para la meta.`
+	'the contribution exceeds the target amount': $localize`Supera lo que falta para la meta.`,
+	'the goal cannot hold a negative balance': $localize`La meta no puede quedar en menos de cero.`,
+	'the goal follows an account': $localize`La meta sigue a una cuenta y cambia con ella.`,
+	'goal movement not found': $localize`El movimiento ya no existe.`
 }
 
 const UNCERTAIN: string = $localize`Tu servidor se apagó a la mitad y puede que ya esté registrado. Revísalo antes de enviarlo otra vez.`
