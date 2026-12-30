@@ -7,6 +7,11 @@ const CATALOG_LABELS: Record<string, string> = {
 	Debit: $localize`Débito`,
 	Credit: $localize`Crédito`,
 	cash: $localize`Efectivo`,
+	voucher: $localize`Vales`,
+
+	// Entries of the list of banks that are not a brand
+	Efectivo: $localize`Efectivo`,
+	'Otro emisor de vales': $localize`Otro emisor de vales`,
 
 	// Kinds of category
 	Income: $localize`Ingresos`,
