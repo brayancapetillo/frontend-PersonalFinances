@@ -84,6 +84,22 @@ const IS_INSTALLMENT: customHttpErrorResponse = failure(
 	$localize`Para quitarla, elimina la compra completa en Cuentas.`
 )
 
+/** A goal can start to follow an account from another window */
+const GOAL_FOLLOWS_ACCOUNT: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.CONFLICT,
+	'the goal follows an account',
+	$localize`La meta sigue a una cuenta`,
+	$localize`Su ahorro cambia con los movimientos de esa cuenta. Recarga la página.`
+)
+
+/** One movement of a goal can be deleted from another window */
+const GOAL_MOVEMENT_NOT_FOUND: customHttpErrorResponse = failure(
+	clientErrorStatusCodes.NOT_FOUND,
+	'goal movement not found',
+	$localize`Este movimiento ya no existe`,
+	$localize`Es posible que lo hayas cambiado desde otra ventana. Recarga la página.`
+)
+
 /**
  * A code of the two-step verification that is wrong. The API answers with one
  * status when signing in and with another one inside the application.
@@ -570,6 +586,8 @@ export class ErrorHandlerService {
 		contributeGoal: {
 			title: $localize`Error al registrar el movimiento`,
 			errors: [
+				GOAL_FOLLOWS_ACCOUNT,
+				GOAL_MOVEMENT_NOT_FOUND,
 				{
 					customTitle: $localize`Abono mayor al objetivo`,
 					customMessage: $localize`El abono deja la meta por encima de su objetivo. Sube el objetivo o abona menos.`,
@@ -584,7 +602,7 @@ export class ErrorHandlerService {
 				},
 				{
 					customTitle: $localize`Retiro mayor a lo ahorrado`,
-					customMessage: $localize`No puedes retirar más de lo que lleva la meta.`,
+					customMessage: $localize`La meta no puede quedar en menos de cero.`,
 					status: clientErrorStatusCodes.BAD_REQUEST,
 					error: {
 						message: 'the goal cannot hold a negative balance',
