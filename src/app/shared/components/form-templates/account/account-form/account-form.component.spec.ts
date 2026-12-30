@@ -3,15 +3,17 @@ import { HttpTestingController } from '@angular/common/http/testing'
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing'
 
 // - PrimeNG Imports
-import { DynamicDialogRef } from 'primeng/dynamicdialog'
+import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
 // - Component's Imports
 import { AccountFormComponent } from './account-form.component'
 
 // - Model's Imports
+import { Account } from '@shared/models/account/account'
 import { Bank } from '@shared/models/bank/bank'
 
 // - Util's Imports
+import { createAccount, createCard } from '@testing/account'
 import { provideTesting } from '@testing/provideTesting'
 
 const BANKS: Bank[] = [
@@ -30,9 +32,10 @@ describe('AccountFormComponent', () => {
 	let backend: HttpTestingController
 	let close: jasmine.Spy
 
-	const open = (): void => {
+	const open = (account?: Account): void => {
 		TestBed.configureTestingModule({ imports: [AccountFormComponent], providers: provideTesting() })
 		backend = TestBed.inject(HttpTestingController)
+		TestBed.inject(DynamicDialogConfig).data = { account }
 		close = spyOn(TestBed.inject(DynamicDialogRef), 'close')
 
 		fixture = TestBed.createComponent(AccountFormComponent)
@@ -44,9 +47,9 @@ describe('AccountFormComponent', () => {
 	}
 
 	/** What the form sends. */
-	const send = (): Record<string, unknown> => {
-		component.registerAccount()
-		const { request } = backend.expectOne(({ method }) => method === 'POST')
+	const send = (expected: string = 'POST'): Record<string, unknown> => {
+		component.save()
+		const { request } = backend.expectOne(({ method }) => method === expected)
 
 		return request.body
 	}
@@ -98,11 +101,76 @@ describe('AccountFormComponent', () => {
 
 	it('should stay open and say what is missing', fakeAsync(() => {
 		open()
-		component.registerAccount()
+		component.save()
 		flush()
 
 		backend.expectNone(({ method }) => method === 'POST')
 		expect(component.errorOf('name', 'nameAccount')).not.toBe('')
 		expect(close).not.toHaveBeenCalled()
 	}))
+
+	describe('to correct an account', () => {
+		const CUT_OFF: Date = new Date(2026, 11, 10)
+		const card = (): Account =>
+			createCard({
+				idBank: 5,
+				cutOffDate: CUT_OFF,
+				paymentDueDate: new Date(2026, 11, 28)
+			})
+
+		it('should start with what the account has, without anything to save', fakeAsync(() => {
+			open(card())
+
+			expect(component.formCard.value).toEqual(jasmine.objectContaining({ name: 'Oro', bank: BANKS[0], creditLimit: 2000, cutOffDate: CUT_OFF }))
+			expect(component.formCard.valid).toBeTrue()
+			expect(component.formCard.dirty).toBeFalse()
+			expect(fixture.nativeElement.querySelector('app-choice-field')).toBeNull()
+		}))
+
+		it('should send only what changed, and close when it is saved', fakeAsync(() => {
+			open(card())
+			const paymentDueDate: Date = new Date(2027, 0, 28)
+			component.formCard.patchValue({ creditLimit: 45000, paymentDueDate })
+			component.save()
+
+			const update = backend.expectOne(({ method, url }) => method === 'PUT' && url.endsWith('/account/2'))
+			expect(update.request.body).toEqual({ creditLimit: 45000, paymentDueDate: new Date('2027-01-28T00:00:00.000Z') })
+			update.flush({ success: true, data: {} })
+			flush()
+
+			expect(close).toHaveBeenCalledOnceWith({ register: true })
+		}))
+
+		it('should keep the number and the bank the cash already had', fakeAsync(() => {
+			open(createAccount({ idBank: 17, idAccountType: CASH.id, balance: 300 }))
+			component.formCard.patchValue({ balance: 280 })
+
+			expect(send('PUT')).toEqual({ balance: 280 })
+		}))
+
+		it('should not get stuck on a balance its movements left below zero', fakeAsync(() => {
+			open(createAccount({ idBank: 5, balance: -50 }))
+			component.formCard.patchValue({ name: 'Ahorro' })
+			expect(component.formCard.valid).toBeTrue()
+
+			component.formCard.patchValue({ balance: -10 })
+			expect(component.formCard.controls.balance.errors).toEqual(jasmine.objectContaining({ min: jasmine.anything() }))
+
+			component.formCard.patchValue({ balance: -50 })
+			expect(send('PUT')).toEqual({ name: 'Ahorro' })
+		}))
+
+		it('should stay open when it could not be saved', fakeAsync(() => {
+			open(createAccount({ idBank: 5 }))
+			component.formCard.patchValue({ name: 'Ahorro' })
+			component.save()
+			backend
+				.expectOne(({ method }) => method === 'PUT')
+				.flush({ message: 'account number is already registered' }, { status: 409, statusText: 'Conflict' })
+			flush()
+
+			expect(close).not.toHaveBeenCalled()
+			expect(component.isSaving).toBeFalse()
+		}))
+	})
 })
