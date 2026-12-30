@@ -49,7 +49,7 @@ import { transaction } from '@shared/models/transaction/transaction'
 import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
-import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
+import { nameTransactionTypes, TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
 
 /**
  * Form of a transaction. It registers a new one, or edits the one its dialog
@@ -385,7 +385,7 @@ export class TransactionFormComponent implements OnInit, OnDestroy {
 		const types: transactionType[] = await firstValueFrom(this.transactionTypeService.getTransactionsType())
 
 		// They are seeded in English
-		this.transactionType = types.map((type: transactionType) => ({ ...type, name: TRANSACTION_TYPE_LABELS[type.name] ?? type.name }))
+		this.transactionType = nameTransactionTypes(types)
 		this.necessities = this.transactionType.map((type: transactionType) => ({ value: type, label: type.name }))
 	}
 
