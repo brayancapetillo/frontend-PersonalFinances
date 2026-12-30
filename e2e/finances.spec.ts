@@ -9,6 +9,8 @@ test.beforeAll(async () => await mailbox.open())
 test.afterAll(async () => await mailbox.close())
 
 test('a new user registers, confirms the email and keeps their finances', async ({ page }) => {
+	// It goes through the whole application
+	test.slow()
 	const app: App = new App(page)
 	const email: string = newEmail()
 
@@ -77,7 +79,7 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await page.goto('/dashboard/settings?section=categories')
 		await page.getByRole('button', { name: 'Crear la primera' }).click()
 		await page.getByLabel('Nombre').fill('Mascota')
-		await page.getByLabel('Tipo', { exact: true }).selectOption({ label: 'Mascotas' })
+		await app.choose(page, 'Tipo', 'Mascotas')
 		await page.getByRole('button', { name: 'Guardar categoría' }).click()
 		await app.expectNotice('Categoría guardada')
 	})
@@ -159,9 +161,11 @@ test('a new user registers, confirms the email and keeps their finances', async 
 	await test.step('budgets a category and the first steps leave', async () => {
 		await page.goto('/dashboard/home')
 		await page.getByRole('button', { name: 'Crear presupuesto' }).click()
-		await page.locator('app-budgets select').selectOption({ label: 'Entretenimiento' })
-		await page.locator('app-budgets input[type=number]').fill('500')
-		await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+		const form = page.getByRole('dialog')
+		await app.choose(form, 'Categoría', 'Entretenimiento')
+		await form.getByLabel('Monto').pressSequentially('1540.10')
+		await expect(form.getByLabel('Monto')).toHaveValue('$1,540.10')
+		await form.getByRole('button', { name: 'Crear presupuesto' }).click()
 		await app.expectNotice('Presupuesto creado')
 
 		await page.goto('/dashboard/home')
@@ -169,9 +173,68 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await expect(page.getByText('Primeros pasos')).toBeHidden()
 	})
 
+	await test.step('opens the vouchers without a number', async () => {
+		const form = await app.add('Nueva cuenta')
+		await form.getByText('Vales', { exact: true }).click()
+		await form.getByLabel('Nombre').fill('Despensa')
+		await app.choose(form, 'Emisor', 'Edenred')
+		await form.locator('app-input-number input').fill('1200')
+		await form.getByRole('button', { name: 'Agregar cuenta' }).click()
+		await app.expectNotice('Cuenta registrada')
+
+		await page.goto('/dashboard/cards')
+		await expect(page.locator('app-cards')).toContainText('En vales')
+	})
+
+	await test.step('saves for a goal, takes money out saying why and corrects it', async () => {
+		await page.goto('/dashboard/goals')
+		await page.getByRole('button', { name: 'Nueva meta' }).click()
+		let form = page.getByRole('dialog')
+		await form.getByLabel('Nombre').fill('Viaje')
+		await form.getByLabel('Objetivo').fill('50000')
+		await form.getByLabel('Fecha límite').pressSequentially('31/05/2099')
+		// Leaving the field closes its calendar
+		await form.getByLabel('Fecha límite').press('Tab')
+		await form.getByLabel('Ya ahorrado').fill('2000')
+		await form.getByRole('button', { name: 'Crear meta' }).click()
+		await app.expectNotice('Meta creada')
+
+		await page.getByRole('button', { name: 'Retirar' }).click()
+		form = page.getByRole('dialog')
+		await form.getByLabel('Monto').fill('500')
+		await form.getByRole('button', { name: 'Retirar', exact: true }).click()
+		await expect(form.getByText('Escribe por qué lo retiras.')).toBeVisible()
+		await form.getByLabel('Motivo').fill('Una llanta')
+		await form.getByRole('button', { name: 'Retirar', exact: true }).click()
+		await app.expectNotice('Retiro registrado')
+		await expect(page.locator('app-goals')).toContainText('$1,500')
+
+		await page.getByRole('button', { name: 'Ver movimientos' }).click()
+		await form.getByRole('button', { name: 'Editar Una llanta' }).click()
+		await form.getByLabel('Monto').fill('300')
+		await form.getByRole('button', { name: 'Guardar cambios' }).click()
+		await expect(form.locator('li').filter({ hasText: 'Una llanta' })).toContainText('300.00')
+		await expect(form).toContainText('$1,700.00')
+		// The whole circle closes it, not only its cross
+		await form.locator('.p-dialog-header-icon').click({ position: { x: 4, y: 20 } })
+		await expect(form).toBeHidden()
+	})
+
+	await test.step('makes the goal follow an account', async () => {
+		await page.getByRole('button', { name: 'Editar meta' }).click()
+		const form = page.getByRole('dialog')
+		await form.getByText('Sigue a una cuenta', { exact: true }).click()
+		await app.choose(form, 'Cuenta', 'Despensa')
+		await form.getByRole('button', { name: 'Guardar cambios' }).click()
+		await app.expectNotice('Meta actualizada')
+		await expect(page.locator('app-goals')).toContainText('Sigue a Despensa')
+		await expect(page.locator('app-goals')).toContainText('$1,200')
+		await expect(page.getByRole('button', { name: 'Abonar' })).toHaveCount(0)
+	})
+
 	await test.step('reads everything in English', async () => {
 		await page.goto('/dashboard/settings?section=appearance')
-		await page.getByLabel('Idioma', { exact: true }).selectOption('en')
+		await app.choose(page, 'Idioma', 'English')
 		await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
 
 		await page.goto('/dashboard/transactions')
