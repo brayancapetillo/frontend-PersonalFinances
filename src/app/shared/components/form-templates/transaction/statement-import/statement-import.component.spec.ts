@@ -63,9 +63,9 @@ describe('StatementImportComponent', () => {
 	it('should leave out the duplicates and suggest a category, first the one used before', fakeAsync(() => {
 		open()
 		answer('/import/preview', [
-			{ isDuplicate: true, idCategory: null },
-			{ isDuplicate: false, idCategory: 3 },
-			{ isDuplicate: false, idCategory: null }
+			{ isDuplicate: true, idCategory: null, concept: '' },
+			{ isDuplicate: false, idCategory: 3, concept: '' },
+			{ isDuplicate: false, idCategory: null, concept: '' }
 		])
 
 		expect(component.rows.map(({ isSelected, idCategory }) => [isSelected, idCategory])).toEqual([
@@ -78,7 +78,7 @@ describe('StatementImportComponent', () => {
 
 	it('should not import anything without a category, and send the amounts without their sign', fakeAsync(() => {
 		open()
-		answer('/import/preview', Array(3).fill({ isDuplicate: false, idCategory: null }))
+		answer('/import/preview', Array(3).fill({ isDuplicate: false, idCategory: null, concept: '' }))
 		const close = spyOn(TestBed.inject(DynamicDialogRef), 'close')
 
 		component.save()
@@ -96,9 +96,9 @@ describe('StatementImportComponent', () => {
 			idTransactionType: 8,
 			movesBalance: false,
 			lines: [
-				{ day: '2025-03-01', amount: 100, description: 'WALMART', idCategory: 2 },
-				{ day: '2025-03-02', amount: 50, description: 'XYZ 01', idCategory: 3 },
-				{ day: '2025-03-03', amount: 900, description: 'SIN TEXTO', idCategory: 1 }
+				{ day: '2025-03-01', amount: 100, concept: '', description: 'WALMART', idCategory: 2 },
+				{ day: '2025-03-02', amount: 50, concept: '', description: 'XYZ 01', idCategory: 3 },
+				{ day: '2025-03-03', amount: 900, concept: '', description: 'SIN TEXTO', idCategory: 1 }
 			]
 		})
 		request.flush({ success: true, data: 3 })
@@ -107,7 +107,7 @@ describe('StatementImportComponent', () => {
 
 	it('should say what happens to the balance, also when it is what a card owes', fakeAsync(() => {
 		open()
-		answer('/import/preview', Array(3).fill({ isDuplicate: false, idCategory: null }))
+		answer('/import/preview', Array(3).fill({ isDuplicate: false, idCategory: null, concept: '' }))
 
 		expect(component.outcome).toContain('1,000.00')
 		component.movesBalance = true
