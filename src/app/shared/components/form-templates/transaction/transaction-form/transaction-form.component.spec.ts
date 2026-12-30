@@ -55,7 +55,7 @@ describe('TransactionFormComponent', () => {
 		flush()
 	}
 
-	const draft: transactionDraft = { amount: 250, idCategory: 2, idAccount: 1, date: new Date(2026, 2, 5), description: 'Súper' }
+	const draft: transactionDraft = { amount: 250, idCategory: 2, idAccount: 1, date: new Date(2026, 2, 5), concept: 'Súper' }
 
 	it('should be ready to confirm with a draft, on its own day', fakeAsync(() => {
 		open({ draft })
@@ -80,6 +80,32 @@ describe('TransactionFormComponent', () => {
 
 		component.formTransaction.controls.category.setValue(CATEGORIES[0])
 		expect([component.isIncome, component.outcome]).toEqual([true, 'Nómina quedará en $1,250.00'])
+	}))
+
+	it('should offer the concepts of the category, and choose it by the concept', fakeAsync(() => {
+		open({})
+		answer('/transaction/concept', [
+			{ idCategory: 2, concept: 'Tacos', uses: 8, lastUsed: '' },
+			{ idCategory: 1, concept: 'Quincena', uses: 2, lastUsed: '' }
+		])
+		flush()
+
+		expect(component.conceptsFor('')).toEqual(['Tacos', 'Quincena'])
+		component.chooseConcept('Tacos')
+		expect(component.formTransaction.controls.category.value?.id).toBe(2)
+		expect(component.formTransaction.controls.categoryType.value?.id).toBe(3)
+		expect(component.conceptsFor('')).toEqual(['Tacos'])
+	}))
+
+	it('should save the concept as it was written before, apart from the note', fakeAsync(() => {
+		open({ draft: { ...draft, concept: 'tacos ' } })
+		answer('/transaction/concept', [{ idCategory: 2, concept: 'Tacos', uses: 8, lastUsed: '' }])
+		flush()
+		component.formTransaction.controls.description.setValue(' con Juan')
+		component.saveTransaction()
+
+		const { body } = backend.expectOne((request) => request.method === 'POST').request
+		expect([body.concept, body.description]).toEqual(['Tacos', 'con Juan'])
 	}))
 
 	it('should ask for what the draft does not say', fakeAsync(() => {
@@ -124,6 +150,7 @@ describe('TransactionFormComponent', () => {
 			idTransactionType: 9,
 			thirdParties: false,
 			transactionDate: new Date(2026, 2, 5).toISOString(),
+			concept: '',
 			description: '',
 			movesBalance: true,
 			hasReceipt: true
