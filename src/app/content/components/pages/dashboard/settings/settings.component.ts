@@ -34,6 +34,7 @@ import { ScheduledJobsComponent } from '@content/components/pages/dashboard/sett
 import { TwoFactorComponent } from '@content/components/pages/dashboard/settings/two-factor/two-factor.component'
 import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
 import { UserAvatarComponent } from '@shared/components/media/user-avatar/user-avatar.component'
 
 // - Util's Imports
@@ -98,6 +99,7 @@ interface settingsMenuItem {
 		ReactiveFormsModule,
 		DateFieldComponent,
 		PasswordRulesComponent,
+		SelectFieldComponent,
 		FontAwesomeModule,
 		UserAvatarComponent,
 		ScheduledJobsComponent,
