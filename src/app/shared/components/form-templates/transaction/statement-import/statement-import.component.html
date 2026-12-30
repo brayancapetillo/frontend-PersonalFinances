@@ -10,12 +10,15 @@
 		<!-- ACCOUNT AND FILE -->
 		<div class="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1">
 			<div class="flex flex-col gap-2">
-				<label i18n class="mp-label" for="import-account">De qué cuenta es</label>
-				<select id="import-account" name="account" class="mp-field mp-field-select" [(ngModel)]="idAccount" (ngModelChange)="refresh()">
-					@for (account of accounts; track account.id) {
-						<option [ngValue]="account.id">{{ account.name }}</option>
-					}
-				</select>
+				<span i18n class="mp-label">De qué cuenta es</span>
+				<app-select-field
+					i18n-label
+					label="De qué cuenta es"
+					name="account"
+					[options]="accounts"
+					[(ngModel)]="idAccount"
+					(ngModelChange)="refresh()"
+				/>
 			</div>
 			<div class="flex flex-col gap-2">
 				<span i18n class="mp-label">Archivo del banco</span>
@@ -53,19 +56,16 @@
 				<div class="grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
 					@for (field of fields; track field.id) {
 						<div class="flex min-w-0 flex-col gap-1">
-							<label class="text-xs text-base-color-secundary" [for]="'import-' + field.id">{{ field.label }}</label>
-							<select
-								class="mp-field mp-field-select"
-								[id]="'import-' + field.id"
+							<span class="text-xs text-base-color-secundary">{{ field.label }}</span>
+							<app-select-field
+								optionLabel="label"
+								optionValue="value"
+								[label]="field.label"
 								[name]="field.id"
+								[options]="columnOptions"
 								[ngModel]="guess.columns[field.id]"
 								(ngModelChange)="setColumn(field.id, $event)"
-							>
-								<option i18n [ngValue]="-1">No tiene</option>
-								@for (header of guess.headers; track $index) {
-									<option [ngValue]="$index">{{ header }}</option>
-								}
-							</select>
+							/>
 						</div>
 					}
 				</div>
@@ -111,36 +111,34 @@
 				<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
 					@if (isMissingCategory(false)) {
 						<div class="flex flex-col gap-2">
-							<label i18n class="text-xs text-base-color-secundary" for="fill-expense">Poner a los gastos sin categoría</label>
-							<select
-								id="fill-expense"
+							<span i18n class="text-xs text-base-color-secundary">Poner a los gastos sin categoría</span>
+							<app-select-field
+								i18n-label
+								label="Poner a los gastos sin categoría"
+								i18n-placeholder
+								placeholder="Elige una categoría"
+								[hasCategories]="true"
 								name="fillExpense"
-								class="mp-field mp-field-select"
+								[options]="expenseCategories"
 								[ngModel]="0"
 								(ngModelChange)="fillCategories(false, $event)"
-							>
-								<option i18n [ngValue]="0" disabled>Elige una categoría</option>
-								@for (item of expenseCategories; track item.id) {
-									<option [ngValue]="item.id">{{ item.name }}</option>
-								}
-							</select>
+							/>
 						</div>
 					}
 					@if (isMissingCategory(true)) {
 						<div class="flex flex-col gap-2">
-							<label i18n class="text-xs text-base-color-secundary" for="fill-income">Poner a los ingresos sin categoría</label>
-							<select
-								id="fill-income"
+							<span i18n class="text-xs text-base-color-secundary">Poner a los ingresos sin categoría</span>
+							<app-select-field
+								i18n-label
+								label="Poner a los ingresos sin categoría"
+								i18n-placeholder
+								placeholder="Elige una categoría"
+								[hasCategories]="true"
 								name="fillIncome"
-								class="mp-field mp-field-select"
+								[options]="incomeCategories"
 								[ngModel]="0"
 								(ngModelChange)="fillCategories(true, $event)"
-							>
-								<option i18n [ngValue]="0" disabled>Elige una categoría</option>
-								@for (item of incomeCategories; track item.id) {
-									<option [ngValue]="item.id">{{ item.name }}</option>
-								}
-							</select>
+							/>
 						</div>
 					}
 				</div>
@@ -175,19 +173,18 @@
 						<span class="text-right text-sm font-semibold" [ngClass]="row.amount > 0 ? 'text-success' : 'text-danger'">
 							{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</span>
-						<select
-							class="mp-field mp-field-select max-md:col-span-full"
-							i18n-aria-label
-							aria-label="Categoría"
+						<app-select-field
+							class="max-md:col-span-full"
+							i18n-label
+							label="Categoría"
+							i18n-placeholder
+							placeholder="Elige una categoría"
+							[hasCategories]="true"
 							[name]="'category' + index"
+							[options]="categoriesFor(row.amount)"
 							[(ngModel)]="row.idCategory"
 							(ngModelChange)="summarize()"
-						>
-							<option i18n [ngValue]="0" disabled>Elige una categoría</option>
-							@for (item of categoriesFor(row.amount); track item.id) {
-								<option [ngValue]="item.id">{{ item.name }}</option>
-							}
-						</select>
+						/>
 					</li>
 				}
 				@if (rows.length > visibleCount) {
