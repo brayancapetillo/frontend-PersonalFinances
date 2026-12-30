@@ -1,0 +1,35 @@
+.p-autocomplete {
+	@apply w-full;
+}
+
+/* The search is immediate: there is nothing to wait for */
+.p-autocomplete-loader {
+	@apply hidden;
+}
+
+/* The same raised card of the dropdowns */
+.p-autocomplete-panel {
+	@apply mt-1 overflow-auto rounded-xl bg-surface-section shadow-np-3xl;
+}
+
+.p-autocomplete-panel .p-autocomplete-items {
+	@apply flex flex-col gap-1 p-2;
+}
+
+.p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item {
+	@apply m-0 whitespace-normal rounded-lg px-3 py-2 text-sm text-base-color transition-all duration-300;
+}
+
+.p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item.p-focus,
+.p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item:hover {
+	@apply text-primary-400 shadow-np-input-sm;
+}
+
+.p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item.p-highlight {
+	@apply font-semibold text-primary-400 shadow-np-input-sm-focus-invert;
+}
+
+/* Nothing to offer: what is written is new */
+.p-autocomplete-panel .p-autocomplete-empty-message {
+	@apply hidden;
+}
