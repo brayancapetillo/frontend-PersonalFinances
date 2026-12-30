@@ -6,33 +6,16 @@
 		<fa-icon [icon]="icon"></fa-icon>
 	</div>
 	<div class="w-[calc(100%-2.5rem)]">
-		<p-dropdown
-			appendTo="body"
-			filterPlaceholder="{{ searchLabel }}"
-			[ariaLabel]="label"
-			[ariaFilterLabel]="searchLabel"
+		<app-select-field
 			[formControl]="control"
+			[label]="label"
 			[placeholder]="placeHolder"
 			[options]="options"
 			[optionLabel]="optionLabel"
 			[optionValue]="optionValue"
-			[filter]="options.length > filterFrom"
-			[showClear]="showClear && control.value !== null"
-		>
-			@if (hasCategories) {
-				<ng-template let-item pTemplate="selectedItem"
-					><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
-				/></ng-template>
-				<ng-template let-item pTemplate="item"
-					><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{ $implicit: item }"
-				/></ng-template>
-			}
-		</p-dropdown>
+			[showClear]="showClear"
+			[hasCategories]="hasCategories"
+			[isAttached]="true"
+		/>
 	</div>
 </div>
-
-<ng-template #category let-item>
-	@if (item) {
-		<app-category-label [idCategoryType]="item.idCategoryType ?? item.id" [name]="item.name" [isOwn]="!!item.idUser" />
-	}
-</ng-template>
