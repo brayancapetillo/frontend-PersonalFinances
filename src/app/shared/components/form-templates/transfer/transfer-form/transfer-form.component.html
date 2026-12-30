@@ -46,16 +46,7 @@
 			</div>
 			<div class="flex flex-col gap-2">
 				<label i18n class="mp-label" for="transfer-amount">Monto</label>
-				<input
-					id="transfer-amount"
-					type="number"
-					inputmode="decimal"
-					step="0.01"
-					min="0"
-					class="mp-field"
-					placeholder="0.00"
-					formControlName="amount"
-				/>
+				<app-money-field inputId="transfer-amount" formControlName="amount" />
 				@if (form.controls.amount.touched && form.controls.amount.invalid) {
 					<span i18n class="text-xs text-danger">Debe ser mayor a 0 y menor a un millón.</span>
 				}
