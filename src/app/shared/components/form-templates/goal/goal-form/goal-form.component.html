@@ -1,0 +1,70 @@
+<form class="flex flex-col gap-6 pb-2 pt-2" novalidate [formGroup]="form" (ngSubmit)="save()">
+	<div class="mp-panel">
+		<app-form-field i18n-label label="Nombre" [error]="nameError">
+			<input
+				type="text"
+				class="mp-field"
+				i18n-aria-label
+				aria-label="Nombre"
+				i18n-placeholder
+				placeholder="Enganche del coche"
+				formControlName="name"
+				[attr.maxlength]="limits.name"
+			/>
+		</app-form-field>
+		<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+			<app-form-field i18n-label label="Objetivo" [error]="targetError">
+				<app-money-field i18n-label label="Objetivo" formControlName="targetAmount" />
+			</app-form-field>
+			<app-form-field i18n-label label="Fecha límite" [error]="dateError">
+				<app-date-field i18n-label label="Fecha límite" formControlName="targetDate" [min]="editing === undefined ? tomorrow : ''" />
+			</app-form-field>
+		</div>
+	</div>
+
+	<!-- WHERE THE SAVINGS COME FROM -->
+	<div class="flex flex-col gap-4">
+		<app-choice-field
+			i18n-label
+			label="Cómo se cuenta lo ahorrado"
+			name="goal-source"
+			[control]="form.controls.source"
+			[isTiles]="true"
+			[options]="sources"
+		/>
+		@if (followsAccount) {
+			@if (!isLoading && accounts.length === 0) {
+				<p i18n class="text-sm text-warning">Primero agrega una cuenta de débito o de efectivo.</p>
+			} @else {
+				<app-form-field i18n-label label="Cuenta" [error]="accountError">
+					<app-select-field
+						i18n-label
+						label="Cuenta"
+						i18n-placeholder
+						placeholder="Elige una cuenta"
+						formControlName="idAccount"
+						[options]="accounts"
+					/>
+				</app-form-field>
+			}
+		} @else if (editing === undefined) {
+			<app-form-field i18n-label label="Ya ahorrado" i18n-hint hint="Opcional" [error]="currentError">
+				<app-money-field i18n-label label="Ya ahorrado" formControlName="currentAmount" />
+			</app-form-field>
+		}
+		@if (outcome !== '') {
+			<p class="text-xs text-base-color-secundary" aria-live="polite">{{ outcome }}</p>
+		}
+	</div>
+
+	<div class="flex flex-wrap justify-end gap-4 max-sm:flex-col-reverse">
+		<button i18n type="button" class="mp-button mp-button-secondary px-5" (click)="cancel()">Cancelar</button>
+		<button type="submit" class="mp-button px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+			@if (editing === undefined) {
+				<ng-container i18n>Crear meta</ng-container>
+			} @else {
+				<ng-container i18n>Guardar cambios</ng-container>
+			}
+		</button>
+	</div>
+</form>
