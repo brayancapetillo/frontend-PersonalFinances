@@ -10,6 +10,7 @@ import { routes } from './app.routes'
 import { NgxParticlesModule } from '@tsparticles/angular'
 import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { catalogInterceptor } from './core/interceptors/catalog/catalog.interceptor'
+import { offlineInterceptor } from './core/interceptors/offline/offline.interceptor'
 import { httpInterceptor } from './core/interceptors/http/http.interceptor'
 import { DateFormatPipe } from '@shared/pipes/dates/date-format.pipe'
 import { DialogService } from 'primeng/dynamicdialog'
@@ -27,7 +28,8 @@ export const appConfig: ApplicationConfig = {
 		provideAnimations(),
 		NgxParticlesModule,
 		MessageService,
-		provideHttpClient(withInterceptors([httpInterceptor, catalogInterceptor])),
+		// In this order: the names are translated wherever the answer comes from, and the session is renewed only when asking the server
+		provideHttpClient(withInterceptors([catalogInterceptor, offlineInterceptor, httpInterceptor])),
 		DateFormatPipe,
 		DialogService,
 		// In development it would keep serving the old files
