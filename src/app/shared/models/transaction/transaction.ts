@@ -10,6 +10,9 @@ export interface transaction {
 	transactionDate: Date
 	idTransactionType: number
 	thirdParties: boolean
+	/** What it was spent on: what the analysis adds up inside a category. */
+	concept: string
+	/** Free note. */
 	description: string
 	createdAt: Date
 	category?: category
