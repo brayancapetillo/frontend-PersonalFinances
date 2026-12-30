@@ -49,15 +49,27 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await app.choose(form, 'Cuenta', 'Banco')
 		await form.locator('p-calendar input').click()
 		await page.locator('.p-datepicker-today').click()
-		await page.keyboard.press('Escape')
+		// It closes by itself and takes the focus back, which would steal what is typed meanwhile
+		await expect(page.locator('.p-datepicker')).toBeHidden()
 		await form.getByText('Necesario', { exact: true }).click()
-		await form.getByLabel('Descripción').fill('Despensa')
+		await form.getByLabel('Concepto').fill('Cine')
+		await form.getByLabel('Nota').fill('Con Ana')
 		await form.getByRole('button', { name: 'Registrar transacción' }).click()
 		await app.expectNotice('Transacción registrada')
 
 		await page.goto('/dashboard/transactions')
-		await expect(page.locator('tbody tr').filter({ hasText: 'Despensa' })).toContainText('250.50')
+		await expect(page.locator('tbody tr').filter({ hasText: 'Cine' })).toContainText('Con Ana')
 		await page.goto('/dashboard/cards')
+		await expect(page.locator('app-cards')).toContainText('749.50')
+	})
+
+	await test.step('corrects the account', async () => {
+		await page.getByRole('button', { name: 'Editar cuenta' }).click()
+		const form = page.getByRole('dialog')
+		await expect(form.getByLabel('Nombre')).toHaveValue('Banco')
+		await form.getByLabel('Nombre').fill('Nómina')
+		await form.getByRole('button', { name: 'Guardar cambios' }).click()
+		await app.expectNotice('Cuenta actualizada')
 		await expect(page.locator('app-cards')).toContainText('749.50')
 	})
 
@@ -115,6 +127,35 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await expect(job).toBeVisible()
 	})
 
+	await test.step('sees what a category was spent on, and joins two concepts', async () => {
+		await page.goto('/dashboard/transactions')
+		const form = await app.add('Nueva transacción')
+		await form.locator('app-input-number input').fill('10')
+		await form.getByLabel('Concepto').click()
+		// It was written before: it comes with its category
+		await page.getByRole('option', { name: 'Cine', exact: true }).click()
+		await expect(form.locator('p-dropdown').filter({ hasText: 'Entretenimiento' })).toBeVisible()
+		await form.getByLabel('Concepto').fill('Cinema')
+		await app.choose(form, 'Cuenta', 'Nómina')
+		await form.getByText('Necesario', { exact: true }).click()
+		await form.getByRole('button', { name: 'Registrar transacción' }).click()
+		await app.expectNotice('Transacción registrada')
+
+		await page.goto('/dashboard/analitycs')
+		const spending = page.locator('app-spending-breakdown')
+		await spending.getByRole('button', { name: /^Entretenimiento/ }).click()
+		await expect(spending.getByRole('button', { name: /^Cinema/ })).toContainText('10.00')
+		await spending.getByRole('button', { name: 'Organizar conceptos' }).click()
+		await spending.getByRole('button', { name: /^Cine 1/ }).click()
+		await spending.getByRole('button', { name: /^Cinema 1/ }).click()
+		await spending.getByRole('button', { name: 'Unir conceptos' }).click()
+		await app.expectNotice('Conceptos actualizados')
+		await expect(spending.getByRole('button', { name: /^Cine/ })).toContainText('260.50')
+
+		await spending.getByRole('button', { name: /^Cine/ }).click()
+		await expect(page.locator('app-table-simple tbody tr')).toHaveCount(2)
+	})
+
 	await test.step('budgets a category and the first steps leave', async () => {
 		await page.goto('/dashboard/home')
 		await page.getByRole('button', { name: 'Crear presupuesto' }).click()
@@ -134,7 +175,7 @@ test('a new user registers, confirms the email and keeps their finances', async 
 		await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
 
 		await page.goto('/dashboard/transactions')
-		await expect(page.locator('tbody tr').filter({ hasText: 'Despensa' })).toContainText('Entertainment')
+		await expect(page.locator('tbody tr').filter({ hasText: 'Con Ana' })).toContainText('Entertainment')
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	})
 })
