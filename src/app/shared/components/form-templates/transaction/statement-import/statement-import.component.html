@@ -164,6 +164,9 @@
 							<span class="truncate text-sm text-base-color" [title]="row.description">{{ row.description || '—' }}</span>
 							<span class="flex flex-wrap items-center gap-x-3 text-xs text-base-color-secundary">
 								{{ toDate(row.day) | date: 'd MMM y' }}
+								@if (row.concept !== '') {
+									<span i18n class="font-semibold">Concepto: {{ row.concept }}</span>
+								}
 								@if (row.isDuplicate) {
 									<span i18n class="font-semibold text-warning">Ya está registrado</span>
 								}
