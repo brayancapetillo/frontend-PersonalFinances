@@ -144,16 +144,38 @@
 	@apply shadow-none;
 }
 
-/* DATE FIELD — the calendar of a form of `.mp-field` */
+/* SELECT — a list with the look of `.mp-field` */
+.mp-select.p-dropdown,
+.mp-select.p-dropdown:hover {
+	@apply rounded-xl border-none bg-surface-ground shadow-np-input-sm-focus-invert;
+}
+
+.mp-select.p-dropdown.p-focus {
+	@apply shadow-np-input-sm-focus;
+}
+
+.mp-select .p-inputtext {
+	@apply px-3 py-2 text-sm text-base-color max-sm:text-base;
+}
+
+.mp-select .p-inputtext.p-placeholder {
+	@apply text-base-color-secundary;
+}
+
+/* DATE AND MONEY FIELDS — the calendar and the amount of a form of `.mp-field` */
 .mp-date-field {
 	@apply relative w-full;
 }
 
-.mp-date-field .p-inputtext {
+.mp-money-field {
+	@apply block w-full;
+}
+
+:is(.mp-date-field, .mp-money-field) .p-inputtext {
 	@apply border-none;
 }
 
-.mp-date-field .p-inputtext:enabled:hover {
+:is(.mp-date-field, .mp-money-field) .p-inputtext:enabled:hover {
 	@apply shadow-np-input-sm-focus-invert;
 }
 
