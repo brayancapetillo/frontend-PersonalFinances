@@ -8,6 +8,9 @@ export interface transactionListItem {
 	amount: number
 	/** Serialised as an ISO string over the wire */
 	transactionDate: string
+	/** What it was spent on; empty when nobody said. */
+	concept: string
+	/** Free note, or the text of the bank. */
 	description: string
 	idTransactionType: number
 	thirdParties: boolean
