@@ -2,6 +2,9 @@
 import { HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http'
 import { map, Observable } from 'rxjs'
 
+// - Service's Imports
+import { STRAIGHT } from '@core/services/offline/sync.service'
+
 // - Constant's Imports
 import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 
@@ -47,8 +50,11 @@ const translate = (value: unknown, isEntry: boolean): unknown => {
  * @param {HttpHandlerFn} next - Sends it.
  * @returns {Observable<HttpEvent<unknown>>}
  */
-export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> =>
-	next(request).pipe(
+export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
+	// The copy of this device keeps the names as the API gives them, and they come through here when it answers
+	if (request.context.get(STRAIGHT)) return next(request)
+
+	return next(request).pipe(
 		map((event: HttpEvent<unknown>) => {
 			if (!(event instanceof HttpResponse) || event.body === null || typeof event.body !== 'object') return event
 
@@ -57,3 +63,4 @@ export const catalogInterceptor: HttpInterceptorFn = (request: HttpRequest<unkno
 			return event.clone({ body: { ...rest, data: translate(data, CATALOG_ENDPOINTS.test(request.url)) } })
 		})
 	)
+}
