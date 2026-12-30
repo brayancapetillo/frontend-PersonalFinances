@@ -1,0 +1,180 @@
+<div class="flex flex-col gap-6 pb-2 pt-2">
+	<!-- HOW IT IS GOING -->
+	<div class="mp-panel">
+		<div class="flex items-start justify-between gap-3">
+			<div class="flex min-w-0 flex-col">
+				<span class="truncate font-semibold text-base-color">{{ goal.name }}</span>
+				@if (isLinked) {
+					<span class="flex items-center gap-2 text-xs text-base-color-secundary">
+						<fa-icon [icon]="icons.account" />
+						<ng-container i18n>Sigue a {{ goal.accountName }}</ng-container>
+					</span>
+				}
+			</div>
+			<div class="flex flex-col items-end">
+				<span class="text-lg font-semibold text-base-color">{{ goal.currentAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+				<span i18n class="text-xs text-base-color-secundary"> de {{ goal.targetAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} </span>
+			</div>
+		</div>
+		<div class="mp-meter"><div class="mp-meter-value bg-primary-400" [style.width.%]="progress"></div></div>
+	</div>
+
+	<!-- ONE MOVEMENT -->
+	@if (isFormOpen) {
+		<form class="flex flex-col gap-4" novalidate [formGroup]="form" (ngSubmit)="save()">
+			<app-choice-field i18n-label label="Qué vas a registrar" name="goal-direction" [control]="form.controls.direction" [options]="directions" />
+			<div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+				<app-form-field i18n-label label="Monto" [error]="amountError">
+					<app-money-field i18n-label label="Monto" formControlName="amount" />
+				</app-form-field>
+				<app-form-field i18n-label label="Fecha">
+					<app-date-field i18n-label label="Fecha" formControlName="day" [max]="today" />
+				</app-form-field>
+			</div>
+			@if (isWithdrawal) {
+				<app-form-field i18n-label label="Motivo" [error]="noteError">
+					<input
+						type="text"
+						class="mp-field"
+						i18n-aria-label
+						aria-label="Motivo"
+						i18n-placeholder
+						placeholder="Para qué se usó"
+						formControlName="note"
+						[attr.maxlength]="limits.goalNote"
+					/>
+				</app-form-field>
+			} @else {
+				<app-form-field i18n-label label="Nota" i18n-hint hint="Opcional">
+					<input
+						type="text"
+						class="mp-field"
+						i18n-aria-label
+						aria-label="Nota"
+						i18n-placeholder
+						placeholder="De dónde salió"
+						formControlName="note"
+						[attr.maxlength]="limits.goalNote"
+					/>
+				</app-form-field>
+			}
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<span class="text-xs text-base-color-secundary" aria-live="polite">{{ outcome }}</span>
+				<div class="flex flex-wrap gap-3 max-sm:w-full max-sm:flex-col-reverse">
+					<button i18n type="button" class="mp-button mp-button-secondary px-5 py-2 text-sm" (click)="closeForm()">Cancelar</button>
+					<button
+						type="submit"
+						class="mp-button px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+						[disabled]="isSaving"
+					>
+						@if (editing !== undefined) {
+							<ng-container i18n>Guardar cambios</ng-container>
+						} @else if (isWithdrawal) {
+							<ng-container i18n>Retirar</ng-container>
+						} @else {
+							<ng-container i18n>Abonar</ng-container>
+						}
+					</button>
+				</div>
+			</div>
+		</form>
+	} @else if (!isLinked) {
+		<div class="flex flex-wrap gap-3 max-sm:flex-col">
+			<button type="button" class="mp-button flex items-center justify-center gap-2 px-4 py-2 text-sm" (click)="add('deposit')">
+				<fa-icon [icon]="icons.deposit" />
+				<span i18n>Abonar</span>
+			</button>
+			<button
+				type="button"
+				class="mp-button mp-button-secondary flex items-center justify-center gap-2 px-4 py-2 text-sm"
+				[disabled]="goal.currentAmount <= 0"
+				(click)="add('withdrawal')"
+			>
+				<fa-icon [icon]="icons.withdrawal" />
+				<span i18n>Retirar</span>
+			</button>
+		</div>
+	}
+
+	<!-- ALL OF THEM -->
+	@if (!isSingle) {
+		@if (isLinked) {
+			<p i18n class="text-xs text-base-color-secundary">Son los movimientos de la cuenta en los últimos 6 meses. Se cambian en Transacciones.</p>
+		}
+		@if (isLoading) {
+			<p-skeleton height="8rem" borderRadius="1rem" />
+		} @else if (rows.length === 0) {
+			<p i18n class="py-6 text-center text-sm text-base-color-secundary">Aún no tiene movimientos.</p>
+		} @else {
+			<ul class="flex max-h-[40dvh] flex-col gap-3 overflow-y-auto rounded-xl p-3 shadow-np-input-sm-focus-invert">
+				@for (row of rows; track row.key) {
+					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-2 shadow-np-input-sm">
+						<div class="flex min-w-0 flex-1 flex-col">
+							<span class="break-words text-sm font-semibold text-base-color">{{ row.title }}</span>
+							<span class="text-xs text-base-color-secundary">{{ row.date | date: 'mediumDate' }}</span>
+						</div>
+						<span class="text-sm font-semibold" [ngClass]="row.amount < 0 ? 'text-danger' : 'text-success'">
+							{{ row.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+						</span>
+						@if (row.movement; as movement) {
+							@if (pendingRemoval === movement) {
+								<div class="flex w-full items-center justify-end gap-2">
+									<span i18n class="mr-auto text-xs text-base-color-secundary">¿Eliminar este movimiento?</span>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										i18n-pTooltip
+										pTooltip="Cancelar"
+										i18n-aria-label
+										aria-label="Cancelar"
+										tooltipPosition="top"
+										(click)="askRemove()"
+									>
+										<fa-icon [icon]="icons.cancel" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm !text-danger"
+										i18n-pTooltip
+										pTooltip="Sí, eliminar"
+										i18n-aria-label
+										aria-label="Sí, eliminar"
+										tooltipPosition="top"
+										(click)="confirmRemove(movement)"
+									>
+										<fa-icon [icon]="icons.confirm" />
+									</button>
+								</div>
+							} @else {
+								<div class="flex gap-2">
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										i18n-pTooltip
+										pTooltip="Editar"
+										tooltipPosition="top"
+										[attr.aria-label]="buttonLabel('edit', row.title)"
+										(click)="edit(movement)"
+									>
+										<fa-icon [icon]="icons.edit" />
+									</button>
+									<button
+										type="button"
+										class="mp-icon-button mp-icon-button-sm"
+										i18n-pTooltip
+										pTooltip="Eliminar"
+										tooltipPosition="top"
+										[attr.aria-label]="buttonLabel('remove', row.title)"
+										(click)="askRemove(movement)"
+									>
+										<fa-icon [icon]="icons.remove" />
+									</button>
+								</div>
+							}
+						}
+					</li>
+				}
+			</ul>
+		}
+	}
+</div>
