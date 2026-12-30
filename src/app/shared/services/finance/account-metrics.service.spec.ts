@@ -43,12 +43,12 @@ describe('AccountMetricsService', () => {
 		const cards: creditCardStatus[] = service.creditCards([
 			createCard({ name: 'Sin fecha' }),
 			createCard({ name: 'Lejos', paymentDueDate: inDays(20) }),
-			createCard({ name: 'Vencida', paymentDueDate: inDays(-1) }),
+			createCard({ name: 'Hoy', paymentDueDate: inDays(0) }),
 			createCard({ name: 'Pronto', paymentDueDate: inDays(5) })
 		])
 
 		expect(cards.map((card: creditCardStatus) => [card.name, card.urgency])).toEqual([
-			['Vencida', 'overdue'],
+			['Hoy', 'soon'],
 			['Pronto', 'soon'],
 			['Lejos', 'ok'],
 			['Sin fecha', 'unknown']
