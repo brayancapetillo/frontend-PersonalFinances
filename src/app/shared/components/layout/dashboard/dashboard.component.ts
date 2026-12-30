@@ -18,6 +18,8 @@ import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 // - Service's Imports
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { NoticeService } from '@core/services/pwa/notice.service'
+import { TokenService } from '@core/services/auth/token/token.service'
+import { SyncService } from '@core/services/offline/sync.service'
 
 /**
  * Dashboard component of the application.
@@ -41,6 +43,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	//+===================== SERVICES =====================+\\
 	private readonly profileService: ProfileService = inject(ProfileService)
 	private readonly noticeService: NoticeService = inject(NoticeService)
+	private readonly tokenService: TokenService = inject(TokenService)
+	private readonly sync: SyncService = inject(SyncService)
 
 	@ViewChild('content', { static: true }) private readonly content!: ElementRef<HTMLElement>
 
@@ -56,13 +60,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
 	/**
 	 * Loads the profile once for the whole section: the navbar, the sidebar and
-	 * the settings screen all read the same copy.
+	 * the settings screen all read the same copy. From here on this device keeps
+	 * what it needs to go on without the server.
 	 *
 	 * @public
 	 * @returns {void}
 	 */
 	public ngOnInit(): void {
 		this.subscriptions.add(this.profileService.load().subscribe())
+		this.sync.start(this.tokenService.user?.id ?? 0)
 		this.noticeService.start()
 	}
 
@@ -87,5 +93,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 	 */
 	public ngOnDestroy(): void {
 		this.subscriptions.unsubscribe()
+		this.sync.stop()
 	}
 }
