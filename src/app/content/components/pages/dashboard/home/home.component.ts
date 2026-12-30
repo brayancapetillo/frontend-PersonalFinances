@@ -85,7 +85,7 @@ const LAST_MOVEMENTS: number = 8
 /** Column widths, in rem: the shared ones add up to more than the card has. */
 const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
 	transactionDate: 7,
-	description: 7.5,
+	concept: 7.5,
 	nameCategory: 9.5,
 	nameAccount: 7.5,
 	idTransactionType: 6,
@@ -498,7 +498,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {string}
 	 */
 	public urgencyClass(card: creditCardStatus): string {
-		if (card.urgency === 'overdue') return 'text-danger'
 		if (card.urgency === 'soon') return 'text-warning'
 
 		return 'text-base-color-secundary'
@@ -527,11 +526,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 		if (card.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
 		if (card.daysToDue === 0) return $localize`Se paga hoy`
 		if (card.daysToDue === 1) return $localize`Se paga mañana`
-
-		if (card.daysToDue < 0) {
-			const overdue: number = this.absolute(card.daysToDue)
-			return $localize`Venció hace ${overdue} ${overdue === 1 ? $localize`día` : $localize`días`}`
-		}
 
 		return $localize`Faltan ${card.daysToDue} días`
 	}
