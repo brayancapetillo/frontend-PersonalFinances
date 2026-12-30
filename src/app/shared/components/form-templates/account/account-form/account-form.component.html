@@ -1,13 +1,27 @@
-<form [formGroup]="formCard" (ngSubmit)="registerAccount()" class="flex flex-col gap-6 pt-2" novalidate>
+<form [formGroup]="formCard" (ngSubmit)="save()" class="flex flex-col gap-6 pt-2" novalidate>
 	<!-- KIND — it decides everything that is asked after it -->
-	<app-choice-field
-		i18n-label
-		label="Tipo de cuenta"
-		name="account-type"
-		[control]="formCard.controls.accountType"
-		[isTiles]="true"
-		[options]="accountKinds"
-	/>
+	@if (editing === undefined) {
+		<app-choice-field
+			i18n-label
+			label="Tipo de cuenta"
+			name="account-type"
+			[control]="formCard.controls.accountType"
+			[isTiles]="true"
+			[options]="accountKinds"
+		/>
+	} @else {
+		<div class="flex items-center gap-4 rounded-xl p-4 shadow-np-input-sm-focus-invert">
+			@if (kindIcon; as icon) {
+				<span class="mp-popover-icon"><fa-icon class="flex" [icon]="icon" /></span>
+			}
+			<div class="flex min-w-0 flex-col">
+				<span class="font-semibold text-base-color">{{ formCard.controls.accountType.value?.name }}</span>
+				<span i18n class="text-xs text-base-color-secundary">
+					El tipo no se puede cambiar. Lo que corrijas aquí no se registra como movimiento.
+				</span>
+			</div>
+		</div>
+	}
 
 	<div class="grid grid-cols-5 items-start gap-6 max-lg:grid-cols-1">
 		<!-- HOW IT WILL LOOK -->
@@ -119,8 +133,12 @@
 
 	<div class="flex flex-wrap justify-end gap-4 max-sm:flex-col-reverse">
 		<button i18n type="button" class="mp-button mp-button-secondary px-5" (click)="cancel()">Cancelar</button>
-		<button i18n type="submit" class="mp-button px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
-			Agregar cuenta
+		<button type="submit" class="mp-button px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-40" [disabled]="isSaving">
+			@if (editing === undefined) {
+				<ng-container i18n>Agregar cuenta</ng-container>
+			} @else {
+				<ng-container i18n>Guardar cambios</ng-container>
+			}
 		</button>
 	</div>
 </form>
