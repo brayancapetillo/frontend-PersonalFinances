@@ -21,7 +21,8 @@ export interface tableTransaction extends Omit<transaction, keyof transaction> {
 	transactionDate: dataRow<Date, Date>
 	idTransactionType: dataRow<number, statusTableEnum>
 	thirdParties: dataRow<boolean, boolean>
-	description: dataRow<string, string>
+	/** Its concept, with the note under it */
+	concept: dataRow<string, string>
 	createdAt: dataRow<Date, Date>
 	nameCategory: dataRow<string, string>
 	idCategoryType: dataRow<number, number>
