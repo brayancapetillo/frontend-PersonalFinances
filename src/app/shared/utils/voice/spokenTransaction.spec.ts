@@ -56,21 +56,21 @@ describe('spoken transactions', () => {
 			idCategory: 2,
 			idAccount: 10,
 			day: '2026-03-17',
-			description: 'Súper'
+			concept: 'Súper'
 		})
 		expect(read('Pagué ciento veinte pesos con 50 centavos de gasolina en efectivo')).toEqual({
 			amount: 120.5,
 			idCategory: 4,
 			idAccount: 12,
 			day: '2026-03-18',
-			description: 'Gasolina'
+			concept: 'Gasolina'
 		})
 		expect(read('I spent 45 dollars on coffee with my Santander card on Monday')).toEqual({
 			amount: 45,
 			idCategory: 3,
 			idAccount: 11,
 			day: '2026-03-16',
-			description: 'Coffee'
+			concept: 'Coffee'
 		})
 	})
 
@@ -105,6 +105,6 @@ describe('spoken transactions', () => {
 	})
 
 	it('should leave empty what it cannot tell', () => {
-		expect(read('algo raro')).toEqual({ amount: null, idCategory: null, idAccount: null, day: '2026-03-18', description: 'Algo raro' })
+		expect(read('algo raro')).toEqual({ amount: null, idCategory: null, idAccount: null, day: '2026-03-18', concept: 'Algo raro' })
 	})
 })
