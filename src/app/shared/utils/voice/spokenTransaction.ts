@@ -3,6 +3,7 @@ import { catalogLabel } from '@shared/constants/global/catalog/catalogLabels'
 import { CATEGORY_WORDS } from '@shared/constants/global/voice/categoryWords'
 import { EAccountType } from '@shared/constants/enums/accountType/enumAccountType'
 import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumCategoryType'
+import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 
 // - Interface's Imports
 import { transactionDraft } from '@shared/interfaces/dtos/transaction/transactionDraft'
@@ -265,21 +266,21 @@ const readAccount = (text: string, accounts: Account[]): { idAccount: number | n
  * @param {span[]} taken - Pieces to leave out.
  * @returns {string}
  */
-const readDescription = (text: string, taken: span[]): string => {
+const readConcept = (text: string, taken: span[]): string => {
 	const rest: string = Array.from(text, (letter: string, index: number) =>
 		taken.some(([start, end]: span) => index >= start && index < end) ? ' ' : letter
 	)
 		.join('')
 		.replace(/\s+/g, ' ')
 		.trim()
-	let description: string = rest.slice(VERBS.exec(toPlainText(rest))?.[0].length ?? 0).trim()
+	let concept: string = rest.slice(VERBS.exec(toPlainText(rest))?.[0].length ?? 0).trim()
 
-	for (let match = EDGE_WORDS.exec(toPlainText(description)); match !== null; match = EDGE_WORDS.exec(toPlainText(description))) {
-		description = (match.index === 0 ? description.slice(match[0].length) : description.slice(0, match.index)).trim()
+	for (let match = EDGE_WORDS.exec(toPlainText(concept)); match !== null; match = EDGE_WORDS.exec(toPlainText(concept))) {
+		concept = (match.index === 0 ? concept.slice(match[0].length) : concept.slice(0, match.index)).trim()
 	}
-	description = description.replace(/^[\s,.;]+|[\s,.;]+$/g, '')
+	concept = concept.replace(/^[\s,.;]+|[\s,.;]+$/g, '')
 
-	return description.charAt(0).toUpperCase() + description.slice(1)
+	return (concept.charAt(0).toUpperCase() + concept.slice(1)).slice(0, FIELD_LIMITS.name).trim()
 }
 
 /**
@@ -302,6 +303,6 @@ export const readTransaction = (spoken: string, { categories, accounts, today }:
 		idCategory: findCategory(text, sideOf(text, categories)),
 		idAccount,
 		date,
-		description: readDescription(spoken, [...dates, ...amounts, ...accountSpans])
+		concept: readConcept(spoken, [...dates, ...amounts, ...accountSpans])
 	}
 }
