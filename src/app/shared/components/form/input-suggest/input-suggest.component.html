@@ -1,0 +1,23 @@
+<div class="flex">
+	<div
+		class="flex w-10 shrink-0 items-center justify-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300"
+		[ngClass]="{ 'text-danger': control.invalid && control.touched }"
+	>
+		<fa-icon [icon]="icon"></fa-icon>
+	</div>
+	<div class="w-[calc(100%-2.5rem)]">
+		<p-autoComplete
+			appendTo="body"
+			inputStyleClass="w-full rounded-bl-none rounded-tl-none"
+			[ariaLabel]="label"
+			[completeOnFocus]="true"
+			[delay]="0"
+			[formControl]="control"
+			[minLength]="0"
+			[placeholder]="placeHolder"
+			[suggestions]="suggestions"
+			(completeMethod)="search($event)"
+			(onSelect)="select($event)"
+		/>
+	</div>
+</div>
