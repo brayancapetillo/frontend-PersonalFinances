@@ -18,12 +18,14 @@ import { provideTesting } from '@testing/provideTesting'
 
 const BANKS: Bank[] = [
 	{ id: 5, name: 'Banorte' },
-	{ id: 17, name: 'Efectivo' }
+	{ id: 17, name: 'Efectivo' },
+	{ id: 18, name: 'Edenred' }
 ]
-const [DEBIT, CREDIT, CASH] = [
+const [DEBIT, CREDIT, CASH, VOUCHER] = [
 	{ id: 1, name: 'Débito' },
 	{ id: 2, name: 'Crédito' },
-	{ id: 3, name: 'Efectivo' }
+	{ id: 3, name: 'Efectivo' },
+	{ id: 4, name: 'Vales' }
 ]
 
 describe('AccountFormComponent', () => {
@@ -42,7 +44,7 @@ describe('AccountFormComponent', () => {
 		component = fixture.componentInstance
 		fixture.detectChanges()
 		backend.expectOne((request) => request.url.endsWith('/bank')).flush({ success: true, data: BANKS })
-		backend.expectOne((request) => request.url.endsWith('/accountType')).flush({ success: true, data: [DEBIT, CREDIT, CASH] })
+		backend.expectOne((request) => request.url.endsWith('/accountType')).flush({ success: true, data: [DEBIT, CREDIT, CASH, VOUCHER] })
 		flush()
 	}
 
@@ -71,13 +73,26 @@ describe('AccountFormComponent', () => {
 		expect([bank.enabled, balance.enabled, creditLimit.enabled]).toEqual([false, true, false])
 	}))
 
-	it('should register cash with its own bank and a number nobody has to make up', fakeAsync(() => {
+	it('should register cash with its own bank and without a number', fakeAsync(() => {
 		open()
 		component.formCard.patchValue({ accountType: CASH, name: 'Cartera', balance: 300 })
 		const body = send()
 
-		expect(body).toEqual(jasmine.objectContaining({ name: 'Cartera', idBank: 17, idAccountType: 3, balance: 300 }))
-		expect(body['accountNumber']).toMatch(/^\d{16}$/)
+		expect(body).toEqual(jasmine.objectContaining({ name: 'Cartera', idBank: 17, idAccountType: 3, balance: 300, accountNumber: null }))
+	}))
+
+	it('should ask who issues the vouchers, and not insist on their number', fakeAsync(() => {
+		open()
+		const { accountType, bank } = component.formCard.controls
+		bank.setValue(BANKS[0])
+		expect(component.banks).toEqual([BANKS[0]])
+
+		accountType.setValue(VOUCHER)
+		expect(component.banks).toEqual([BANKS[2]])
+		expect(bank.value).toBeNull()
+
+		component.formCard.patchValue({ name: 'Despensa', bank: BANKS[2], balance: 1200 })
+		expect(send()).toEqual(jasmine.objectContaining({ idBank: 18, idAccountType: 4, balance: 1200, accountNumber: null }))
 	}))
 
 	it('should register a card with its line, and no balance', fakeAsync(() => {
@@ -141,8 +156,8 @@ describe('AccountFormComponent', () => {
 			expect(close).toHaveBeenCalledOnceWith({ register: true })
 		}))
 
-		it('should keep the number and the bank the cash already had', fakeAsync(() => {
-			open(createAccount({ idBank: 17, idAccountType: CASH.id, balance: 300 }))
+		it('should keep the bank the cash already had', fakeAsync(() => {
+			open(createAccount({ idBank: 17, idAccountType: CASH.id, balance: 300, accountNumber: null }))
 			component.formCard.patchValue({ balance: 280 })
 
 			expect(send('PUT')).toEqual({ balance: 280 })
