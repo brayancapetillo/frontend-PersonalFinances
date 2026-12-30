@@ -1,7 +1,8 @@
 /** A movement as it goes to a file. */
 export interface reportRow {
 	date: Date
-	description: string
+	concept: string
+	note: string
 	category: string
 	account: string
 	/** Negative when it is an expense; a transfer is neither. */
