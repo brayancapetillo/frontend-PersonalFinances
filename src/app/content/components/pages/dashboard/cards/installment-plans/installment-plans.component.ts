@@ -14,6 +14,8 @@ import { SkeletonModule } from 'primeng/skeleton'
 // - Component's Imports
 import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
 import { DateFieldComponent } from '@shared/components/form/date-field/date-field.component'
+import { MoneyFieldComponent } from '@shared/components/form/money-field/money-field.component'
+import { SelectFieldComponent } from '@shared/components/form/select-field/select-field.component'
 import { CardComponent } from '@shared/components/panel/card/card.component'
 
 // - Constant's Imports
@@ -21,7 +23,7 @@ import { isIncomeCategoryType } from '@shared/constants/enums/categoryType/enumC
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
 import { INSTALLMENT_MONTHS } from '@shared/constants/global/installmentPlan/installmentPlan'
 import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
-import { TRANSACTION_TYPE_LABELS } from '@shared/constants/global/scheduledJob/scheduledJob'
+import { nameTransactionTypes } from '@shared/constants/global/scheduledJob/scheduledJob'
 
 // - Interface's Imports
 import { installmentPlan } from '@shared/interfaces/dtos/installmentPlan/installmentPlan'
@@ -55,7 +57,17 @@ import { formatMoney, roundMoney } from '@shared/utils/format/money'
 @Component({
 	selector: 'app-installment-plans',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, FontAwesomeModule, SkeletonModule, CardComponent, CategoryLabelComponent, DateFieldComponent],
+	imports: [
+		CommonModule,
+		ReactiveFormsModule,
+		FontAwesomeModule,
+		SkeletonModule,
+		CardComponent,
+		CategoryLabelComponent,
+		DateFieldComponent,
+		MoneyFieldComponent,
+		SelectFieldComponent
+	],
 	templateUrl: './installment-plans.component.html'
 })
 export class InstallmentPlansComponent implements OnInit, OnDestroy {
@@ -138,7 +150,7 @@ export class InstallmentPlansComponent implements OnInit, OnDestroy {
 				.subscribe(({ plans, categories, types }) => {
 					this.plans = plans
 					this.categories = categories.filter((item: category) => !isIncomeCategoryType(item.idCategoryType))
-					this.types = types
+					this.types = nameTransactionTypes(types)
 					this.isLoading = false
 				})
 		)
@@ -288,17 +300,6 @@ export class InstallmentPlansComponent implements OnInit, OnDestroy {
 	 */
 	public progressOf(plan: installmentPlan): number {
 		return Math.round((plan.chargedCount / plan.months) * 100)
-	}
-
-	/**
-	 * Name of a type of transaction in the language of the user.
-	 *
-	 * @public
-	 * @param {transactionType} type - The type.
-	 * @returns {string}
-	 */
-	public typeLabel(type: transactionType): string {
-		return TRANSACTION_TYPE_LABELS[type.name] ?? type.name
 	}
 
 	/**
