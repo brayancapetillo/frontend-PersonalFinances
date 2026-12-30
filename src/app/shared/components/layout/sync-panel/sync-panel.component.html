@@ -1,0 +1,100 @@
+<div class="flex flex-col gap-1 px-6 pt-5" aria-live="polite">
+	<h5 aria-level="2" class="!text-base-color">
+		@if (status.isSyncing) {
+			<ng-container i18n>Sincronizando…</ng-container>
+		} @else if (!status.isOnline) {
+			<ng-container i18n>Sin conexión con tu servidor</ng-container>
+		} @else if (isSettled) {
+			<ng-container i18n>Todo sincronizado</ng-container>
+		} @else {
+			<ng-container i18n>Cambios por enviar</ng-container>
+		}
+	</h5>
+	@if (!status.isOnline) {
+		<p i18n class="text-xs text-base-color-secundary">
+			Puedes seguir usando la aplicación. Lo que registres se guarda en este dispositivo y se envía solo cuando tu servidor esté encendido.
+		</p>
+	}
+	@if (status.takenAt !== null) {
+		<p class="text-xs text-base-color-secundary">
+			<ng-container i18n>Última copia de tus datos:</ng-container> {{ status.takenAt | date: 'd MMM, HH:mm' }}
+		</p>
+	}
+</div>
+
+<ul class="flex max-h-80 flex-col gap-2 overflow-y-auto p-4">
+	@for (operation of status.refused; track operation.key) {
+		<li class="flex flex-col gap-2 rounded-xl p-3 shadow-np-input-sm-focus-invert">
+			<div class="flex items-center gap-3">
+				<fa-icon class="mp-popover-icon text-danger" [icon]="icons['refused']" />
+				<span class="min-w-0 flex-1">
+					<span class="block text-sm font-semibold text-base-color">{{ operation.title }}</span>
+					<span class="block truncate text-xs text-base-color-secundary">{{ operation.detail }}</span>
+				</span>
+				<button
+					type="button"
+					class="mp-icon-button mp-icon-button-sm"
+					i18n-pTooltip
+					pTooltip="Enviar otra vez"
+					i18n-aria-label
+					aria-label="Enviar otra vez"
+					tooltipPosition="top"
+					(click)="retry(operation)"
+				>
+					<fa-icon [icon]="icons['retry']" />
+				</button>
+				<button
+					type="button"
+					class="mp-icon-button mp-icon-button-sm"
+					i18n-pTooltip
+					pTooltip="Descartar"
+					i18n-aria-label
+					aria-label="Descartar"
+					tooltipPosition="top"
+					(click)="discard(operation)"
+				>
+					<fa-icon [icon]="icons['discard']" />
+				</button>
+			</div>
+			<p class="text-xs text-danger">{{ reasonOf(operation) }}</p>
+		</li>
+	}
+	@for (operation of status.pending; track operation.key) {
+		<li class="flex items-center gap-3 px-3 py-2">
+			<fa-icon class="mp-popover-icon text-warning" [icon]="icons['waiting']" />
+			<span class="min-w-0 flex-1">
+				<span class="block text-sm text-base-color">{{ operation.title }}</span>
+				<span class="block truncate text-xs text-base-color-secundary">{{ operation.detail }}</span>
+			</span>
+			<span class="shrink-0 text-xs text-base-color-secundary">{{ operation.madeAt | date: 'd MMM, HH:mm' }}</span>
+		</li>
+	}
+	@if (isSettled) {
+		<li class="flex flex-col items-center gap-3 px-3 py-4 text-center text-sm text-base-color-secundary">
+			<fa-icon
+				class="flex text-2xl"
+				[ngClass]="status.isOnline ? 'text-success' : 'text-warning'"
+				[icon]="icons[status.isOnline ? 'done' : 'offline']"
+			/>
+			@if (status.isOnline) {
+				<ng-container i18n>Tu servidor tiene todo lo que registraste.</ng-container>
+			} @else {
+				<ng-container i18n>No tienes cambios por enviar.</ng-container>
+			}
+		</li>
+	}
+</ul>
+
+@if (!status.isOnline || status.pending.length > 0) {
+	<div class="flex justify-end px-6 pb-5">
+		<button
+			type="button"
+			class="mp-button flex items-center gap-2 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+			[disabled]="isLooking || status.isSyncing"
+			(click)="tryNow()"
+		>
+			<fa-icon class="flex" [ngClass]="{ 'animate-spin': isLooking || status.isSyncing }" [icon]="icons['again']" />
+			<ng-container i18n>Buscar mi servidor</ng-container>
+		</button>
+	</div>
+}
