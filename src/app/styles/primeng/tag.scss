@@ -2,7 +2,7 @@
 
 /* TAG */
 .p-tag {
-	@apply inline-flex items-center justify-center rounded bg-surface-section px-2 py-0.5 text-xs text-primary-400 shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover;
+	@apply inline-flex items-center justify-center rounded-full bg-surface-section px-2.5 py-0.5 text-xs text-primary-400 shadow-np-input-sm;
 }
 
 .p-tag.p-tag-success {
