@@ -1,111 +1,67 @@
 <!-- On a phone the menu opens over the page, so there is something to press to close it -->
 @if (!isToggleBar) {
-	<div class="fixed inset-0 z-40 bg-black/30 md:hidden" aria-hidden="true" (click)="close()"></div>
+	<div class="fixed inset-0 z-40 bg-maskbg backdrop-blur-sm md:hidden" aria-hidden="true" (click)="close()"></div>
 }
 
-<aside
-	i18n-aria-label
-	aria-label="Menú lateral"
-	[ngClass]="{ '!w-24 max-md:invisible max-md:-translate-x-full': isToggleBar }"
-	class="flex h-dvh w-72 flex-col bg-surface-ground px-8 py-4 shadow-np-3xl transition-all duration-300 max-md:fixed max-md:left-0 max-md:top-0 max-md:z-50"
->
-	<div class="flex items-center gap-4">
-		<img class="w-8" src="/assets/images/logo.png" alt="" />
-		<div
-			[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0': isToggleBar }"
-			class="mt-1 flex origin-left text-xl font-semibold text-primary-400 transition-all duration-300"
-		>
-			Personal<span class="font-normal text-base-color-secundary">Finances</span>
+<aside i18n-aria-label aria-label="Menú lateral" class="mp-side" [class.mp-side-compact]="isToggleBar">
+	<div class="mp-side-panel mp-side-panel-main">
+		<div class="mp-brand">
+			<img class="w-9 shrink-0 classic:w-8" src="/assets/images/logo.png" alt="" />
+			@if (!isToggleBar) {
+				<span class="truncate"><span class="mp-brand-first">Personal</span><span class="mp-brand-last">Finances</span></span>
+			}
 		</div>
+
+		<nav class="min-h-0 flex-1 overflow-y-auto" i18n-aria-label aria-label="Secciones">
+			<ul class="flex w-full flex-col gap-1.5">
+				@for (item of routesApp; track $index) {
+					<li>
+						<a
+							[routerLink]="[item.routeLink]"
+							routerLinkActive="mp-side-link-active"
+							ariaCurrentWhenActive="page"
+							class="mp-side-link"
+							[attr.aria-label]="isToggleBar ? item.name : null"
+							[pTooltip]="item.name"
+							[tooltipDisabled]="!isToggleBar"
+							tooltipPosition="right"
+						>
+							<span class="mp-gem mp-gem-{{ item.tone }}"><fa-icon class="flex" [icon]="item.icon" /></span>
+							@if (!isToggleBar) {
+								<span class="truncate">{{ item.name }}</span>
+							}
+						</a>
+					</li>
+				}
+			</ul>
+		</nav>
 	</div>
 
-	<nav class="mt-8 flex h-full" i18n-aria-label aria-label="Secciones">
-		<ul class="flex w-full flex-col gap-4">
-			@for (item of routesApp; track $index) {
-				<li>
-					<a
-						[routerLink]="[item.routeLink]"
-						routerLinkActive
-						ariaCurrentWhenActive="page"
-						class="group relative flex w-full cursor-pointer bg-surface-ground py-2 transition-all duration-300"
-					>
-						<div class="flex items-center gap-4">
-							<div
-								class="flex h-8 w-8 items-center justify-center rounded shadow-np-input-sm transition-all duration-300 group-hover:shadow-np-input-sm-focus"
-								routerLinkActive="shadow-np-input-sm-focus"
-							>
-								<fa-icon
-									class="flex text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
-									routerLinkActive="text-primary-400"
-									[icon]="item.icon"
-								></fa-icon>
-							</div>
-							<div
-								[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0': isToggleBar }"
-								class="flex origin-left font-semibold capitalize text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
-								routerLinkActive="text-primary-400"
-							>
-								{{ item.name }}
-							</div>
-						</div>
-						@if (isToggleBar) {
-							<span
-								aria-hidden="true"
-								routerLinkActive="text-primary-400"
-								class="absolute top-1/4 z-[1] ml-20 origin-left -translate-x-12 scale-0 rounded bg-surface-ground px-2 py-0.5 font-semibold capitalize text-base-color-secundary opacity-0 shadow-np-2xl transition-all duration-300 group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100"
-								>{{ item.name }}</span
-							>
-						}
-					</a>
-				</li>
+	<div class="mp-side-panel mp-side-user">
+		<div class="mp-side-person flex items-center gap-3 px-1.5">
+			<app-user-avatar class="h-10 w-10 shrink-0 overflow-hidden rounded-full" />
+			@if (!isToggleBar) {
+				<div class="flex min-w-0 flex-col">
+					<span class="mp-own-name truncate text-sm font-semibold capitalize text-base-color">{{ (profile$ | async)?.name }}</span>
+					<span class="truncate text-xs text-base-color-secundary classic:text-base">{{ (profile$ | async)?.email }}</span>
+				</div>
 			}
-		</ul>
-	</nav>
-
-	<div class="relative flex h-fit w-full flex-col items-center justify-center">
-		<div
-			[ngClass]="{ '-mb-16 !h-14 !w-14': isToggleBar }"
-			class="flex h-28 w-28 origin-left overflow-hidden rounded-full border-4 border-surface-border shadow-np-3xl transition-all duration-300"
-		>
-			<app-user-avatar class="h-full w-full" />
 		</div>
-		<div
-			[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0 !delay-0': isToggleBar }"
-			class="mx-auto mt-2 w-fit origin-left text-nowrap bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text text-xl font-bold capitalize text-transparent transition-all duration-300"
-		>
-			{{ (profile$ | async)?.name }}
-		</div>
-		<p
-			[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0 !delay-0': isToggleBar }"
-			class="max-w-full origin-left truncate text-base-color-secundary transition-all duration-300"
-		>
-			{{ (profile$ | async)?.email }}
-		</p>
 		<button
 			type="button"
+			class="mp-side-link hover:!text-danger classic:normal-case classic:hover:!text-primary-400"
+			[attr.aria-label]="isToggleBar ? labels.signOut : null"
+			[pTooltip]="labels.signOut"
+			[tooltipDisabled]="!isToggleBar"
+			tooltipPosition="right"
 			(click)="signOut()"
-			class="group relative mt-6 flex w-full origin-left cursor-pointer text-nowrap bg-surface-ground py-2 transition-all duration-300"
 		>
-			<div class="flex items-center gap-4">
-				<div
-					class="flex h-8 w-8 items-center justify-center rounded shadow-np-input-sm transition-all duration-300 group-hover:shadow-np-input-sm-focus"
-					routerLinkActive="shadow-np-input-sm-focus"
-				>
-					<fa-icon
-						class="rotate-180 text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
-						routerLinkActive="text-primary-400"
-						[icon]="['fas', 'right-from-bracket']"
-					></fa-icon>
-				</div>
-				<div
-					i18n
-					[ngClass]="{ '-translate-x-6 scale-x-0 opacity-0': isToggleBar }"
-					class="flex origin-left text-nowrap font-semibold text-base-color-secundary transition-all duration-300 group-hover:text-primary-400"
-					routerLinkActive="text-primary-400"
-				>
-					Cerrar sesión
-				</div>
-			</div>
+			<span class="mp-side-link-out grid w-6 shrink-0 place-items-center text-lg"
+				><fa-icon class="flex rotate-180" [icon]="['fas', 'right-from-bracket']"
+			/></span>
+			@if (!isToggleBar) {
+				<span class="truncate">{{ labels.signOut }}</span>
+			}
 		</button>
 	</div>
 </aside>
