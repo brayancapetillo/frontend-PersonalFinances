@@ -1,0 +1,291 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * Glass: panes of frosted glass over an icy backdrop, everything that is pressed
+ * is a capsule, and one card per screen is solid navy.
+ */
+
+@mixin glass-night {
+	/* info */
+	--color-success: #6fecc3;
+	--color-warning: #ffd980;
+	--color-danger: #ffb6c4;
+	--color-info: #9adcfa;
+	--color-help: #cfc1ff;
+
+	/* text */
+	--my-text-color: #f4f7ff;
+	--my-text-color-secondary: #d3dcf9;
+
+	/* background */
+	--my-surface-ground: #03071a66;
+	--my-surface-section: #a4b8ff1f;
+	--my-surface-card: #a4b8ff1f;
+	--my-surface-overlay: #1b2553;
+	--my-surface-border: #beceff3d;
+	--my-surface-hover: #beceff33;
+	--my-highlight-bg: #beceff33;
+
+	/* glass */
+	--glass-lit: linear-gradient(150deg, #beceff4c, #beceff24);
+	--glass-lit-text: #ffffff;
+	--glass-edge: #beceff38;
+	--glass-shine: #d2deff4d;
+	--fill-from: #3b56d6;
+	--fill-to: #1f78ab;
+	--fill-glow: #3b6fd666;
+
+	/* data */
+	--data-income: #45cfd6;
+	--data-expense: #8fa8ff;
+
+	/* shadows */
+	--shadow-color: #96acff14;
+	--shadow-color-inset: #02051480;
+}
+
+:root[data-theme='glass'] {
+	/* shape */
+	--side-width: 16rem;
+	--waves-light: 0.4;
+	--font-family: 'Source Sans Pro', sans-serif;
+	--weight-light: 300;
+	--weight-medium: 600;
+	--weight-figure: 300;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-control: 9999px;
+	--radius-card: 1.5rem;
+	--radius-dialog: 1.5rem;
+	--fill-angle: 100deg;
+
+	/* the card of a bank */
+	--bank-card: linear-gradient(130deg, #1d2860 0%, #3551bd 56%, #3288ad 100%);
+
+	/* the accent of the theme: the primary palette changes when another one is chosen */
+	--accent-own: #2a49c2;
+
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-own);
+
+	/* info */
+	--color-success: #06604b;
+	--color-warning: #6f4600;
+	--color-danger: #981a38;
+	--color-info: #125a83;
+	--color-help: #5b33bd;
+
+	/* text */
+	--my-text-color: #18224e;
+	--my-text-color-secondary: #39426b;
+
+	/* background: panes of glass over the ice, and one solid tone for what floats over the page */
+	--my-surface-ground: #374e961f;
+	--my-surface-section: #ffffff75;
+	--my-surface-card: #ffffff75;
+	--my-surface-overlay: #eef3ff;
+	--my-surface-border: #ffffffc7;
+	--my-surface-hover: #ffffffb8;
+	--my-maskbg: #0b123066;
+	--my-highlight-bg: #ffffffb8;
+
+	/* glass; its base is also the colour of the status bar of a phone */
+	--glass-base: #c9dcf3;
+	--glass-backdrop: radial-gradient(26rem 26rem at 10rem 10rem, #5fdcdc73 0%, transparent 100%),
+		radial-gradient(34rem 34rem at calc(100% - 12rem) calc(100% - 8rem), #5468ea73 0%, transparent 100%),
+		linear-gradient(160deg, #dbe6f8 0%, #bccbec 48%, #cbcbf1 100%);
+	--glass-orb: radial-gradient(circle at 32% 26%, #ffffff 0%, #d5e6ff 20%, #93b4f3 46%, #6f7de0 70%, #c9b8f3 88%, #f4dfe6 100%);
+	--glass-sheet: linear-gradient(150deg, #ffffffa3, #ffffff57);
+	--glass-panel: linear-gradient(150deg, #f7faff 0%, #e3ebfb 60%, #e4e4f9 100%);
+	--glass-lit: linear-gradient(150deg, #ffffff, #ffffffb8);
+	--glass-edge: #ffffffc7;
+	--glass-shine: #ffffffd9;
+
+	/* The filled button and whatever is chosen */
+	--fill-from: #2a41b4;
+	--fill-to: #1a6ea4;
+	--fill-text: #ffffff;
+	--fill-glow: #2a41b466;
+
+	/* data: what comes in is aqua and what goes out is cobalt */
+	--data-income: #12a0a8;
+	--data-expense: #3c50d8;
+
+	/* The one solid piece of a screen */
+	--night: linear-gradient(140deg, #18214f 0%, #27357f 58%, #3252b4 100%);
+
+	/* shadows */
+	--shadow-color: #ffffff99;
+	--shadow-color-inset: #26388057;
+
+	.dark {
+		@include glass-night;
+
+		--my-maskbg: #020514a6;
+		--glass-base: #111943;
+		--glass-backdrop: radial-gradient(26rem 26rem at 10rem 10rem, #1c8f9c66 0%, transparent 100%),
+			radial-gradient(34rem 34rem at calc(100% - 12rem) calc(100% - 8rem), #3444c44d 0%, transparent 100%),
+			linear-gradient(160deg, #0c1330 0%, #141d4a 50%, #0b1028 100%);
+		--glass-orb: radial-gradient(circle at 32% 26%, #8ea8ee 0%, #5272cf 22%, #2f3f9e 52%, #1b2358 80%, #3a2f6b 100%);
+		--glass-sheet: linear-gradient(150deg, #a4b8ff26, #a4b8ff0f);
+		--glass-panel: linear-gradient(150deg, #26316b 0%, #192250 60%, #1c2048 100%);
+		--night: linear-gradient(140deg, #26337f 0%, #2b43a0 58%, #215f7f 100%);
+	}
+
+	.mp-night {
+		@include glass-night;
+	}
+
+	:is(body, .mp-night) {
+		@include glass-depth;
+
+		--data-main: var(--data-expense);
+		--data-soft: color-mix(in srgb, var(--data-expense), #ffffff 40%);
+		--data-rest: var(--my-surface-hover);
+		--glow: color-mix(in srgb, var(--data-income), #7fe8ea 45%);
+		--glass-lit-text: var(--color-primary-400);
+	}
+
+	/*
+	 * The palette of the accent it ships with. Choosing another one writes the same
+	 * variables on the root element, and then these have to stay out of the way.
+	 */
+	&:not([style*='--color-primary-400']) body {
+		--color-primary-50: #f0f4ff;
+		--color-primary-100: #dbe5ff;
+		--color-primary-200: #3f63dd;
+		--color-primary-300: #3557d2;
+		--color-primary-400: var(--accent-own);
+		--color-primary-500: #1b77b0;
+		--color-primary-600: #2a41b4;
+		--color-primary-700: #243891;
+		--color-primary-800: #1f2f74;
+		--color-primary-900: #1a265c;
+		--color-primary-950: #10183d;
+	}
+
+	&:not([style*='--color-primary-400']) :is(body.dark, .mp-night) {
+		--color-primary-200: #dbe4ff;
+		--color-primary-300: #c4d3ff;
+		--color-primary-400: #b3c6ff;
+		--color-primary-500: #6f8ff0;
+		--color-primary-600: #3b56d6;
+	}
+
+	/* With another accent it takes the place of the cobalt, dark enough for the white text of a button */
+	&[style*='--color-primary-400'] body {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #10183d 40%);
+		--fill-from: color-mix(in srgb, var(--accent-base), #10183d 50%);
+		--fill-to: color-mix(in srgb, var(--accent-base), #10183d 34%);
+		--fill-glow: color-mix(in srgb, var(--accent-base), transparent 45%);
+		--data-expense: color-mix(in srgb, var(--accent-base), #10183d 18%);
+	}
+
+	&[style*='--color-primary-400'] :is(body.dark, .mp-night) {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+		--data-expense: color-mix(in srgb, var(--accent-base), #ffffff 25%);
+	}
+}
+
+[data-theme='glass'] {
+	.mp-orb {
+		@apply absolute block aspect-square rounded-full;
+
+		background: var(--glass-orb);
+	}
+
+	.mp-orb-far {
+		@apply -right-24 top-10 w-80 opacity-80 max-md:-right-28 max-md:w-64;
+	}
+
+	.mp-orb-near {
+		@apply -bottom-20 left-52 w-60 opacity-70 max-md:-left-24;
+	}
+
+	/* Without the light of the day they are only a hint behind the text */
+	.dark .mp-orb {
+		@apply opacity-40 max-md:opacity-20;
+	}
+
+	.mp-shell {
+		@apply md:p-0;
+	}
+
+	/* PANE — drawn on its own layer: a menu that opens from inside of it could not blur the page if the pane had the blur */
+	.mp-navbar::before {
+		@apply absolute inset-0 -z-10 shadow-np-3xl;
+
+		content: '';
+		border-radius: inherit;
+		background: var(--glass-sheet);
+		backdrop-filter: blur(1.25rem) saturate(1.35);
+	}
+
+	/* The bar floats over the page, which is seen through it as it moves */
+	.mp-navbar {
+		@apply absolute inset-x-8 top-4 h-16 w-auto rounded-full px-4 max-sm:inset-x-4 max-sm:px-3;
+	}
+
+	.mp-navbar-title.mp-navbar-title {
+		@apply text-xl;
+	}
+
+	.mp-content {
+		@apply scroll-pt-28 px-8 pt-[6.5rem] max-sm:px-4 max-sm:pt-24;
+
+		mask-image: none;
+	}
+
+	/* Many blurs at once are what makes a phone stutter: there the glass is only clear */
+	@media (width >= 768px) {
+		.mp-side {
+			@apply my-4 ml-4 h-[calc(100%-2rem)] rounded-[1.75rem] p-3 shadow-np-3xl;
+
+			background: var(--glass-sheet);
+			backdrop-filter: blur(1.25rem) saturate(1.35);
+		}
+
+		.mp-main {
+			@apply ml-0;
+		}
+
+		.mp-card {
+			backdrop-filter: blur(1.25rem) saturate(1.35);
+		}
+	}
+
+	.mp-side-user {
+		@apply rounded-2xl bg-surface-ground p-3;
+	}
+
+	.mp-side-compact .mp-side-user {
+		@apply bg-transparent px-0;
+	}
+
+	.mp-tiles {
+		@apply xl:grid-cols-[1.5fr_1fr_1fr_1fr];
+	}
+
+	.mp-tab-bar,
+	.mp-tab {
+		@apply rounded-full;
+	}
+
+	/* The icon of a figure, on its own small sheet */
+	.mp-medallion {
+		@apply h-10 w-10 rounded-2xl bg-surface-section shadow-np-input-sm;
+	}
+
+	.mp-medallion-sm {
+		@apply h-8 w-8 rounded-xl text-sm;
+	}
+
+	.mp-medallion-lg {
+		@apply h-20 w-20 text-3xl;
+	}
+
+	.mp-title.mp-title {
+		@apply text-lg font-semibold;
+	}
+}
