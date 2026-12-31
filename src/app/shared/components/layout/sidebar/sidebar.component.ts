@@ -15,6 +15,9 @@ import { sidebarRoute } from '@shared/interfaces/components/sidebar/sidebar'
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons'
 
+// - PrimeNG Imports
+import { TooltipModule } from 'primeng/tooltip'
+
 // - Service's Imports
 import { ProfileService } from '@core/services/api/user/profile.service'
 import { SessionService } from '@core/services/auth/session/session.service'
@@ -33,7 +36,7 @@ import { ThemeService } from '@core/services/auth/theme/theme.service'
 @Component({
 	selector: 'app-sidebar',
 	standalone: true,
-	imports: [FontAwesomeModule, CommonModule, RouterModule, UserAvatarComponent],
+	imports: [FontAwesomeModule, CommonModule, RouterModule, TooltipModule, UserAvatarComponent],
 	templateUrl: './sidebar.component.html',
 	styleUrl: './sidebar.component.scss'
 })
@@ -46,6 +49,9 @@ export class SidebarComponent implements OnChanges, OnDestroy {
 
 	/** The signed in user, null until it loads. */
 	public readonly profile$: Observable<userProfile | null> = inject(ProfileService).profile
+
+	/** Said by the tooltips when the menu is compact and there is no room for the names. */
+	public readonly labels = { signOut: $localize`Cerrar sesión` }
 
 	//+===================== INPUTS =====================+\\
 	/**
