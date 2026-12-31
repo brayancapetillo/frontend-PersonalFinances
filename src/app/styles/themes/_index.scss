@@ -1,0 +1,16 @@
+/*
+ * THEMES — the designs that can be chosen in the settings. `AppearanceService`
+ * writes the name of the chosen one in the `data-theme` of the document.
+ *
+ * To add one: a file here with its variables, and its entry in the `THEMES` of
+ * `appearance.ts`. High contrast goes last, because it is over all of them.
+ */
+@import './depth';
+@import './classic';
+@import './classic-pieces';
+@import './classic-primeng';
+@import './glass';
+@import './aqua';
+@import './arctic';
+@import './iris';
+@import './high-contrast';
