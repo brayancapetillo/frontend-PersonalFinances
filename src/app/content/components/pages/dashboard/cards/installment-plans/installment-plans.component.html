@@ -1,9 +1,9 @@
 <app-card [customClasses]="'px-6 py-5'">
 	<div class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex flex-col gap-1">
-			<div class="flex items-center gap-2">
-				<fa-icon class="text-base-color-secundary" [icon]="icons.plans" />
-				<h4 i18n aria-level="2" class="!text-base-color-secundary">Compras a meses sin intereses</h4>
+			<div class="flex items-center gap-3 classic:gap-2">
+				<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.plans" /></span>
+				<h4 i18n aria-level="2" class="mp-title">Compras a meses sin intereses</h4>
 			</div>
 			@if (plans.length > 0) {
 				<span i18n class="text-sm text-base-color-secundary">
@@ -20,7 +20,7 @@
 	</div>
 
 	@if (isLoading) {
-		<p-skeleton height="8rem" borderRadius="0.75rem" styleClass="mt-4" />
+		<p-skeleton height="8rem" borderRadius="1rem" styleClass="mt-4" />
 	} @else {
 		<!-- FORM -->
 		@if (isFormOpen) {
