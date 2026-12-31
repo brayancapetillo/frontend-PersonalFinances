@@ -1,0 +1,22 @@
+/* stylelint-disable selector-class-pattern */
+.mp-tube {
+	@apply relative -mb-1.5 flex w-3.5 flex-1 flex-col justify-end rounded-t-full p-[3px] shadow-np-input-sm;
+
+	background-color: var(--my-surface-section);
+}
+
+.mp-tube-level {
+	@apply block w-full rounded-t-full transition-all duration-700;
+
+	background: linear-gradient(to top, var(--tone), color-mix(in srgb, var(--tone), #ffffff 45%));
+	box-shadow: 0 0 0.75rem 0 var(--tone);
+}
+
+.mp-bulb {
+	@apply relative block h-9 w-9 rounded-full;
+
+	background: radial-gradient(circle at 36% 32%, #ffffff 0, color-mix(in srgb, var(--tone), #ffffff 35%) 22%, var(--tone) 70%);
+	box-shadow:
+		0 0 0 3px var(--my-surface-hover),
+		0 0 1.25rem 0 var(--tone);
+}

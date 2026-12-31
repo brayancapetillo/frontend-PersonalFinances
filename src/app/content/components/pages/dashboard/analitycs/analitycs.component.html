@@ -46,7 +46,7 @@
 	</header>
 
 	<!-- +============= HEADLINE FIGURES =============+ -->
-	<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+	<div class="mp-counters grid grid-cols-2 gap-6 max-sm:gap-3 classic:max-sm:grid-cols-1 classic:max-sm:gap-6 xl:grid-cols-4">
 		@if (isLoading) {
 			@for (item of skeletonSlots; track $index) {
 				<app-card [customClasses]="'px-6 py-4'">
@@ -57,22 +57,23 @@
 			}
 		} @else {
 			@for (tile of tiles; track tile.key) {
-				<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
+				<app-card
+					class="group transition-all duration-300 hover:-translate-y-1"
+					[customClasses]="tile.key === 'savings' ? 'mp-night px-6 py-4' : 'px-6 py-4'"
+				>
 					<div class="flex h-full flex-col">
 						<div class="flex items-center gap-2">
-							<div
-								class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
-							>
+							<div class="mp-medallion mp-medallion-sm mp-medallion-coin">
 								<fa-icon [icon]="tile.icon" />
 							</div>
-							<h2 class="!text-base !text-base-color-secundary">{{ tile.label }}</h2>
+							<h2 class="!text-sm !font-medium !text-base-color-secundary classic:!text-base">{{ tile.label }}</h2>
 						</div>
 
-						<p class="mt-4 text-2xl font-semibold text-base-color">{{ tile.value }}</p>
+						<p class="mp-figure mt-4 text-2xl">{{ tile.value }}</p>
 
 						<!-- the caption carries the figure behind the headline, so the number
 						     above never has to be taken on trust -->
-						<div class="mt-2 truncate text-sm text-base-color-secundary" [pTooltip]="tile.caption" tooltipPosition="bottom">
+						<div class="mt-2 text-sm text-base-color-secundary sm:truncate" [pTooltip]="tile.caption" tooltipPosition="bottom">
 							{{ tile.caption }}
 						</div>
 					</div>
@@ -85,7 +86,7 @@
 	@if (!isLoading && isEmpty) {
 		<app-card [customClasses]="'px-6 py-12'">
 			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-				<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
+				<div class="mp-medallion mp-medallion-lg classic:h-16 classic:w-16 classic:text-2xl">
 					<fa-icon [icon]="icons.chart" />
 				</div>
 				<h3 i18n aria-level="2" class="!text-base-color">Sin movimientos en {{ period.label }}</h3>
@@ -104,9 +105,9 @@
 		<div class="flex flex-col gap-6 xl:flex-row">
 			<!-- ---------- INCOME VS EXPENSE OVER TIME ---------- -->
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.income" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Ingresos vs gastos</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.income" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Ingresos vs gastos</h4>
 					<span i18n class="text-sm text-base-color-secundary">· últimos 6 meses</span>
 				</div>
 
@@ -114,16 +115,16 @@
 					@if (isLoading) {
 						<p-skeleton width="100%" height="100%" />
 					} @else {
-						<app-dotted-bar-chart [optionChartDotted]="optionChartDotted" />
+						<app-money-flow [data]="optionChartDotted.data" />
 					}
 				</div>
 			</app-card>
 
 			<!-- ---------- SHARE OF THE INCOME ALREADY SPENT ---------- -->
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Del ingreso del mes</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.chart" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Del ingreso del mes</h4>
 				</div>
 
 				<div class="mt-4 h-52">
@@ -172,9 +173,9 @@
 		<div class="flex flex-col gap-6 xl:flex-row">
 			<!-- ---------- THIS MONTH AGAINST THE LAST ---------- -->
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.category" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gasto por categoría</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.category" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Gasto por categoría</h4>
 					<span i18n class="text-sm text-base-color-secundary">· contra el mes anterior</span>
 				</div>
 
@@ -189,9 +190,9 @@
 
 			<!-- ---------- SAVINGS RATE ---------- -->
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.savings" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Tasa de ahorro</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.savings" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Tasa de ahorro</h4>
 				</div>
 
 				<div class="mt-4 h-52">
@@ -211,9 +212,9 @@
 
 		<!-- +============= SPEND BY DAY =============+ -->
 		<app-card [customClasses]="'px-6 py-4'">
-			<div class="flex items-center gap-2">
-				<fa-icon class="text-base-color-secundary" [icon]="icons.daily" />
-				<h4 i18n aria-level="2" class="!text-base-color-secundary">Actividad de gasto por día</h4>
+			<div class="flex items-center gap-3 classic:gap-2">
+				<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.daily" /></span>
+				<h4 i18n aria-level="2" class="mp-title">Actividad de gasto por día</h4>
 			</div>
 
 			<div class="mt-4 h-56">
@@ -230,9 +231,9 @@
 			<!-- ---------- LARGEST MOVEMENTS ---------- -->
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<div class="flex items-center gap-2">
-						<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
-						<h4 i18n aria-level="2" class="!text-base-color-secundary">Gastos más grandes del periodo</h4>
+					<div class="flex items-center gap-3 classic:gap-2">
+						<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.movements" /></span>
+						<h4 i18n aria-level="2" class="mp-title">Gastos más grandes del periodo</h4>
 					</div>
 
 					<a
@@ -256,9 +257,9 @@
 
 			<!-- ---------- BY ACCOUNT ---------- -->
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.account" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gasto por cuenta</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.account" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Gasto por cuenta</h4>
 				</div>
 
 				<div class="mt-6 flex flex-col gap-5">

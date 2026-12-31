@@ -1,6 +1,6 @@
 # Roadmap de PersonalFinances
 
-Última actualización: 30 de diciembre de 2026. Cubre el frontend y el backend.
+Última actualización: 31 de diciembre de 2026. Cubre el frontend y el backend.
 
 ## Pendiente inmediato
 
@@ -72,6 +72,7 @@
 - [x] Accesibilidad: teclado, contraste y lector de pantalla
 - [x] Guía de primer uso: crear cuenta, programar nómina, primer presupuesto
 - [x] Multilenguaje: textos, categorías, fechas y monedas
+- [x] Cinco diseños para elegir en Configuración, Apariencia: Original, Cristal, Aqua, Ártico e Iris
 
 ## 5. Funciones nuevas
 

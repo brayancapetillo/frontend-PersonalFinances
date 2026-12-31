@@ -10,12 +10,13 @@ import { LabelLayout } from 'echarts/features'
 import { PieChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
 
-// - Constant's Imports
-import { GRAY_SCALE } from '@shared/constants/colors/themeColors'
-
 // - Interface's Imports
 import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataChartPie, dataHalfDoughnutChart, typeHalfDough } from '@shared/interfaces/components/charts/dataHalfDoughnutChart'
+
+// - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
+import { reliefShadow } from '@shared/utils/chart/relief'
 
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
@@ -112,7 +113,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 	 */
 	private initializeChart(): void {
 		echarts.use([TooltipComponent, LegendComponent, PieChart, LabelLayout, CanvasRenderer])
-		this.myChart = echarts.init(this.doubleBarChart.nativeElement)
+		this.myChart = echarts.init(this.doubleBarChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -160,10 +161,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 			zlevel: -1,
 			itemStyle: {
 				borderRadius: 10,
-				shadowBlur: 16,
-				shadowOffsetX: 10,
-				shadowOffsetY: 10,
-				shadowColor: this.colors.shadowInset
+				...reliefShadow(this.colors, 10)
 			},
 			data: [{ value: 1 }]
 		}
@@ -188,10 +186,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 			zlevel: -1,
 			itemStyle: {
 				borderRadius: 10,
-				shadowBlur: 16,
-				shadowOffsetX: -10,
-				shadowOffsetY: -10,
-				shadowColor: this.colors.shadow
+				...reliefShadow(this.colors, -10)
 			},
 			data: [
 				{
@@ -234,7 +229,7 @@ export class HalfDoughnutChartComponent implements AfterViewInit, OnChanges, OnD
 			value: item.value,
 			name: item.name,
 			itemStyle: {
-				color: item.type === typeHalfDough.expenditure ? GRAY_SCALE[5] : this.colors.surface,
+				color: item.type === typeHalfDough.expenditure ? this.colors.gauge : this.colors.surface,
 				borderRadius: item.type === typeHalfDough.expenditure ? [10, 10, 10, 10] : [0, 10, 0, 10]
 			}
 		}))

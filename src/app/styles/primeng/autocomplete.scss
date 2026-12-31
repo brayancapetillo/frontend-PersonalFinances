@@ -9,7 +9,7 @@
 
 /* The same raised card of the dropdowns */
 .p-autocomplete-panel {
-	@apply mt-1 overflow-auto rounded-xl bg-surface-section shadow-np-3xl;
+	@apply mt-1 overflow-auto rounded-xl bg-surface-overlay shadow-np-3xl;
 }
 
 .p-autocomplete-panel .p-autocomplete-items {
@@ -22,11 +22,14 @@
 
 .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item.p-focus,
 .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item:hover {
-	@apply text-primary-400 shadow-np-input-sm;
+	@apply bg-surface-ground text-primary-400;
 }
 
 .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item.p-highlight {
-	@apply font-semibold text-primary-400 shadow-np-input-sm-focus-invert;
+	@apply font-medium shadow-np-input-sm;
+
+	background: var(--glass-lit);
+	color: var(--glass-lit-text);
 }
 
 /* Nothing to offer: what is written is new */

@@ -13,7 +13,13 @@
 @switch (step) {
 	@case ('idle') {
 		<div class="flex justify-end">
-			<button type="button" class="mp-button px-4 py-2 text-sm" [class.!text-danger]="isEnabled" (click)="start()">
+			<button
+				type="button"
+				class="mp-button px-4 py-2 text-sm"
+				[class.mp-button-secondary]="isEnabled"
+				[class.!text-danger]="isEnabled"
+				(click)="start()"
+			>
 				@if (isEnabled) {
 					<ng-container i18n>Desactivar</ng-container>
 				} @else {
@@ -54,7 +60,7 @@
 				1. Escanea este código con una aplicación de autenticación, como Google Authenticator, Microsoft Authenticator o Authy.
 			</p>
 			<img
-				class="h-44 w-44 self-center rounded-xl shadow-np-input-sm"
+				class="h-44 w-44 self-center rounded-lg shadow-np-input-sm"
 				i18n-alt
 				alt="Código QR para la aplicación de autenticación"
 				[src]="setup?.qrCode"
@@ -93,7 +99,7 @@
 			<p i18n class="text-sm text-base-color-secundary">
 				Guarda estos códigos de respaldo: son la única forma de entrar si pierdes tu teléfono. Cada uno sirve una vez y no los volveremos a mostrar.
 			</p>
-			<ul class="grid grid-cols-2 gap-2 rounded-xl p-4 text-center shadow-np-input-sm-focus-invert">
+			<ul class="grid grid-cols-2 gap-2 rounded-lg p-4 text-center shadow-np-input-sm-focus-invert">
 				@for (code of recoveryCodes; track code) {
 					<li>
 						<code class="text-sm font-semibold text-base-color">{{ code }}</code>
@@ -142,7 +148,7 @@
 				<button
 					i18n
 					type="submit"
-					class="mp-button px-4 py-2 text-sm !text-danger disabled:cursor-not-allowed disabled:opacity-40"
+					class="mp-button mp-button-secondary px-4 py-2 text-sm !text-danger disabled:cursor-not-allowed disabled:opacity-40"
 					[disabled]="disableForm.invalid || isSending"
 				>
 					Desactivar

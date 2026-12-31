@@ -1,0 +1,20 @@
+<div
+	class="flex h-full items-stretch gap-3"
+	role="meter"
+	aria-valuemin="0"
+	aria-valuemax="100"
+	[attr.aria-valuenow]="percent === null ? null : level"
+	[attr.aria-valuetext]="percent === null ? null : percent + '%'"
+	[attr.aria-label]="label"
+	[style.--tone]="tone"
+>
+	<div class="flex flex-col justify-between pb-11 pt-1 text-right text-xs tabular-nums text-base-color-secundary" aria-hidden="true">
+		@for (mark of marks; track mark) {
+			<span class="leading-none">{{ mark }}</span>
+		}
+	</div>
+	<div class="flex w-9 flex-col items-center" aria-hidden="true">
+		<div class="mp-tube"><span class="mp-tube-level" [style.height.%]="level"></span></div>
+		<span class="mp-bulb"></span>
+	</div>
+</div>

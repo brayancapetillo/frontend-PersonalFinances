@@ -1,0 +1,8 @@
+<nav class="mp-tab-bar" i18n-aria-label aria-label="Secciones principales">
+	@for (item of sections; track item.routeLink) {
+		<a class="mp-tab" [routerLink]="[item.routeLink]" routerLinkActive="mp-tab-active" ariaCurrentWhenActive="page">
+			<span class="mp-gem mp-gem-{{ item.tone }}"><fa-icon class="flex" [icon]="item.icon" /></span>
+			<span class="max-w-full truncate">{{ item.name }}</span>
+		</a>
+	}
+</nav>

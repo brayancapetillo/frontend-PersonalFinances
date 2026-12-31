@@ -1,0 +1,393 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * Iris: small cards of clear glass in front of soap bubbles, a few of them night,
+ * and a rail of icons in relief.
+ */
+
+@mixin iris-night {
+	/* info */
+	--color-success: #7ff0cf;
+	--color-warning: #ffdf8a;
+	--color-danger: #ffc0cf;
+	--color-info: #a9d2ff;
+	--color-help: #d3c4ff;
+
+	/* text */
+	--my-text-color: #ffffff;
+	--my-text-color-secondary: #d9dcf5;
+
+	/* background */
+	--my-surface-ground: #0a0b2266;
+	--my-surface-section: #ffffff14;
+	--my-surface-card: #ffffff14;
+	--my-surface-overlay: #2a2d58;
+	--my-surface-border: #ffffff2b;
+	--my-surface-hover: #ffffff26;
+	--my-highlight-bg: #ffffff26;
+
+	/* glass */
+	--glass-lit: linear-gradient(150deg, #ffffff3d 0%, #8f90f759 100%);
+	--glass-lit-text: #ffffff;
+	--glass-edge: #ffffff33;
+	--glass-shine: #ffffff66;
+	--fill-from: #6b68f4;
+	--fill-to: #413cd6;
+	--fill-glow: #6b68f473;
+
+	/* data */
+	--data-main: #7c79ff;
+	--data-soft: #a9aafc;
+	--data-rest: #ffffffd9;
+
+	/* shadows */
+	--shadow-color: #ffffff1a;
+	--shadow-color-inset: #05061a73;
+}
+
+:root[data-theme='iris'] {
+	/* shape */
+	--side-width: 13rem;
+	--side-compact: 3.5rem;
+	--font-family: 'Hanken Grotesk Variable', sans-serif;
+	--weight-light: 400;
+	--weight-medium: 500;
+	--weight-figure: 500;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-control: 0.75rem;
+	--radius-card: 1.25rem;
+	--radius-dialog: 1.75rem;
+	--fill-angle: 160deg;
+
+	/* the card of a bank */
+	--bank-card: radial-gradient(16rem 11rem at 104% -8%, #7ff0dcb3 0%, transparent 60%),
+		radial-gradient(18rem 12rem at 78% 108%, #6a67f2d9 0%, transparent 66%), linear-gradient(140deg, #2a2d66 0%, #2f2c94 60%, #4a46d6 100%);
+
+	/* the accent of the theme: the primary palette changes when another one is chosen */
+	--accent-own: #4742d4;
+
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-own);
+
+	/* info */
+	--color-success: #07654f;
+	--color-warning: #6c4100;
+	--color-danger: #a01840;
+	--color-info: #1c55a8;
+	--color-help: #6432c4;
+
+	/* text */
+	--my-text-color: #15173a;
+	--my-text-color-secondary: #363a5f;
+
+	/* background: sheets of glass over the sky, and one solid tone for what floats over the page */
+	--my-surface-ground: #4a508824;
+	--my-surface-section: #ffffff73;
+	--my-surface-card: #ffffff73;
+	--my-surface-overlay: #e9ebf8;
+	--my-surface-border: #ffffffb3;
+	--my-surface-hover: #ffffffb3;
+	--my-maskbg: #1a1c3f80;
+	--my-highlight-bg: #ffffffb3;
+
+	/* glass; its base is also the colour of the status bar of a phone */
+	--glass-base: #b9c0dc;
+	--glass-backdrop: radial-gradient(44rem 34rem at 106% 106%, #fbe3ea 0%, transparent 58%),
+		radial-gradient(46rem 36rem at 82% 96%, #a7acf4 0%, transparent 64%), radial-gradient(46rem 36rem at -8% 102%, #979ec8 0%, transparent 62%),
+		radial-gradient(54rem 32rem at 42% -12%, #e6e9f6 0%, transparent 62%), linear-gradient(165deg, #bfc5e0 0%, #adb4d3 100%);
+	--glass-plate: linear-gradient(150deg, #eceefad9 0%, #d3d8eecc 60%, #dadcf4d9 100%);
+	--glass-sheet: linear-gradient(140deg, #ffffffa6 0%, #ffffff61 54%, #ffffff80 100%);
+	--glass-panel: linear-gradient(155deg, #f1f3fc 0%, #dce0f3 58%, #e1e1f7 100%);
+	--glass-lit: linear-gradient(150deg, #ffffff 0%, #e4e6ff 100%);
+	--glass-lit-text: #322dae;
+	--glass-edge: #ffffffb3;
+	--glass-shine: #ffffff;
+
+	/* The filled button and whatever is chosen */
+	--fill-from: #625ef0;
+	--fill-to: #3a35cf;
+	--fill-text: #ffffff;
+	--fill-glow: #4f4be080;
+
+	/* data: indigo, its lilac, the aqua that lights them up, and the white of what is left */
+	--data-main: #4641d8;
+	--data-soft: #8f90f7;
+	--data-rest: #ffffff;
+	--glow: #4fdcc8;
+
+	/* A night card: the dark pieces that give the page its rhythm */
+	--night: radial-gradient(18rem 12rem at 92% -6%, #6a6cf5a6 0%, transparent 62%), linear-gradient(160deg, #31346c 0%, #1c1e44 58%, #15162f 100%);
+
+	/* shadows */
+	--shadow-color: #ffffff99;
+	--shadow-color-inset: #3036704d;
+
+	.dark {
+		@include iris-night;
+
+		--my-maskbg: #0a0b22a6;
+		--glass-base: #343860;
+		--glass-backdrop: radial-gradient(44rem 34rem at 106% 106%, #5f4f8a 0%, transparent 56%),
+			radial-gradient(46rem 36rem at 80% 98%, #413f95 0%, transparent 62%), radial-gradient(54rem 32rem at 42% -12%, #474d78 0%, transparent 62%),
+			linear-gradient(165deg, #3b3f68 0%, #262a50 55%, #1a1c3b 100%);
+		--glass-plate: linear-gradient(150deg, #474c80e6 0%, #2c2f5cdb 60%, #34336ae6 100%);
+		--glass-sheet: linear-gradient(140deg, #ffffff26 0%, #ffffff0f 54%, #ffffff1a 100%);
+		--glass-panel: linear-gradient(155deg, #3d4178 0%, #282b55 58%, #23244c 100%);
+		--night: radial-gradient(18rem 12rem at 92% -6%, #5f61eb80 0%, transparent 62%), linear-gradient(160deg, #1f2149 0%, #13142e 58%, #0d0e22 100%);
+	}
+
+	.mp-night {
+		@include iris-night;
+	}
+
+	:is(body, .mp-night) {
+		@include glass-depth;
+	}
+
+	/* data: the ink for what comes in, and the accent for what goes out */
+	body {
+		--data-income: var(--my-text-color);
+		--data-expense: var(--color-primary-400);
+	}
+
+	/*
+	 * The palette of the accent it ships with. Choosing another one writes the same
+	 * variables on the root element, and then these have to stay out of the way.
+	 */
+	&:not([style*='--color-primary-400']) body {
+		--color-primary-50: #f2f2ff;
+		--color-primary-100: #dfe0ff;
+		--color-primary-200: #8f90f7;
+		--color-primary-300: #6a67ee;
+		--color-primary-400: var(--accent-own);
+		--color-primary-500: #3a35c4;
+		--color-primary-600: #302ca8;
+		--color-primary-700: #27248a;
+		--color-primary-800: #201e6e;
+		--color-primary-900: #1a1956;
+		--color-primary-950: #11113a;
+	}
+
+	&:not([style*='--color-primary-400']) :is(body.dark, .mp-night) {
+		--color-primary-200: #d9daff;
+		--color-primary-300: #c5c6ff;
+		--color-primary-400: #b4b5ff;
+		--color-primary-500: #8f90f7;
+		--color-primary-600: #6b68f4;
+	}
+
+	/* With another accent it takes the place of the indigo, dark enough for the white text of a button */
+	&[style*='--color-primary-400'] body {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #15173a 38%);
+		--glass-lit: linear-gradient(150deg, #ffffff 0%, color-mix(in srgb, var(--accent-base), #ffffff 82%) 100%);
+		--glass-lit-text: color-mix(in srgb, var(--accent-base), #15173a 50%);
+		--fill-from: color-mix(in srgb, var(--accent-base), #15173a 34%);
+		--fill-to: color-mix(in srgb, var(--accent-base), #15173a 54%);
+		--fill-glow: color-mix(in srgb, var(--accent-base), transparent 45%);
+		--data-main: color-mix(in srgb, var(--accent-base), #15173a 18%);
+		--data-soft: color-mix(in srgb, var(--accent-base), #ffffff 40%);
+	}
+
+	&[style*='--color-primary-400'] :is(body.dark, .mp-night) {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+		--glass-lit: linear-gradient(150deg, #ffffff3d 0%, color-mix(in srgb, var(--accent-base), transparent 62%) 100%);
+		--glass-lit-text: #ffffff;
+		--data-main: color-mix(in srgb, var(--accent-base), #ffffff 12%);
+		--data-soft: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+	}
+}
+
+[data-theme='iris'] {
+	/*
+	 * A soap bubble: a highlight where the light comes from, a dark heart, and the
+	 * colours that turn on its edge.
+	 */
+	.mp-bubble {
+		--bubble-from: #dfe6ff;
+		--bubble-to: #8f97e6;
+		--bubble-light: #ffffff;
+
+		@apply absolute block rounded-full;
+
+		background: radial-gradient(circle at 30% 22%, var(--bubble-light) 0%, transparent 24%),
+			radial-gradient(circle at 22% 82%, #ffd6c4e6 0%, transparent 28%), radial-gradient(circle at 84% 30%, #b5f2ffd9 0%, transparent 32%),
+			radial-gradient(circle at 86% 74%, #f3c6ffb3 0%, transparent 30%),
+			radial-gradient(circle at 56% 58%, #4f4be0d9 0%, #7f86eeb3 34%, transparent 62%), linear-gradient(140deg, var(--bubble-from), var(--bubble-to));
+		box-shadow:
+			inset 0 0 2.5rem #ffffffa6,
+			inset 0 0 0 1px #ffffff66;
+	}
+
+	/* Near the corner and out of focus, half out of the page */
+	.mp-bubble-far {
+		@apply -left-40 -top-44 h-[30rem] w-[30rem];
+
+		filter: blur(1rem);
+	}
+
+	/* These two are always behind a card, so they are only light */
+	.mp-bubble-near {
+		@apply -right-40 top-16 h-[26rem] w-[26rem];
+
+		filter: blur(2.5rem);
+	}
+
+	.mp-bubble-low {
+		@apply -bottom-40 right-[16%] h-96 w-96;
+
+		filter: blur(3rem);
+	}
+
+	/* And these have nothing over them: in focus */
+	.mp-bubble-small {
+		@apply left-[38%] top-3 h-20 w-20;
+	}
+
+	.mp-bubble-side {
+		@apply -left-14 bottom-40 h-40 w-40;
+	}
+
+	.mp-bubble-drop {
+		@apply bottom-36 left-28 h-8 w-8;
+	}
+
+	.dark .mp-bubble {
+		--bubble-from: #8d95ea;
+		--bubble-to: #37398f;
+		--bubble-light: #dfe3ff;
+
+		opacity: 0.85;
+	}
+
+	/* What is behind the cards cannot take the light from their text */
+	.dark :is(.mp-bubble-near, .mp-bubble-low) {
+		opacity: 0.16;
+	}
+
+	.dark .mp-bubble-far {
+		opacity: 0.42;
+	}
+
+	/* A low window has no room for them beside the menu */
+	@media (height <= 58rem) {
+		.mp-bubble-side,
+		.mp-bubble-drop {
+			display: none;
+		}
+	}
+
+	/* A phone has no margins to float in: only the one that is out of focus stays */
+	@media (width <= 767px) {
+		.mp-bubble:not(.mp-bubble-far) {
+			display: none;
+		}
+
+		.mp-bubble-far {
+			@apply -left-52 -top-72 opacity-60;
+		}
+	}
+
+	/*
+	 * GEM — an icon in relief: a glossy piece of coloured glass, lit from above. Each
+	 * section has its tone, so the hand learns where it is before the eye reads it.
+	 */
+	.mp-gem {
+		--gem-from: #8a88ff;
+		--gem-to: #3a35cf;
+		--gem-ink: #ffffff;
+
+		@apply relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[0.9rem] text-lg transition-transform duration-300;
+
+		background: linear-gradient(145deg, var(--gem-from), var(--gem-to));
+		box-shadow:
+			inset 0 0.0938rem 0.0625rem #ffffffb3,
+			inset 0 -0.25rem 0.5rem color-mix(in srgb, var(--gem-to), #0d0e22 38%),
+			inset 0 0 0 1px #ffffff4d,
+			0 0.625rem 1rem -0.5rem color-mix(in srgb, var(--gem-to), #15173a 30%);
+		color: var(--gem-ink);
+	}
+
+	/* The reflection of the window on the upper half */
+	.mp-gem::before {
+		@apply absolute inset-x-1 top-0.5 h-1/2 rounded-[0.75rem];
+
+		content: '';
+		background: linear-gradient(to bottom, #ffffff80, #ffffff0a);
+	}
+
+	.mp-gem > * {
+		@apply relative;
+
+		filter: drop-shadow(0 0.125rem 0.125rem color-mix(in srgb, var(--gem-to), #0d0e22 40%));
+	}
+
+	.mp-gem-aqua {
+		--gem-from: #7df3dc;
+		--gem-to: #1496b4;
+	}
+
+	.mp-gem-sky {
+		--gem-from: #a5d4ff;
+		--gem-to: #3f74e8;
+	}
+
+	.mp-gem-pearl {
+		--gem-from: #ffffff;
+		--gem-to: #b9bfe2;
+		--gem-ink: #3f3bcf;
+	}
+
+	.mp-gem-pearl > * {
+		filter: none;
+	}
+
+	.mp-gem-rose {
+		--gem-from: #ffc3d8;
+		--gem-to: #9a5be0;
+	}
+
+	.mp-gem-amber {
+		--gem-from: #ffd59a;
+		--gem-to: #d9731c;
+	}
+
+	.mp-gem-lilac {
+		--gem-from: #d5ccff;
+		--gem-to: #7a63e6;
+	}
+
+	/* The menu has no panel: only the open section has a sheet under it */
+	.mp-side-link {
+		@apply h-auto rounded-[1.25rem] p-1.5 text-sm font-medium text-base-color hover:bg-surface-section hover:text-base-color;
+	}
+
+	.mp-side-link-active {
+		color: var(--glass-lit-text);
+	}
+
+	.mp-side-link:hover .mp-gem,
+	.mp-action:hover .mp-gem {
+		@apply -translate-y-0.5;
+	}
+
+	/* A low window: the whole rail has to fit */
+	@media (height <= 46rem) {
+		.mp-side-link .mp-gem {
+			@apply h-9 w-9 rounded-xl text-base;
+		}
+	}
+
+	.mp-tab .mp-gem {
+		@apply h-8 w-8 rounded-[0.65rem] text-sm;
+	}
+
+	.mp-side-panel-main {
+		@apply gap-6;
+	}
+
+	.mp-brand-last {
+		@apply block;
+	}
+}

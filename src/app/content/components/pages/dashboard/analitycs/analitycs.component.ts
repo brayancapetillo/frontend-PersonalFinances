@@ -27,7 +27,7 @@ import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
-import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
+import { MoneyFlowComponent } from '@shared/components/chart/money-flow/money-flow.component'
 import { DoubleBarChartComponent } from '@shared/components/chart/double-bar-chart/double-bar-chart.component'
 import { HalfDoughnutChartComponent } from '@shared/components/chart/half-doughnut-chart/half-doughnut-chart.component'
 import { HeatMapComponent } from '@shared/components/chart/heat-map/heat-map.component'
@@ -98,7 +98,7 @@ const SAVINGS_HEALTHY_RATE: number = 20
 		RouterLink,
 		FontAwesomeModule,
 		CardComponent,
-		DottedBarChartComponent,
+		MoneyFlowComponent,
 		DoubleBarChartComponent,
 		HalfDoughnutChartComponent,
 		HeatMapComponent,

@@ -3,7 +3,7 @@
 	#dialog
 	role="dialog"
 	tabindex="-1"
-	class="max-h-[90dvh] w-fit max-w-[min(40rem,calc(100%-2rem))] rounded-2xl bg-surface-section p-4 text-base-color shadow-np-input-sm backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+	class="mp-popover max-h-[90dvh] w-fit max-w-[min(40rem,calc(100%-2rem))] p-4 text-base-color backdrop:bg-maskbg backdrop:backdrop-blur-sm"
 	i18n-aria-label
 	aria-label="Foto del ticket"
 	(keydown)="$event.stopPropagation()"
@@ -17,7 +17,7 @@
 			</button>
 		</div>
 		@if (image !== null) {
-			<img class="max-h-[75dvh] w-auto rounded-xl object-contain" [src]="image" i18n-alt alt="Foto del ticket" />
+			<img class="max-h-[75dvh] w-auto rounded-lg object-contain" [src]="image" i18n-alt alt="Foto del ticket" />
 		}
 	</div>
 </dialog>

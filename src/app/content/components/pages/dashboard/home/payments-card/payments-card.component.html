@@ -1,0 +1,116 @@
+<app-card class="block h-full" [customClasses]="'p-5 classic:px-6 classic:py-4'">
+	<div class="flex flex-col">
+		<div class="flex items-center justify-between gap-2">
+			<div class="flex items-center gap-2">
+				<fa-icon class="mp-title-icon" [icon]="icons.calendar" />
+				<h4 i18n aria-level="2" class="mp-title">Próximos pagos</h4>
+			</div>
+
+			@if (cards.length > 1) {
+				<div class="flex items-center gap-2">
+					<span class="text-sm tabular-nums text-base-color-secundary">{{ page + 1 }} / {{ cards.length }}</span>
+					<button
+						type="button"
+						(click)="previous($event)"
+						i18n-pTooltip
+						pTooltip="Anterior"
+						i18n-aria-label
+						aria-label="Anterior"
+						tooltipPosition="bottom"
+						class="mp-icon-button mp-icon-button-sm"
+					>
+						<fa-icon [icon]="icons.previous" />
+					</button>
+					<button
+						type="button"
+						(click)="next($event)"
+						i18n-pTooltip
+						pTooltip="Siguiente"
+						i18n-aria-label
+						aria-label="Siguiente"
+						tooltipPosition="bottom"
+						class="mp-icon-button mp-icon-button-sm"
+					>
+						<fa-icon [icon]="icons.next" />
+					</button>
+				</div>
+			}
+		</div>
+
+		<div class="mt-4 flex flex-col">
+			@if (isLoading) {
+				<p-skeleton width="100%" height="12rem" />
+			} @else if (cards.length === 0) {
+				<div class="flex flex-col items-center gap-4 py-8 text-center">
+					<div class="mp-medallion mp-medallion-lg classic:h-16 classic:w-16 classic:text-2xl">
+						<fa-icon [icon]="icons.card" />
+					</div>
+					<p i18n class="max-w-xs text-base-color-secundary">
+						No tienes tarjetas de crédito registradas. Al agregar una verás aquí su fecha de corte, el pago y la línea disponible.
+					</p>
+					<button type="button" (click)="addAccount()" class="mp-button flex items-center gap-2 font-semibold">
+						<fa-icon [icon]="icons.add" />
+						<ng-container i18n>Agregar tarjeta</ng-container>
+					</button>
+				</div>
+			} @else {
+				<p-carousel
+					i18n-appRegionName
+					appRegionName="Próximos pagos"
+					#carousel
+					[value]="cards"
+					[numVisible]="1"
+					[numScroll]="1"
+					[circular]="true"
+					[showIndicators]="false"
+					(onPage)="onPage($event)"
+				>
+					<ng-template let-card pTemplate="item">
+						<!-- one sheet per payment -->
+						<div class="h-full px-1 py-1 classic:px-3 classic:py-2">
+							<div class="mp-slide">
+								<div class="flex items-start justify-between gap-3">
+									<div class="flex min-w-0 flex-col">
+										<span class="truncate font-semibold text-base-color">{{ card.name }}</span>
+										<span class="truncate text-sm text-base-color-secundary">{{ card.bankName }}</span>
+									</div>
+									<img class="mp-bank-logo" [src]="bankImage(card)" [alt]="card.bankName" />
+								</div>
+
+								<div class="flex flex-col classic:rounded-lg classic:px-3 classic:py-3 classic:shadow-np-input-sm-focus-invert">
+									<span i18n class="mp-overline">Saldo actual</span>
+									<span class="text-2xl font-semibold leading-tight text-base-color">
+										{{ card.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+									</span>
+									<span class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold {{ urgencyClass(card) }}">
+										{{ dueLabel(card) }}
+										@if (card.paymentDueDate) {
+											<span class="font-normal text-base-color-secundary">· {{ card.paymentDueDate | date: 'd MMM y' }}</span>
+										}
+									</span>
+								</div>
+
+								<div class="mt-auto flex flex-col gap-2">
+									<div class="mp-meter">
+										<div class="mp-meter-value {{ usageClass(card) }}" [style.width.%]="card.usagePercent"></div>
+									</div>
+									<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-color-secundary">
+										<span
+											><span class="font-semibold text-base-color">{{ card.usagePercent }}%</span>&ngsp;<ng-container i18n
+												>de la línea</ng-container
+											></span
+										>
+										<span i18n>{{ card.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} disponible</span>
+									</div>
+									@if (card.cutOffDate) {
+										<span i18n class="text-xs text-base-color-secundary">Corte {{ card.cutOffDate | date: 'd MMM y' }}</span>
+									}
+								</div>
+							</div>
+						</div>
+					</ng-template>
+				</p-carousel>
+			}
+		</div>
+	</div>
+</app-card>

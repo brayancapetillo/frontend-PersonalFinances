@@ -1,5 +1,5 @@
 // - Angular Imports
-import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink } from '@angular/router'
 import { distinctUntilChanged, filter, Subscription, switchMap } from 'rxjs'
@@ -11,34 +11,38 @@ import {
 	faAngleLeft,
 	faAngleRight,
 	faArrowRight,
+	faArrowRightArrowLeft,
+	faArrowsLeftRight,
 	faArrowTrendDown,
 	faArrowTrendUp,
-	faCalendarDay,
+	faBullseye,
 	faChartColumn,
 	faCreditCard,
+	faMicrophone,
 	faPlus,
-	faReceipt,
-	faTriangleExclamation,
 	faWallet
 } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { Carousel, CarouselModule } from 'primeng/carousel'
 import { SkeletonModule } from 'primeng/skeleton'
 import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
-
-// - Directive's Imports
-import { RegionNameDirective } from '@shared/directives/region-name.directive'
 
 // - Component's Imports
 import { CardComponent } from '@shared/components/panel/card/card.component'
 import { BalanceProjectionComponent } from './balance-projection/balance-projection.component'
 import { FirstStepsComponent } from './first-steps/first-steps.component'
-import { CreditCardComponent } from '@shared/components/media/credit-card/credit-card.component'
-import { DottedBarChartComponent } from '@shared/components/chart/dotted-bar-chart/dotted-bar-chart.component'
+import { AccountsCardComponent } from './accounts-card/accounts-card.component'
+import { HomeBannerComponent } from './home-banner/home-banner.component'
+import { MonthStripComponent } from './month-strip/month-strip.component'
+import { LastMovementsComponent } from './last-movements/last-movements.component'
+import { PaymentsCardComponent } from './payments-card/payments-card.component'
 import { CategoryLabelComponent } from '@shared/components/data/category-label/category-label.component'
-import { TableSimpleComponent } from '@shared/components/data/table-simple/table-simple.component'
+import { MoneyFlowComponent } from '@shared/components/chart/money-flow/money-flow.component'
+import { MonthBarsComponent } from '@shared/components/chart/month-bars/month-bars.component'
+import { RingComponent } from '@shared/components/chart/ring/ring.component'
+import { SparklineComponent } from '@shared/components/chart/sparkline/sparkline.component'
+import { ThermometerComponent } from '@shared/components/chart/thermometer/thermometer.component'
 
 // - Util's Imports
 import { formatMoney } from '@shared/utils/format/money'
@@ -46,51 +50,46 @@ import { buildMonthPeriod, monthLabel, parseMonthKey } from '@shared/utils/date/
 import { categoryColor } from '@shared/utils/color/categoryColor'
 
 // - Service's Imports
+import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 import { UserService } from '@core/services/auth/user/user.service'
 import { DataEventsService } from '@core/services/events/data-events.service'
 import { QuickActionsService } from '@shared/services/actions/quick-actions.service'
 import { UserAPIService } from '@core/services/api/user/user-api.service'
 import { SummaryService } from '@core/services/api/summary/summary.service'
-import { TransactionService } from '@core/services/api/transaction/transaction.service'
 import { AccountMetricsService } from '@shared/services/finance/account-metrics.service'
-import { TableGeneratorService } from '@shared/services/data/table-generator.service'
 
 // - Model's Imports
 import { Account } from '@shared/models/account/account'
 
 // - Interface's Imports
+import { themeOption } from '@shared/interfaces/appearance/appearance'
+import { accountShare } from '@shared/interfaces/components/home/accountShare'
+import { quickAction } from '@shared/interfaces/components/home/quickAction'
 import { signInSummary } from '@shared/interfaces/dtos/auth/signIn.dto'
 import { dataAccountCard } from '@shared/interfaces/dtos/account/dataAccountCard'
 import {
 	categoryExpense,
 	creditCardStatus,
 	dashboardSummary,
+	kpiBar,
 	kpiTile,
+	monthKpi,
 	monthlyFlowPoint,
 	periodRange
 } from '@shared/interfaces/dtos/dashboard/dashboardSummary'
-import { dataDottedChart } from '@shared/interfaces/components/charts/dataDottedChart'
-import { tableTransaction } from '@shared/interfaces/components/data/table/tableTransaction'
-import { dataColumn } from '@shared/interfaces/components/data/table/tablePrimeNg'
+import { dataDotted } from '@shared/interfaces/components/charts/dataDottedChart'
 
 // - Constant's Imports
 import { cookies } from '@shared/constants/cookies/cookies'
 import { CURRENCY_CODE } from '@shared/constants/global/locale/locale'
 import { APP_ROUTES } from '@shared/constants/global/routes/appRoutes'
-import { TableTransactionColumns, typetableTransaction } from '@shared/constants/global/transaction/transaction'
 
-/** Rows shown in the last movements table. */
-const LAST_MOVEMENTS: number = 8
+/** How many accounts and categories fit beside a figure; the rest are in their own section. */
+const SHOWN_ACCOUNTS: number = 3
+const SHOWN_CATEGORIES: number = 6
 
-/** Column widths, in rem: the shared ones add up to more than the card has. */
-const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
-	transactionDate: 7,
-	concept: 7.5,
-	nameCategory: 9.5,
-	nameAccount: 7.5,
-	idTransactionType: 6,
-	amount: 6
-}
+/** A figure of the row at the top: one of the month, or the balance. */
+type homeTile = Omit<kpiTile, 'key'> & { key: kpiTile['key'] | 'balance' }
 
 /**
  * Dashboard landing screen.
@@ -99,23 +98,31 @@ const COLUMN_WIDTHS: Partial<Record<typetableTransaction, number>> = {
  * debt and each card's billing cycle are derived from them without a second
  * request. The period figures come from `GET /summary` and the table from
  * `GET /transaction`; both are scoped to the month the user has selected.
+ *
+ * The design says how it is arranged: `original` is how it was born, `classic`
+ * goes from the figures to the chart, and `mosaic` is a board of small cards.
  */
 @Component({
 	selector: 'app-home',
 	standalone: true,
 	imports: [
-		RegionNameDirective,
 		CommonModule,
 		RouterLink,
 		FontAwesomeModule,
 		CardComponent,
-		CreditCardComponent,
 		FirstStepsComponent,
 		BalanceProjectionComponent,
-		DottedBarChartComponent,
+		AccountsCardComponent,
+		PaymentsCardComponent,
+		LastMovementsComponent,
+		MonthStripComponent,
+		HomeBannerComponent,
 		CategoryLabelComponent,
-		TableSimpleComponent,
-		CarouselModule,
+		MoneyFlowComponent,
+		MonthBarsComponent,
+		RingComponent,
+		SparklineComponent,
+		ThermometerComponent,
 		SkeletonModule,
 		ToastModule,
 		TooltipModule
@@ -129,14 +136,15 @@ export class HomeComponent implements OnInit, OnDestroy {
 	private readonly dataEvents: DataEventsService = inject(DataEventsService)
 	private readonly userApiService: UserAPIService = inject(UserAPIService)
 	private readonly summaryService: SummaryService = inject(SummaryService)
-	private readonly transactionService: TransactionService = inject(TransactionService)
 	private readonly accountMetrics: AccountMetricsService = inject(AccountMetricsService)
-	private readonly tableGeneratorService: TableGeneratorService = inject(TableGeneratorService)
 	private readonly cookieService: CookieService = inject(CookieService)
 	private readonly quickActions: QuickActionsService = inject(QuickActionsService)
 
 	//+================ TEMPLATE CONSTANTS ================+\\
 	public readonly currencyCode: string = CURRENCY_CODE
+
+	/** The design in use: it says how the pieces are arranged. It is changed in the settings, so here it never moves. */
+	public readonly theme: themeOption = inject(AppearanceService).theme
 
 	public readonly routes = APP_ROUTES
 
@@ -146,34 +154,23 @@ export class HomeComponent implements OnInit, OnDestroy {
 		add: faPlus,
 		goTo: faArrowRight,
 		card: faCreditCard,
-		calendar: faCalendarDay,
-		warning: faTriangleExclamation,
-		receipt: faReceipt,
-		wallet: faWallet,
 		chart: faChartColumn
 	}
 
-	/** Fixed length list so the template can repeat a skeleton four times. */
-	public readonly skeletonSlots: readonly number[] = [1, 2, 3, 4]
-
-	/**
-	 * The accounts carousel shows two cards side by side on wide screens and
-	 * drops to one below the tablet breakpoint, where two would leave each card
-	 * too narrow to read.
-	 */
-	public readonly accountsResponsive = [{ breakpoint: '768px', numVisible: 1, numScroll: 1 }]
+	/** What is done most often, one touch away. */
+	public readonly actions: readonly quickAction[] = [
+		{ icon: faMicrophone, tone: 'indigo', label: $localize`Por voz`, run: () => this.quickActions.addByVoice() },
+		{ icon: faArrowRightArrowLeft, tone: 'aqua', label: $localize`Transferir`, run: () => this.quickActions.addTransfer() },
+		{ icon: faCreditCard, tone: 'sky', label: $localize`Cuenta`, run: () => this.quickActions.addAccount() },
+		{ icon: faBullseye, tone: 'amber', label: $localize`Meta`, run: () => this.quickActions.addGoal() }
+	]
 
 	/** So the bar of a category has the same colour as its name. */
 	public readonly categoryColor = categoryColor
 
-	//+================== VIEW CHILDREN ===================+\\
-	@ViewChild('accountsCarousel') private readonly accountsCarousel?: Carousel
-	@ViewChild('paymentsCarousel') private readonly paymentsCarousel?: Carousel
-
 	//+====================== STATE =======================+\\
 	public isLoadingAccounts: boolean = true
 	public isLoadingSummary: boolean = true
-	public isLoadingTransactions: boolean = true
 
 	/** Month the whole screen is scoped to. */
 	public period!: periodRange
@@ -181,30 +178,16 @@ export class HomeComponent implements OnInit, OnDestroy {
 	public accounts: Account[] = []
 	public accountCards: dataAccountCard[] = []
 	public creditCards: creditCardStatus[] = []
-	public kpis: kpiTile[] = []
+	/** What there is today: it does not depend on the month. */
+	public balance: Pick<kpiTile, 'amount' | 'caption' | 'percent'> = { amount: 0, percent: null }
+	public accountShares: accountShare[] = []
+	public kpis: Record<monthKpi, kpiTile>
 
 	public summary: dashboardSummary | null = null
 	public categories: categoryExpense[] = []
 
-	/**
-	 * Starts empty rather than null: the chart input is required and non
-	 * nullable, and an empty series keeps the template free of null checks.
-	 */
-	public optionChartDotted: dataDottedChart = {
-		title: '',
-		showLegend: true,
-		data: {
-			labels: [],
-			barSerie: { title: $localize`Gastos`, data: [] },
-			lineSerie: { title: $localize`Ingresos`, data: [] }
-		}
-	}
-
-	public dataTable: Partial<tableTransaction>[] = []
-	public columnTable: dataColumn<typetableTransaction>[] = []
-
-	/** Slide currently shown by the payments carousel, for its "2 / 3" counter. */
-	public paymentsPage: number = 0
+	/** Empty and not null: the chart needs something to draw, and the template no checks. */
+	public flow: dataDotted = { labels: [], barSerie: { title: '', data: [] }, lineSerie: { title: '', data: [] } }
 
 	private idUser: number = 0
 
@@ -213,6 +196,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 	private readonly subscriptions: Subscription = new Subscription()
 
 	//&==================== LIFECYCLE =====================&\\
+	constructor() {
+		this.kpis = this.buildKpis()
+	}
+
 	public ngOnInit(): void {
 		this.period = buildMonthPeriod(new Date())
 
@@ -273,6 +260,18 @@ export class HomeComponent implements OnInit, OnDestroy {
 		if (this.isCurrentPeriod) return
 
 		this.shiftPeriod(1)
+	}
+
+	/**
+	 * Moves the dashboard to a month.
+	 *
+	 * @public
+	 * @param {periodRange} period - Month to show.
+	 * @returns {void}
+	 */
+	public showPeriod(period: periodRange): void {
+		this.period = period
+		this.loadPeriodData()
 	}
 
 	//&======================= DATA =======================&\\
@@ -348,78 +347,19 @@ export class HomeComponent implements OnInit, OnDestroy {
 		this.quickActions.addAccount()
 	}
 
-	//&==================== CAROUSELS =====================&\\
-	/**
-	 * PrimeNG's built in arrows are hidden by the project's carousel theme, so
-	 * navigation is driven from the card header instead. Keeping the controls
-	 * next to the heading means the user does not have to hunt for them, and it
-	 * leaves the slide itself free of overlay chrome.
-	 *
-	 * @public
-	 * @param {MouseEvent} event - Click that triggered the navigation.
-	 * @returns {void}
-	 */
-	public previousAccount(event: MouseEvent): void {
-		this.accountsCarousel?.navBackward(event)
-	}
-
-	/**
-	 * Advances the accounts carousel.
-	 *
-	 * @public
-	 * @param {MouseEvent} event - Click that triggered the navigation.
-	 * @returns {void}
-	 */
-	public nextAccount(event: MouseEvent): void {
-		this.accountsCarousel?.navForward(event)
-	}
-
-	/**
-	 * Goes back one card in the upcoming payments carousel.
-	 *
-	 * @public
-	 * @param {MouseEvent} event - Click that triggered the navigation.
-	 * @returns {void}
-	 */
-	public previousPayment(event: MouseEvent): void {
-		this.paymentsCarousel?.navBackward(event)
-	}
-
-	/**
-	 * Advances the upcoming payments carousel.
-	 *
-	 * @public
-	 * @param {MouseEvent} event - Click that triggered the navigation.
-	 * @returns {void}
-	 */
-	public nextPayment(event: MouseEvent): void {
-		this.paymentsCarousel?.navForward(event)
-	}
-
-	/**
-	 * Keeps the payments counter in step with the carousel.
-	 *
-	 * @public
-	 * @param {{ page?: number }} event - Page event emitted by the carousel.
-	 * @returns {void}
-	 */
-	public onPaymentsPage(event: { page?: number }): void {
-		this.paymentsPage = event.page ?? 0
-	}
-
-	/**
-	 * Whether a slide belongs to a credit card, so the footer shows the amount
-	 * used against the limit instead of a balance.
-	 *
-	 * @public
-	 * @param {Account} account - Account rendered in the slide.
-	 * @returns {boolean}
-	 */
-	public isCreditAccount(account: Account): boolean {
-		return this.accountMetrics.isCredit(account)
-	}
-
 	//&================= TEMPLATE HELPERS =================&\\
+	/**
+	 * How much of what came in is gone, in percent. Null when nothing came in.
+	 *
+	 * @public
+	 * @returns {number | null}
+	 */
+	public get spentPercent(): number | null {
+		const { income = 0, expense = 0 } = this.summary?.totals ?? {}
+
+		return income > 0 ? Math.round((expense / income) * 100) : null
+	}
+
 	/**
 	 * Whether a change in a KPI should read as good news.
 	 *
@@ -450,87 +390,63 @@ export class HomeComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Absolute value, so the sign can be rendered separately from the number.
+	 * The figures of the row at the top. The balance leads, unless the banner
+	 * already says it.
 	 *
 	 * @public
-	 * @param {number} value - Any number.
-	 * @returns {number}
+	 * @returns {homeTile[]}
 	 */
-	public absolute(value: number): number {
-		return Math.abs(value)
+	public get tiles(): homeTile[] {
+		const { income, expense, debt }: Record<monthKpi, kpiTile> = this.kpis
+		const month: homeTile[] = [income, { ...expense, caption: this.leftLabel }, debt]
+
+		return this.theme.hasBanner
+			? month
+			: [{ key: 'balance', icon: faWallet, label: $localize`Saldo disponible`, inverse: false, ...this.balance }, ...month]
 	}
 
 	/**
-	 * Share of the period's expenses that a category represents, as a width
-	 * percentage for its bar.
+	 * The categories where most of it went.
+	 *
+	 * @public
+	 * @returns {categoryExpense[]}
+	 */
+	public get topCategories(): categoryExpense[] {
+		return this.categories.slice(0, SHOWN_CATEGORIES)
+	}
+
+	/**
+	 * Share of the period's expenses that a category represents.
 	 *
 	 * @public
 	 * @param {categoryExpense} category - Category being rendered.
 	 * @returns {number} 0-100
 	 */
 	public categoryShare(category: categoryExpense): number {
+		const total: number = this.summary?.totals.expense ?? 0
+
+		return total > 0 ? Math.round((category.amount / total) * 100) : 0
+	}
+
+	/**
+	 * Width of the bar of a category, against the biggest one.
+	 *
+	 * @public
+	 * @param {categoryExpense} category - Category being rendered.
+	 * @returns {number} 0-100
+	 */
+	public categoryWidth(category: categoryExpense): number {
 		const largest: number = this.categories[0]?.amount ?? 0
-		if (largest <= 0) return 0
 
-		return Math.round((category.amount / largest) * 100)
-	}
-
-	/**
-	 * Path to the bank artwork for a payment card, so it carries the same logo
-	 * as the plastic in "Mis cuentas".
-	 *
-	 * @public
-	 * @param {creditCardStatus} card - Card being rendered.
-	 * @returns {string}
-	 */
-	public bankImage(card: creditCardStatus): string {
-		return `/assets/images/creditCard/${card.details.image}`
-	}
-
-	/**
-	 * Colour for the due date line of a card.
-	 *
-	 * Returns a literal class name rather than toggling classes in the template
-	 * so Tailwind's scanner always sees the full utility.
-	 *
-	 * @public
-	 * @param {creditCardStatus} card - Card being rendered.
-	 * @returns {string}
-	 */
-	public urgencyClass(card: creditCardStatus): string {
-		if (card.urgency === 'soon') return 'text-warning'
-
-		return 'text-base-color-secundary'
-	}
-
-	/**
-	 * Colour for the credit usage bar: green under half the limit, amber up to
-	 * 80 percent, red above it.
-	 *
-	 * @public
-	 * @param {creditCardStatus} card - Card being rendered.
-	 * @returns {string}
-	 */
-	public usageClass(card: creditCardStatus): string {
-		return this.accountMetrics.usageClass(card.usagePercent)
-	}
-
-	/**
-	 * Human wording for how close a card payment is.
-	 *
-	 * @public
-	 * @param {creditCardStatus} card - Card being rendered.
-	 * @returns {string}
-	 */
-	public dueLabel(card: creditCardStatus): string {
-		if (card.daysToDue === undefined) return $localize`Sin fecha de pago registrada`
-		if (card.daysToDue === 0) return $localize`Se paga hoy`
-		if (card.daysToDue === 1) return $localize`Se paga mañana`
-
-		return $localize`Faltan ${card.daysToDue} días`
+		return largest > 0 ? Math.round((category.amount / largest) * 100) : 0
 	}
 
 	//&===================== PRIVATE ======================&\\
+	/** What is left of the month, in words. */
+	private get leftLabel(): string | undefined {
+		return this.summary === null ? undefined : $localize`Te quedan ${formatMoney(this.summary.totals.net)} del periodo`
+	}
+
 	/**
 	 * Stores the accounts and recomputes everything derived from them.
 	 *
@@ -542,10 +458,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 		this.accounts = accounts
 		this.accountCards = this.accountMetrics.toAccountCards(accounts)
 		this.creditCards = this.accountMetrics.creditCards(accounts)
-		this.paymentsPage = 0
 		this.isLoadingAccounts = false
 
-		this.buildKpis()
+		this.buildBalance()
+		this.kpis = this.buildKpis()
 	}
 
 	/**
@@ -562,97 +478,125 @@ export class HomeComponent implements OnInit, OnDestroy {
 			this.summaryService.getSummary(this.period).subscribe((summary: dashboardSummary) => {
 				this.summary = summary
 				this.categories = [...summary.byCategory].sort((first: categoryExpense, second: categoryExpense) => second.amount - first.amount)
-				this.optionChartDotted = this.buildChart(summary)
+				this.flow = this.buildFlow(summary)
 				this.isLoadingSummary = false
 
-				this.buildKpis()
-			})
-		)
-
-		this.isLoadingTransactions = true
-		this.subscriptions.add(
-			this.transactionService.getTransactionsForTable(this.period, LAST_MOVEMENTS).subscribe((rows: Partial<tableTransaction>[]) => {
-				this.dataTable = rows
-				this.columnTable = this.tableGeneratorService
-					.generateColumns<tableTransaction, typetableTransaction>(rows, TableTransactionColumns)
-					.map((column: dataColumn<typetableTransaction>) => ({ ...column, width: COLUMN_WIDTHS[column.field] ?? column.width }))
-				this.isLoadingTransactions = false
+				this.kpis = this.buildKpis()
 			})
 		)
 	}
 
 	/**
-	 * Builds the KPI tiles from the accounts and, when it has arrived, the
-	 * period summary.
+	 * What there is today, and in which accounts it is.
 	 *
 	 * @private
 	 * @returns {void}
 	 */
-	private buildKpis(): void {
-		const liquid: number = this.accountMetrics.liquidBalance(this.accounts)
+	private buildBalance(): void {
+		const liquid: Account[] = this.accounts.filter((account: Account) => !this.accountMetrics.isCredit(account))
+		const amount: number = this.accountMetrics.liquidBalance(this.accounts)
+
+		this.balance = {
+			amount,
+			percent: null,
+			caption: $localize`En ${liquid.length} ${liquid.length === 1 ? $localize`cuenta` : $localize`cuentas`}, sin contar tus tarjetas`
+		}
+		this.accountShares = liquid
+			.map(({ id, name, balance }: Account) => ({
+				id,
+				name,
+				amount: balance,
+				percent: amount > 0 ? Math.max(0, Math.min(100, Math.round((balance / amount) * 100))) : 0
+			}))
+			.sort((first: accountShare, second: accountShare) => second.amount - first.amount)
+			.slice(0, SHOWN_ACCOUNTS)
+	}
+
+	/**
+	 * Builds the figures of the month from the accounts and, when it has
+	 * arrived, the period summary.
+	 *
+	 * @private
+	 * @returns {Record<monthKpi, kpiTile>}
+	 */
+	private buildKpis(): Record<monthKpi, kpiTile> {
 		const debt: number = this.accountMetrics.creditDebt(this.accounts)
 		const available: number = this.accountMetrics.creditAvailable(this.accounts)
-		const liquidAccounts: number = this.accounts.filter((account: Account) => !this.accountMetrics.isCredit(account)).length
+		const months: monthlyFlowPoint[] = this.summary?.flow ?? []
 
-		this.kpis = [
-			{
-				key: 'balance',
-				icon: faWallet,
-				label: $localize`Saldo disponible`,
-				amount: liquid,
-				caption: $localize`En ${liquidAccounts} ${liquidAccounts === 1 ? $localize`cuenta` : $localize`cuentas`}, sin contar tus tarjetas`,
-				percent: null,
-				inverse: false
-			},
-			{
+		return {
+			income: {
 				key: 'income',
 				icon: faArrowTrendUp,
 				label: $localize`Ingresos del periodo`,
 				amount: this.summary?.totals.income ?? 0,
-				caption: undefined,
 				percent: this.percentChange(this.summary?.totals.income, this.summary?.totals.previousIncome),
-				inverse: false
+				inverse: false,
+				trend: months.map(({ income }: monthlyFlowPoint) => income)
 			},
-			{
+			expense: {
 				key: 'expense',
 				icon: faArrowTrendDown,
 				label: $localize`Gastos del periodo`,
 				amount: this.summary?.totals.expense ?? 0,
-				caption: this.summary !== null ? $localize`Te quedan ${formatMoney(this.summary.totals.net)} del periodo` : undefined,
 				percent: this.percentChange(this.summary?.totals.expense, this.summary?.totals.previousExpense),
-				inverse: true
+				inverse: true,
+				trend: months.map(({ expense }: monthlyFlowPoint) => expense)
 			},
-			{
+			net: {
+				key: 'net',
+				icon: faArrowsLeftRight,
+				label: $localize`Lo que te quedó`,
+				amount: this.summary?.totals.net ?? 0,
+				caption: $localize`Mes a mes, los últimos ${months.length}`,
+				percent: null,
+				inverse: false,
+				bars: this.netBars(months)
+			},
+			debt: {
 				key: 'debt',
 				icon: faCreditCard,
 				label: $localize`Deuda en tarjetas`,
 				amount: debt,
 				caption: $localize`${formatMoney(available)} de línea disponible`,
 				percent: null,
-				inverse: true
+				inverse: true,
+				meter: debt + available > 0 ? Math.round((debt / (debt + available)) * 100) : 0
 			}
-		]
+		}
 	}
 
 	/**
-	 * Builds the income versus expense chart. A new object is returned on every
-	 * call because the chart component redraws on input change.
+	 * What was left each month as bars, each one against the biggest.
+	 *
+	 * @private
+	 * @param {monthlyFlowPoint[]} months - The months of the summary.
+	 * @returns {kpiBar[]}
+	 */
+	private netBars(months: monthlyFlowPoint[]): kpiBar[] {
+		const nets: number[] = months.map(({ income, expense }: monthlyFlowPoint) => income - expense)
+		const biggest: number = Math.max(1, ...nets.map(Math.abs))
+
+		return nets.map((net: number, index: number) => ({
+			label: `${monthLabel(parseMonthKey(months[index].month))} ${formatMoney(net)}`,
+			height: Math.round((Math.abs(net) / biggest) * 100),
+			isNegative: net < 0
+		}))
+	}
+
+	/**
+	 * Builds the figures of the income versus expense chart. A new object is
+	 * returned on every call because the chart redraws on input change.
 	 *
 	 * @private
 	 * @param {dashboardSummary} summary - Summary for the selected period.
-	 * @returns {dataDottedChart}
+	 * @returns {dataDotted}
 	 */
-	private buildChart(summary: dashboardSummary): dataDottedChart {
+	private buildFlow({ flow }: dashboardSummary): dataDotted {
 		return {
-			// the card header already carries the heading; repeating it inside the
-			// plot duplicated it on screen
-			title: '',
-			showLegend: true,
-			data: {
-				labels: summary.flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
-				barSerie: { title: $localize`Gastos`, data: summary.flow.map((point: monthlyFlowPoint) => point.expense) },
-				lineSerie: { title: $localize`Ingresos`, data: summary.flow.map((point: monthlyFlowPoint) => point.income) }
-			}
+			labels: flow.map((point: monthlyFlowPoint) => monthLabel(parseMonthKey(point.month))),
+			barSerie: { title: $localize`Gastos`, data: flow.map((point: monthlyFlowPoint) => point.expense) },
+			lineSerie: { title: $localize`Ingresos`, data: flow.map((point: monthlyFlowPoint) => point.income) }
 		}
 	}
 
@@ -664,8 +608,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 	 * @returns {void}
 	 */
 	private shiftPeriod(months: number): void {
-		this.period = buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1))
-		this.loadPeriodData()
+		this.showPeriod(buildMonthPeriod(new Date(this.period.from.getFullYear(), this.period.from.getMonth() + months, 1)))
 	}
 
 	/**

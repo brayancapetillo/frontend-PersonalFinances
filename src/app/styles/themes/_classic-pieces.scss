@@ -1,0 +1,414 @@
+/* stylelint-disable declaration-no-important */
+/* stylelint-disable selector-class-pattern */
+
+/* CLASSIC — the frame, the menu, the bar, the cards and the shared pieces of the original design */
+[data-theme='classic'] {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5 {
+		@apply font-semibold tracking-normal;
+	}
+
+	body ::placeholder {
+		color: #9ca3af;
+		opacity: 1;
+	}
+
+	.mp-field::placeholder,
+	:is(.mp-date-field, .mp-money-field) .p-inputtext::placeholder {
+		@apply text-base-color-secundary;
+	}
+
+	::-webkit-scrollbar {
+		@apply h-4 w-4;
+	}
+
+	::-webkit-scrollbar-track {
+		@apply bg-surface-section dark:bg-gray-800;
+	}
+
+	::-webkit-scrollbar-thumb {
+		@apply rounded-lg border-4 border-surface-section bg-slate-300 bg-clip-border dark:border-gray-800 dark:bg-slate-600;
+	}
+
+	/* ---------- frame ---------- */
+	.mp-shell {
+		@apply p-0;
+	}
+
+	.mp-main {
+		@apply ml-0;
+	}
+
+	.mp-content {
+		@apply px-12 py-10 max-sm:px-4 max-sm:py-6;
+
+		mask-image: none;
+	}
+
+	/* ---------- menu ---------- */
+	.mp-side {
+		@apply gap-0 bg-surface-ground px-8 py-4 shadow-np-3xl;
+	}
+
+	.mp-side-panel-main {
+		@apply gap-8;
+	}
+
+	.mp-side nav {
+		@apply overflow-visible;
+	}
+
+	.mp-side ul {
+		@apply gap-4;
+	}
+
+	.mp-brand {
+		@apply h-auto gap-4 px-0 text-xl leading-normal tracking-normal;
+	}
+
+	.mp-brand-first {
+		@apply text-primary-400;
+	}
+
+	.mp-brand-last {
+		@apply font-normal text-base-color-secundary;
+	}
+
+	/* The icon is what rises, and the open section has it lit */
+	.mp-side-link {
+		@apply h-12 gap-4 rounded-none px-0 capitalize shadow-none hover:bg-transparent;
+
+		background: none;
+	}
+
+	.mp-side-link-active {
+		@apply text-primary-400;
+	}
+
+	.mp-side-link :is(.mp-gem, .mp-side-link-out) {
+		@apply h-8 w-8 rounded text-base shadow-np-input-sm transition-all duration-300;
+	}
+
+	.mp-side-link:hover :is(.mp-gem, .mp-side-link-out),
+	.mp-side-link-active .mp-gem {
+		@apply shadow-np-input-sm-focus;
+	}
+
+	/* The photo of the user, as big as it deserves */
+	.mp-side-user {
+		@apply gap-6;
+	}
+
+	.mp-side-person {
+		@apply flex-col gap-0 px-0 text-center;
+	}
+
+	.mp-side-person app-user-avatar {
+		@apply h-28 w-28 border-4 border-surface-border shadow-np-3xl transition-all duration-300;
+	}
+
+	.mp-side-person > div {
+		@apply mt-2 w-full items-center;
+	}
+
+	.mp-own-name {
+		@apply bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text font-bold text-transparent;
+	}
+
+	.mp-side-person .mp-own-name {
+		@apply text-xl;
+	}
+
+	@media (width >= 768px) {
+		.mp-side-compact .mp-side-person app-user-avatar {
+			@apply h-14 w-14;
+		}
+
+		.mp-side-compact :is(.mp-side-link, .mp-brand, .mp-side-person) {
+			@apply justify-start;
+		}
+	}
+
+	@media (width <= 767px) {
+		.mp-side {
+			@apply left-0 top-0 h-dvh w-72 rounded-none;
+		}
+	}
+
+	/* A low window: the whole menu has to fit */
+	@media (height <= 46rem) {
+		.mp-side ul {
+			@apply gap-1;
+		}
+
+		.mp-side-link {
+			@apply h-10;
+		}
+
+		.mp-side-person app-user-avatar {
+			@apply h-16 w-16;
+		}
+
+		.mp-side-user {
+			@apply gap-2;
+		}
+	}
+
+	/* ---------- bar ---------- */
+	.mp-navbar {
+		@apply h-16 px-8 max-sm:px-4;
+	}
+
+	.mp-navbar-title.mp-navbar-title {
+		@apply text-xl font-semibold;
+	}
+
+	.mp-navbar-button {
+		@apply rounded bg-surface-ground text-lg text-base-color-secundary shadow-np-input-sm hover:text-primary-400 hover:shadow-np-input-sm-focus;
+	}
+
+	.mp-navbar-button-main {
+		@apply text-primary-400;
+	}
+
+	.mp-badge {
+		@apply text-white;
+	}
+
+	.mp-search {
+		@apply rounded bg-surface-ground shadow-np-input-sm-focus-invert outline outline-1 outline-transparent focus-within:outline-primary-400 hover:text-primary-400;
+	}
+
+	/* ---------- cards ---------- */
+	.mp-card {
+		@apply transition duration-300;
+	}
+
+	.mp-slide {
+		@apply rounded-xl;
+	}
+
+	.mp-title.mp-title {
+		@apply text-xl font-semibold text-base-color-secundary;
+	}
+
+	.mp-title-icon {
+		@apply inline text-base-color-secundary;
+	}
+
+	.mp-figure {
+		@apply normal-nums tracking-normal;
+	}
+
+	.mp-link {
+		@apply font-semibold text-base-color-secundary hover:gap-2 hover:text-primary-400;
+	}
+
+	.mp-medallion {
+		@apply text-base text-base-color-secundary;
+	}
+
+	.mp-medallion-sm {
+		@apply w-auto;
+	}
+
+	/* On its own round piece, which lights up with the card */
+	.mp-medallion-coin {
+		@apply h-8 w-8 rounded-full shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus;
+	}
+
+	.mp-medallion-lg {
+		@apply h-20 w-20 rounded-full bg-transparent text-3xl;
+	}
+
+	.mp-counters .mp-medallion:not(.mp-medallion-coin) {
+		@apply grid;
+	}
+
+	.mp-tiles {
+		@apply gap-6;
+	}
+
+	.mp-bank-card {
+		@apply rounded-lg shadow-none transition-all duration-300;
+	}
+
+	.mp-bank-logo {
+		@apply h-7 w-12 rounded-none bg-none p-0;
+	}
+
+	/* ---------- buttons ---------- */
+	.mp-button {
+		@apply bg-surface-section shadow-np-input-sm hover:translate-y-0 hover:shadow-np-input-sm-hover active:shadow-np-input-sm;
+	}
+
+	.mp-button:not([class*='font-semibold']) {
+		@apply font-normal;
+	}
+
+	.mp-button:not(.mp-button-secondary, :disabled):hover {
+		filter: none;
+	}
+
+	.mp-button-secondary {
+		@apply text-base-color-secundary;
+	}
+
+	.mp-icon-button {
+		@apply rounded-full text-base-color-secundary enabled:hover:bg-surface-section enabled:hover:text-primary-400;
+	}
+
+	&:not(.high-contrast) :is(.mp-button, .mp-icon-button, .mp-navbar-button, .mp-menu-item, .mp-popover-item):focus-visible {
+		@apply shadow-np-input-sm-focus-invert;
+	}
+
+	/* ---------- labels ---------- */
+	.mp-own-mark {
+		@apply font-semibold;
+	}
+
+	.mp-chip {
+		@apply rounded-md px-2 font-semibold uppercase tracking-wide;
+	}
+
+	.mp-label {
+		@apply font-semibold;
+	}
+
+	.mp-overline {
+		@apply uppercase tracking-wide;
+	}
+
+	.mp-key {
+		@apply rounded font-semibold;
+	}
+
+	.mp-meter {
+		@apply h-3;
+	}
+
+	/* ---------- fields ---------- */
+	.mp-field {
+		@apply rounded-xl bg-surface-ground px-3 py-2 shadow-np-input-sm-focus-invert focus:shadow-np-input-sm-focus;
+	}
+
+	.mp-field-select {
+		@apply bg-[right_0.75rem_center] pr-8;
+	}
+
+	.mp-select.p-dropdown {
+		@apply rounded-xl border-none bg-surface-ground shadow-np-input-sm-focus-invert;
+	}
+
+	.mp-select.p-dropdown.p-focus {
+		@apply shadow-np-input-sm-focus;
+	}
+
+	.mp-select .p-inputtext {
+		@apply px-3 py-2 text-base-color;
+	}
+
+	:is(.mp-date-field, .mp-money-field) .p-inputtext,
+	:is(.mp-date-field, .mp-money-field) .p-inputtext:enabled:hover {
+		@apply rounded-xl border-none bg-surface-ground text-base-color shadow-np-input-sm-focus-invert;
+	}
+
+	:is(.mp-date-field, .mp-money-field) .p-inputtext:enabled:focus {
+		@apply shadow-np-input-sm-focus;
+	}
+
+	.mp-date-field-icon {
+		@apply right-3;
+	}
+
+	.mp-amount {
+		@apply rounded-2xl;
+	}
+
+	.mp-amount .p-inputtext,
+	.mp-amount .p-inputtext:enabled:hover,
+	.mp-amount .p-inputtext:enabled:focus {
+		@apply border-none bg-transparent p-0 font-semibold text-base-color shadow-none;
+	}
+
+	/* ---------- choices ---------- */
+	.mp-segment {
+		@apply rounded-xl;
+	}
+
+	.mp-segment-option {
+		@apply rounded-lg px-3 text-xs font-semibold uppercase tracking-wide;
+	}
+
+	.mp-segment-option-active {
+		@apply shadow-np-input-sm;
+	}
+
+	.mp-tile {
+		@apply font-semibold;
+	}
+
+	.mp-tile-active,
+	.mp-tile-active:hover {
+		@apply shadow-np-input-sm-focus-invert;
+	}
+
+	.mp-menu-item {
+		@apply font-semibold;
+	}
+
+	.mp-menu-item-active,
+	.mp-menu-item-active:hover {
+		@apply shadow-np-input-sm-focus-invert;
+	}
+
+	.mp-menu-icon {
+		@apply h-8 w-8 rounded-lg shadow-np-input-sm;
+	}
+
+	.mp-popover {
+		@apply rounded-2xl;
+	}
+
+	.mp-popover-item {
+		@apply font-semibold text-base-color-secundary hover:bg-transparent hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
+	}
+
+	.mp-popover-item-active {
+		@apply bg-transparent text-primary-400 shadow-np-input-sm-focus-invert;
+	}
+
+	.mp-popover-icon {
+		@apply h-8 w-8 rounded;
+	}
+
+	.mp-popover-icon:not([class*='text-']) {
+		@apply text-inherit;
+	}
+
+	.mp-switch[aria-checked='true'] {
+		@apply bg-surface-ground bg-none;
+	}
+
+	/* ---------- calendar of the month ---------- */
+	.fc .fc-daygrid-day-number {
+		@apply bg-surface-ground text-base text-base-color-secundary shadow-np-input-sm-focus;
+	}
+
+	.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+		@apply bg-none font-normal text-primary-400;
+	}
+
+	.fc .fc-toolbar-title {
+		@apply px-4 py-1 first-letter:lowercase;
+
+		font-size: 1.25rem !important;
+	}
+
+	.fc .fc-button {
+		@apply rounded-md;
+	}
+}

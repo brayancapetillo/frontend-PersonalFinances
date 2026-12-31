@@ -22,7 +22,10 @@ import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataBar, dataDBarChart } from '@shared/interfaces/components/charts/dataDBarChart'
 
 // - Constant's Imports
-import { TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
+import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
+
+// - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
 
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
@@ -128,7 +131,7 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			BarChart,
 			CanvasRenderer
 		])
-		this.myChart = echarts.init(this.doubleBarChart.nativeElement)
+		this.myChart = echarts.init(this.doubleBarChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -198,9 +201,13 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			yAxis: [
 				{
 					type: 'value',
+					axisLabel: {
+						color: this.colors.textSecondary
+					},
 					splitLine: {
 						lineStyle: {
-							width: 0.5
+							width: 0.5,
+							color: this.colors.hasRelief ? this.colors.shadow : this.colors.shadowInset
 						}
 					}
 				}
@@ -230,7 +237,7 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			type: 'bar',
 			itemStyle: {
 				color: this.createLinearGradientBar(index),
-				borderRadius: [4, 4, 0, 0]
+				borderRadius: this.colors.hasRelief ? [4, 4, 0, 0] : [8, 8, 0, 0]
 			},
 			data: item.data
 		}))
@@ -238,19 +245,30 @@ export class DoubleBarChartComponent implements AfterViewInit, OnChanges, OnDest
 
 	/**
 	 * Creates a linear gradient for the bar colors.
-	 * The gradient is based on the provided index and cycles through a predefined set of colors.
 	 *
 	 * @private
 	 * @param {number} index - The index used to determine the gradient colors.
 	 * @returns {echarts.graphic.LinearGradient} A linear gradient configuration for the bar.
 	 */
 	private createLinearGradientBar(index: number): echarts.graphic.LinearGradient {
-		const colorBarOne: string = this.colors.primary[(index + 1) % this.colors.primary.length]
-		const colorBarOneSub: string = this.colors.primary[(index + 2) % this.colors.primary.length]
+		// The original design goes tone by tone through the accent
+		if (this.colors.hasRelief) {
+			const tone = (step: number): string => this.colors.primary[(index + step) % this.colors.primary.length]
+
+			return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+				{ offset: 0, color: tone(1) },
+				{ offset: 0.7, color: tone(1) },
+				{ offset: 1, color: tone(2) }
+			])
+		}
+
+		// The first series is the one that matters; the next ones go behind it, in the greys of the charts
+		const isMain: boolean = index === 0
+		const colorBarOne: string = isMain ? this.colors.primary[2] : GRAY_SCALE[(index + 2) % GRAY_SCALE.length]
+		const colorBarOneSub: string = isMain ? this.colors.primary[6] : GRAY_SCALE[(index + 3) % GRAY_SCALE.length]
 
 		return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
 			{ offset: 0, color: colorBarOne },
-			{ offset: 0.7, color: colorBarOne },
 			{ offset: 1, color: colorBarOneSub }
 		])
 	}

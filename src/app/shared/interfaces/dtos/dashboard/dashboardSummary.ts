@@ -90,6 +90,18 @@ export interface creditCardStatus {
 /** How close the payment due date is. Drives the colour of the card. */
 export type creditUrgency = 'soon' | 'ok' | 'unknown'
 
+/** The figures of the month in the home. */
+export type monthKpi = 'income' | 'expense' | 'net' | 'debt'
+
+/** One month of the bars of a KPI. */
+export interface kpiBar {
+	/** What it says under the pointer */
+	label: string
+	/** Against the biggest one, in percent */
+	height: number
+	isNegative: boolean
+}
+
 /** A single KPI tile at the top of the dashboard. */
 export interface kpiTile {
 	key: string
@@ -102,4 +114,8 @@ export interface kpiTile {
 	percent: number | null
 	/** True when a rise is bad news (expenses, debt) */
 	inverse: boolean
+	/** How it has been moving: a curve, a bar for each month, or a share in percent */
+	trend?: number[]
+	bars?: kpiBar[]
+	meter?: number
 }

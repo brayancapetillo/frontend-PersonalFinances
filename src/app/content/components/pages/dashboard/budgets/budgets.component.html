@@ -27,7 +27,7 @@
 			</button>
 
 			<div class="flex flex-col">
-				<h4 aria-level="2" class="first-letter:uppercase dark:!text-base-color-secundary">{{ period.label }}</h4>
+				<h4 aria-level="2" class="first-letter:uppercase classic:dark:!text-base-color-secundary">{{ period.label }}</h4>
 				<span i18n class="text-xs text-base-color-secundary">
 					{{ cards.length }} {cards.length, plural, =1 {categoría presupuestada} other {categorías presupuestadas}}
 				</span>
@@ -54,10 +54,10 @@
 	</header>
 
 	@if (isLoading) {
-		<p-skeleton height="11rem" borderRadius="0.75rem" />
-		<div class="grid grid-cols-3 gap-6 max-md:grid-cols-1">
+		<p-skeleton height="11rem" borderRadius="1rem" />
+		<div class="mp-counters grid grid-cols-3 gap-6 classic:max-md:grid-cols-1 max-sm:gap-3 classic:max-sm:gap-6">
 			@for (slot of skeletonSlots; track $index) {
-				<p-skeleton height="6.5rem" borderRadius="0.75rem" />
+				<p-skeleton height="6.5rem" borderRadius="1rem" />
 			}
 		</div>
 	} @else {
@@ -66,12 +66,12 @@
 			carries a marker at the share of the month elapsed, so the two are
 			read against each other instead of one number at a time.
 		-->
-		<app-card [customClasses]="'px-6 py-6'">
+		<app-card [customClasses]="'mp-night px-6 py-6'">
 			<div class="flex flex-wrap items-end justify-between gap-6">
 				<div class="flex min-w-0 flex-col gap-1">
 					<span i18n class="mp-overline">Gastado del plan</span>
 					<div class="flex flex-wrap items-baseline gap-2">
-						<span class="text-3xl font-semibold text-base-color">{{ pace.spent | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
+						<span class="mp-figure text-4xl classic:text-3xl">{{ pace.spent | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 						<span i18n class="text-base text-base-color-secundary">
 							de {{ pace.budgeted | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 						</span>
@@ -81,7 +81,7 @@
 
 				<div class="flex flex-col items-end gap-1">
 					<span i18n class="mp-overline">Disponible</span>
-					<span class="text-2xl font-semibold" [ngClass]="pace.available < 0 ? 'text-danger' : 'text-success'">
+					<span class="mp-figure text-2xl" [ngClass]="pace.available < 0 ? '!text-danger' : '!text-success'">
 						{{ pace.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 					</span>
 					@if (pace.daysLeft > 0 && pace.dailyAllowance > 0) {
@@ -108,14 +108,14 @@
 		</app-card>
 
 		<!-- COUNTERS — the scan: what is left, what broke, what is uncovered -->
-		<div class="grid grid-cols-3 gap-6 max-md:grid-cols-1">
+		<div class="mp-counters grid grid-cols-3 gap-6 classic:max-md:grid-cols-1 max-sm:gap-3 classic:max-sm:gap-6">
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
 						<span i18n class="mp-overline">Presupuestado</span>
 						<span class="text-xl font-semibold text-base-color">{{ pace.budgeted | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 					</div>
-					<fa-icon class="text-base-color-secundary" [icon]="icons.plan" />
+					<span class="mp-medallion"><fa-icon [icon]="icons.plan" /></span>
 				</div>
 			</app-card>
 
@@ -125,7 +125,9 @@
 						<span i18n class="mp-overline">Categorías excedidas</span>
 						<span class="text-xl font-semibold" [ngClass]="exceededCount > 0 ? 'text-danger' : 'text-base-color'">{{ exceededCount }}</span>
 					</div>
-					<fa-icon [ngClass]="exceededCount > 0 ? 'text-danger' : 'text-base-color-secundary'" [icon]="icons.exceeded" />
+					<span class="mp-medallion"
+						><fa-icon [ngClass]="exceededCount > 0 ? 'text-danger' : 'text-base-color-secundary'" [icon]="icons.exceeded"
+					/></span>
 				</div>
 			</app-card>
 
@@ -137,7 +139,9 @@
 							{{ unbudgeted.length }}
 						</span>
 					</div>
-					<fa-icon [ngClass]="unbudgeted.length > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.unbudgeted" />
+					<span class="mp-medallion"
+						><fa-icon [ngClass]="unbudgeted.length > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.unbudgeted"
+					/></span>
 				</div>
 			</app-card>
 		</div>
@@ -150,7 +154,7 @@
 						<div class="flex h-full flex-col gap-4">
 							<div class="flex items-start justify-between gap-3">
 								<div class="flex min-w-0 flex-col gap-1">
-									<h5 aria-level="3" class="truncate dark:!text-base-color-secundary">
+									<h5 aria-level="3" class="truncate classic:dark:!text-base-color-secundary">
 										<app-category-label [idCategoryType]="card.idCategoryType" [name]="card.categoryName" [isOwn]="card.isOwnCategory" />
 									</h5>
 									<span class="mp-chip self-start" [ngClass]="stateTextClass(card.state)">{{ stateLabel(card.state) }}</span>
@@ -279,7 +283,7 @@
 		@if (unbudgeted.length > 0) {
 			<app-card [customClasses]="'px-6 py-5'">
 				<div class="mb-4 flex flex-col gap-1">
-					<h5 i18n aria-level="3" class="dark:!text-base-color-secundary">Gastos sin presupuesto</h5>
+					<h5 i18n aria-level="3" class="classic:dark:!text-base-color-secundary">Gastos sin presupuesto</h5>
 					<span i18n class="text-xs text-base-color-secundary">Categorías con movimientos este mes y ningún presupuesto que las limite.</span>
 				</div>
 

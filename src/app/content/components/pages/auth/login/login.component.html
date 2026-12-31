@@ -22,7 +22,7 @@
 
 				<form class="signin__form" [formGroup]="formLogin" (submit)="login()">
 					<div class="signin__form-group signin__form-group--email">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div class="signin__icon" [ngClass]="{ 'ng-invalid-icon': formLogin.controls.email.invalid && formLogin.controls.email.touched }">
 								<fa-icon [icon]="['fas', 'envelope']"></fa-icon>
 							</div>
@@ -46,7 +46,7 @@
 					</div>
 
 					<div class="signin__form-group signin__form-group--password">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div class="signin__icon" [ngClass]="{ 'ng-invalid-icon': formLogin.controls.password.invalid && formLogin.controls.password.touched }">
 								<fa-icon [icon]="['fas', 'lock']"></fa-icon>
 							</div>
@@ -119,7 +119,7 @@
 
 				<form class="signin__form" [formGroup]="formRegister" (submit)="register()">
 					<div class="signin__form-group signin__form-group--username">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div
 								class="signin__icon"
 								[ngClass]="{ 'ng-invalid-icon': formRegister.controls.userName.invalid && formRegister.controls.userName.touched }"
@@ -146,7 +146,7 @@
 					</div>
 
 					<div class="signin__form-group signin__form-group--email">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div class="signin__icon" [ngClass]="{ 'ng-invalid-icon': formRegister.controls.email.invalid && formRegister.controls.email.touched }">
 								<fa-icon [icon]="['fas', 'envelope']"></fa-icon>
 							</div>
@@ -170,7 +170,7 @@
 					</div>
 
 					<div class="signin__form-group signin__form-group--password">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div
 								class="signin__icon"
 								[ngClass]="{ 'ng-invalid-icon': formRegister.controls.password.invalid && formRegister.controls.password.touched }"
@@ -207,7 +207,7 @@
 					</div>
 
 					<div class="signin__form-group signin__form-group--password">
-						<div class="signin__input-icon">
+						<div class="mp-attached signin__input-icon">
 							<div
 								class="signin__icon"
 								[ngClass]="{

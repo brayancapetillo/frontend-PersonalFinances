@@ -1,0 +1,386 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * The big pieces of a screen: the frame, the menu, the bar, the cards and what a
+ * card holds. Here is what every theme shares; `themes` has what each one changes.
+ *
+ * The sheets have no blur of their own: a page full of blurs is what makes a phone
+ * stutter. Only what floats over moving content has it.
+ */
+
+/* FRAME — the menu beside the page. On a phone the page takes it all */
+.mp-shell {
+	@apply relative flex h-dvh overflow-hidden md:p-4;
+}
+
+.mp-main {
+	@apply relative flex w-full min-w-0 flex-col md:ml-4;
+}
+
+/* The page fades out under the bar instead of being cut by it */
+.mp-content {
+	@apply relative flex min-h-0 flex-1 overflow-y-auto px-6 py-4 outline-none max-md:pb-28 max-sm:px-4;
+
+	mask-image: linear-gradient(to bottom, transparent 0, #000000 1rem);
+}
+
+/* SKY — what is behind the page. Each theme draws its own, or nothing */
+.mp-sky {
+	@apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+}
+
+.mp-orb,
+.mp-bubble,
+.high-contrast .mp-sky {
+	@apply hidden;
+}
+
+/* MENU */
+.mp-side {
+	@apply flex h-full shrink-0 flex-col justify-between gap-4 transition-all duration-300;
+
+	width: var(--side-width, 15rem);
+}
+
+.mp-side-panel {
+	@apply flex min-h-0 flex-col gap-2;
+}
+
+.mp-side-panel-main {
+	@apply flex-1;
+}
+
+/* Only the icons */
+@media (width >= 768px) {
+	.mp-side-compact {
+		width: var(--side-compact, 5rem);
+	}
+
+	.mp-side-compact :is(.mp-side-link, .mp-brand, .mp-side-person) {
+		@apply justify-center px-0;
+	}
+}
+
+/* On a phone it opens over the page */
+@media (width <= 767px) {
+	.mp-side {
+		@apply fixed left-3 top-3 z-50 h-[calc(100dvh_-_1.5rem)] w-64 rounded-card p-4 shadow-np-3xl;
+
+		background: var(--glass-panel);
+	}
+
+	.mp-side-compact {
+		@apply invisible -translate-x-[120%];
+	}
+}
+
+.mp-brand {
+	@apply flex h-14 shrink-0 items-center gap-3 px-3 text-lg font-semibold leading-tight tracking-tight text-base-color;
+}
+
+.mp-side-link {
+	@apply relative flex h-12 w-full shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-semibold text-base-color-secundary outline-none transition-colors duration-300 hover:bg-surface-ground hover:text-primary-400;
+}
+
+.mp-side-link-active,
+.mp-side-link-active:hover {
+	@apply shadow-np-input-sm;
+
+	background: var(--glass-lit);
+	color: var(--glass-lit-text);
+}
+
+/* A low window: the whole menu has to fit */
+@media (height <= 46rem) {
+	.mp-side-link {
+		@apply h-10;
+	}
+}
+
+html:not(.high-contrast) :is(.mp-side-link, .mp-tab, .mp-action):focus-visible {
+	box-shadow: 0 0 1.25rem var(--fill-glow);
+}
+
+/* GEM — the icon of a section or of a quick action. Iris gives it relief and a colour of its own */
+.mp-gem {
+	@apply grid w-6 shrink-0 place-items-center text-lg;
+}
+
+/* BAR */
+.mp-navbar {
+	@apply relative z-30 flex h-20 w-full shrink-0 items-center justify-between gap-4 pl-4 pr-6 max-sm:h-16 max-sm:px-4;
+}
+
+/* The name of the section. On a phone it is only heard */
+.mp-navbar-title.mp-navbar-title {
+	@apply truncate text-3xl font-medium text-base-color max-md:sr-only;
+}
+
+/* The number over an icon. The red of the dark themes is pale, and white does not read over it */
+.mp-badge {
+	@apply absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold text-white;
+}
+
+[data-theme='arctic'] .mp-badge,
+.dark .mp-badge {
+	color: #2b0b18;
+}
+
+.high-contrast body:not(.dark) .mp-badge {
+	color: #ffffff;
+}
+
+/* TAB BAR — the sections of every day, under the thumb */
+.mp-tab-bar {
+	@apply fixed inset-x-3 bottom-3 z-30 grid auto-cols-fr grid-flow-col gap-1 rounded-card p-1.5 shadow-np-3xl;
+
+	margin-bottom: env(safe-area-inset-bottom);
+	background: color-mix(in srgb, var(--my-surface-overlay), transparent 16%);
+	backdrop-filter: blur(1.25rem);
+}
+
+.mp-tab {
+	@apply flex min-w-0 flex-col items-center gap-1 rounded-[calc(var(--radius-card)_-_0.25rem)] py-1.5 text-[0.625rem] font-medium text-base-color-secundary outline-none transition-colors duration-300;
+}
+
+.mp-tab-active {
+	@apply shadow-np-input-sm;
+
+	background: var(--glass-lit);
+	color: var(--glass-lit-text);
+}
+
+/* CARD */
+.mp-card {
+	@apply overflow-hidden rounded-card shadow-np-3xl;
+
+	background: var(--glass-sheet);
+}
+
+/*
+ * NIGHT — the card that has to be found first: one or two for each screen. Only
+ * the themes that have `--night` paint it; in the others it is one more card.
+ */
+[data-theme='glass'] .mp-night,
+[data-theme='iris'] .mp-night {
+	background: var(--night);
+	color: var(--my-text-color);
+}
+
+/* SLIDE — a card inside a card */
+.mp-slide {
+	@apply flex h-full flex-col gap-4 rounded-2xl bg-surface-section p-4 shadow-np-input-sm;
+}
+
+/* TITLE — the name of a card */
+.mp-title.mp-title {
+	@apply text-base font-medium text-base-color;
+}
+
+/* Only the original design heads its cards with an icon */
+.mp-title-icon {
+	@apply hidden;
+}
+
+/* MEDALLION — the icon that heads a card or a figure, and the one of an empty state */
+.mp-medallion {
+	@apply grid shrink-0 place-items-center text-lg text-primary-400;
+}
+
+.mp-medallion-sm {
+	@apply w-5 text-base;
+}
+
+.mp-medallion-lg {
+	@apply h-20 w-20 rounded-3xl bg-surface-section text-3xl shadow-np-input-sm;
+}
+
+/* COUNTERS — small cards in a row: on a phone the figure needs the room of the icon */
+@media (width <= 639px) {
+	.mp-counters .mp-medallion {
+		@apply hidden;
+	}
+}
+
+/* TILES — the figures of the month in the classic home */
+.mp-tiles {
+	@apply grid grid-cols-1 gap-6 max-sm:gap-4 sm:grid-cols-2 xl:grid-cols-4;
+}
+
+/* Without the balance, which is already in the banner */
+.mp-tiles.mp-tiles-three {
+	@apply sm:grid-cols-3 xl:grid-cols-3;
+}
+
+/* FIGURE — an amount that is read from afar */
+.mp-figure {
+	@apply tabular-nums tracking-tight text-base-color;
+
+	font-weight: var(--weight-figure);
+}
+
+/* LINK — goes to the whole list of what a card shows a part of */
+.mp-link {
+	@apply inline-flex items-center gap-2 text-sm font-medium text-primary-400 transition-all duration-300;
+}
+
+.mp-link:hover {
+	@apply gap-3;
+}
+
+/* QUICK ACTION — an icon and its name */
+.mp-action {
+	@apply flex cursor-pointer items-center gap-2.5 rounded-[1.25rem] p-1.5 pr-4 text-sm font-medium text-base-color outline-none transition-all duration-300 hover:bg-surface-section focus-visible:bg-surface-section max-sm:w-full max-sm:flex-col max-sm:gap-1.5 max-sm:p-1.5 max-sm:text-center max-sm:text-xs;
+}
+
+/* The same one as a button of its own, with the icon over the name */
+.mp-action-tall {
+	@apply h-full min-h-24 w-full flex-col justify-center gap-3 rounded-card px-2 py-4 text-center leading-tight shadow-np-3xl hover:-translate-y-0.5 hover:text-primary-400;
+
+	background: var(--glass-sheet);
+}
+
+.mp-action-tall .mp-gem {
+	@apply text-2xl text-primary-400;
+}
+
+/*
+ * BANNER — the one piece with a picture. Its light comes from the right, where
+ * the drawing is, and the text keeps the plain side of the sheet.
+ */
+.mp-banner {
+	@apply relative overflow-hidden rounded-dialog shadow-np-3xl;
+
+	background: radial-gradient(26rem 20rem at 84% 46%, color-mix(in srgb, var(--fill-to), transparent 62%) 0%, transparent 70%), var(--glass-sheet);
+}
+
+.mp-banner-art {
+	@apply pointer-events-none absolute -bottom-6 right-4 h-[118%] w-auto xl:max-2xl:-right-14;
+}
+
+@media (width <= 639px) {
+	.mp-banner-art {
+		@apply -right-14 -top-1 bottom-auto h-44;
+	}
+}
+
+/* DAY STRIP — months or days in a row, the chosen one filled */
+.mp-strip {
+	@apply flex items-stretch gap-2 rounded-3xl bg-surface-ground p-1.5;
+}
+
+.mp-strip-item {
+	@apply flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl bg-surface-section px-3 py-2 text-xs text-base-color-secundary shadow-np-input-sm outline-none transition-all duration-300 hover:bg-surface-hover hover:text-primary-400 focus-visible:shadow-np-input-sm-focus;
+}
+
+.mp-strip-item strong {
+	@apply text-base font-semibold leading-tight text-base-color first-letter:uppercase;
+}
+
+.mp-strip-item-active,
+.mp-strip-item-active:hover {
+	background: linear-gradient(var(--fill-angle), var(--fill-from), var(--fill-to));
+	box-shadow: 0 0.625rem 1.25rem -0.5rem var(--fill-glow);
+	color: var(--fill-text);
+}
+
+.mp-strip-item-active strong {
+	color: inherit;
+}
+
+/* SHARE — how much of the whole each thing is */
+.mp-share {
+	@apply h-1.5 w-full overflow-hidden rounded-full;
+
+	background: var(--data-rest);
+}
+
+.mp-share-value {
+	@apply block h-full rounded-full transition-all duration-500;
+}
+
+/* The biggest one, the second and the third */
+.mp-share-0 {
+	background: var(--data-main);
+}
+
+.mp-share-1 {
+	background: var(--data-soft);
+}
+
+.mp-share-2 {
+	background: var(--glow);
+}
+
+/* KEY — the colour of a serie beside its name */
+.mp-key-dot {
+	@apply h-2 w-2 rounded-full;
+
+	background: var(--data-main);
+}
+
+.mp-key-dot-rest {
+	background: var(--data-rest);
+}
+
+/* LOG — the last movements, each one with the colour of what it was for */
+.mp-log {
+	@apply flex flex-col gap-1;
+}
+
+.mp-log-item {
+	@apply flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-300 hover:bg-surface-section;
+}
+
+/* The colour at the beginning of a row */
+.mp-log-mark {
+	@apply h-7 w-1.5 shrink-0 rounded-full;
+}
+
+/* SPARK — the line of a small chart */
+.mp-spark {
+	stroke: var(--data-main);
+	stroke-width: 2.25;
+}
+
+/* EQUALIZER — one bar for each month, side by side, over what the tallest one takes */
+.mp-equalizer {
+	@apply flex h-20 items-end justify-between gap-2;
+}
+
+.mp-equalizer-bar {
+	@apply min-h-1 max-w-7 flex-1 rounded-[0.1875rem];
+
+	background: linear-gradient(to top, var(--data-main), var(--data-soft));
+}
+
+/* It left less than nothing */
+.mp-equalizer-bar-negative {
+	background: linear-gradient(to top, var(--color-danger), color-mix(in srgb, var(--color-danger), #ffffff 45%));
+}
+
+/* BANK CARD — always dark, because the logos of the banks are white */
+.mp-bank-card {
+	@apply relative overflow-hidden rounded-[1.25rem];
+
+	background: var(--bank-card, linear-gradient(140deg, #2b3350 0%, #3f4a70 60%, #5a6690 100%));
+	box-shadow:
+		inset 0 0 0 1px #ffffff4d,
+		inset 0 1px 0 #ffffff80;
+}
+
+/* The logo of a bank away from its card keeps the colour of the card behind */
+.mp-bank-logo {
+	@apply h-9 w-16 shrink-0 rounded-xl object-contain px-2 py-1;
+
+	background: var(--bank-card, linear-gradient(140deg, #2b3350, #5a6690));
+}
+
+/* Whoever asks the system for less transparency gets solid sheets */
+@media (prefers-reduced-transparency: reduce) {
+	:root[data-theme] body {
+		--glass-plate: var(--my-surface-overlay);
+		--glass-sheet: var(--my-surface-overlay);
+		--my-surface-section: var(--my-surface-overlay);
+	}
+}

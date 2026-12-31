@@ -12,10 +12,9 @@ export const JOB_FREQUENCIES: ReadonlyArray<{ value: jobFrequency; label: string
 	{ value: 'weekly', label: $localize`Cada semana` }
 ]
 
-/** What the form starts with when the user schedules their payroll. Every value can be changed before saving. */
+/** What the form starts with when the user schedules their payroll. The amount is always for them to write. */
 export const PAYROLL_TEMPLATE = {
 	name: $localize`Nómina`,
-	amount: 11980,
 	frequency: 'semimonthly',
 	advanceWeekend: true,
 	/** Name of its category in the catalogue, which is seeded in English. */

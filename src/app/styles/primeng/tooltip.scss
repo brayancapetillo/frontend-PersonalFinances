@@ -11,7 +11,7 @@
  * label just landed in the document flow as plain text.
  *
  * This file supplies both halves: the structural rules PrimeNG expects, and a
- * neumorphic skin. The directive toggles `display: inline-block` when it shows
+ * skin of the menus. The directive toggles `display: inline-block` when it shows
  * the tooltip, so the `display: none` below is what keeps it hidden at rest.
  */
 
@@ -37,8 +37,7 @@
 }
 
 /*
- * No pointer. A border triangle is a hard flat edge, and against a soft
- * neumorphic shadow it reads as a glitch rather than as part of the pill.
+ * No pointer: it would be the only hard edge on the screen.
  */
 .p-tooltip-arrow {
 	display: none;
@@ -47,11 +46,10 @@
 /* ---------- skin ---------- */
 
 /*
- * A raised pill in the same surface as the cards: the tooltip reads as another
- * object lifted off the background rather than a flat black box pasted on top.
+ * A solid pill in the tone of the menus: it is read over anything on the page.
  */
 .p-tooltip .p-tooltip-text {
-	@apply rounded-lg bg-surface-section px-3 py-1.5 text-sm font-medium leading-snug text-base-color shadow-np-xl;
+	@apply rounded-lg bg-surface-overlay px-3 py-1.5 text-sm font-medium leading-snug text-base-color shadow-np-xl;
 
 	white-space: pre-line;
 	word-break: break-word;

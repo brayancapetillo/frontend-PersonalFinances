@@ -1601,10 +1601,25 @@
   resolved "https://registry.yarnpkg.com/@eslint/js/-/js-8.57.1.tgz#de633db3ec2ef6a3c89e2f19038063e8a122e2c2"
   integrity sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==
 
+"@fontsource-variable/figtree@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/figtree/-/figtree-6.0.1.tgz#26f891b993fc4f8fcf6389120edc4f7c38823e2c"
+  integrity sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw==
+
+"@fontsource-variable/hanken-grotesk@^6.0.2":
+  version "6.0.2"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/hanken-grotesk/-/hanken-grotesk-6.0.2.tgz#12766786da00b1ed24a2080cce08292c498d04aa"
+  integrity sha512-+Gfh8xjP4Tn5gUDwGA10Bi/eA15Wr31ywQFbDasXr15nxsHOnLVivy6BghXwZvsNLNP+L2t4HVSi4igkV0nxdA==
+
+"@fontsource-variable/roboto@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/roboto/-/roboto-6.0.1.tgz#da6517594a02fa473da31d2ab70b8894a09b07e8"
+  integrity sha512-WGlSZKgDzoDUWBGtNLfuSSK3o9/cnVaMZpemDB54dbIzfTWCsD2br4nfwMK5SsiQBgwb8JolusfxA/GWCN+iIw==
+
 "@fontsource/source-sans-pro@^5.1.0":
-  version "5.1.0"
-  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-pro/-/source-sans-pro-5.1.0.tgz#17f39585dcfe9726effae887d1200b2fa8b8861a"
-  integrity sha512-GJijHmnPKwA1G8MqUVOZzbIW8jLBFsJGugAb5/IikvTHHmLp+pJy+g8EhyWbfR8pI04i/EStzW0AzOv0KQEhzg==
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-pro/-/source-sans-pro-5.3.1.tgz#56331e1fddd3586e00b10366505aeb3caf7aef0d"
+  integrity sha512-9MhzXLh4F7fvldvvZtswkujFgMFLkIo0W9bYSps4KO2mpWLzSmSwQbFNt03ePyOO3kTCw+kwSk6hmv9yXWV+Jg==
 
 "@fortawesome/angular-fontawesome@^0.15.0":
   version "0.15.0"

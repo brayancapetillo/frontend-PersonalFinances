@@ -1,0 +1,26 @@
+/* stylelint-disable selector-class-pattern */
+:host {
+	@apply block;
+}
+
+circle {
+	@apply transition-all duration-700;
+
+	fill: none;
+	stroke-linecap: round;
+}
+
+.mp-ring-track {
+	stroke: var(--my-surface-hover);
+	stroke-width: 11;
+}
+
+.mp-ring-value {
+	stroke: var(--data-main);
+	stroke-width: 11;
+}
+
+.mp-ring-rest {
+	stroke: var(--glow);
+	stroke-width: 6;
+}

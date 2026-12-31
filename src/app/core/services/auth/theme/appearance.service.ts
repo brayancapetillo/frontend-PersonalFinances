@@ -3,10 +3,10 @@ import { inject, Injectable } from '@angular/core'
 import { BehaviorSubject, Observable } from 'rxjs'
 
 // - Interface's Imports
-import { accentName, accentOption, appearance } from '@shared/interfaces/appearance/appearance'
+import { accentName, accentOption, appearance, themeName, themeOption } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
-import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
+import { ACCENT_SHADES, ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES, THEMES } from '@shared/constants/global/appearance/appearance'
 import { cookies } from '@shared/constants/cookies/cookies'
 
 // - Service's Imports
@@ -14,7 +14,7 @@ import { ThemeService } from '@core/services/auth/theme/theme.service'
 import { CookieService } from 'ngx-cookie-service'
 
 /**
- * Accent colour, text size, motion and whether the theme follows the system.
+ * Design, accent colour, text size, motion and whether the theme follows the system.
  *
  * `ThemeService` keeps owning light and dark, which the navbar switch also
  * changes. This one only decides when the system is the one choosing, and
@@ -69,6 +69,16 @@ export class AppearanceService {
 	}
 
 	/**
+	 * What the design in use changes besides its colours.
+	 *
+	 * @public
+	 * @returns {themeOption}
+	 */
+	public get theme(): themeOption {
+		return THEMES.find(({ name }: themeOption) => name === this.current.theme) ?? THEMES[0]
+	}
+
+	/**
 	 * Changes some preferences: applies them, remembers them and tells everyone.
 	 *
 	 * @public
@@ -116,8 +126,10 @@ export class AppearanceService {
 	 */
 	private apply(value: appearance): void {
 		const root: HTMLElement = document.documentElement
-		const color: string | undefined = ACCENTS.find((option: accentOption) => option.name === value.accent)?.color
+		const isOwn: boolean = value.accent === DEFAULT_APPEARANCE.accent
+		const color: string | undefined = isOwn ? undefined : ACCENTS.find((option: accentOption) => option.name === value.accent)?.color
 
+		root.dataset['theme'] = value.theme
 		root.style.fontSize = `${value.fontSize}px`
 		root.classList.toggle('reduce-motion', value.reduceMotion)
 		root.classList.toggle('high-contrast', value.highContrast)
@@ -126,10 +138,11 @@ export class AppearanceService {
 		for (const { shade, mix, amount } of ACCENT_SHADES) {
 			const property: string = `--color-primary-${shade}`
 
-			// The gold palette was tuned by hand in styles.scss: removing the override brings it back untouched
-			if (value.accent === 'gold') root.style.removeProperty(property)
+			// The palette of each theme was tuned by hand: removing the override brings it back untouched
+			if (isOwn) root.style.removeProperty(property)
 			else root.style.setProperty(property, `color-mix(in srgb, ${color}, ${mix} ${amount}%)`)
 		}
+		this.themeService.paintStatusBar()
 	}
 
 	/**
@@ -143,10 +156,12 @@ export class AppearanceService {
 		try {
 			const saved: Partial<appearance> = JSON.parse(this.cookieService.get(cookies.appearance) || '{}')
 			const accent: accentName | undefined = ACCENTS.find((option: accentOption) => option.name === saved.accent)?.name
+			const theme: themeName | undefined = THEMES.find((option: themeOption) => option.name === saved.theme)?.name
 			const fontSize: number = Number(saved.fontSize)
 
 			return {
 				followSystem: saved.followSystem === true,
+				theme: theme ?? DEFAULT_APPEARANCE.theme,
 				accent: accent ?? DEFAULT_APPEARANCE.accent,
 				fontSize: FONT_SIZES.some(({ value }) => value === fontSize) ? fontSize : DEFAULT_APPEARANCE.fontSize,
 				// Until the user decides, what the system asks for

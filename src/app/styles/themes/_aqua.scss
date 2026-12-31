@@ -1,0 +1,222 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * Aqua: soft sheets over an ice blue backdrop, a banner with the balance, and
+ * blue that turns into aqua in what is filled.
+ */
+
+:root[data-theme='aqua'] {
+	/* shape */
+	--side-width: 16rem;
+	--font-family: 'Figtree Variable', sans-serif;
+	--weight-light: 400;
+	--weight-medium: 600;
+	--weight-figure: 600;
+	--radius-lg: 0.75rem;
+	--radius-xl: 1rem;
+	--radius-2xl: 1.5rem;
+	--radius-control: 9999px;
+	--radius-card: 1.5rem;
+	--radius-dialog: 2rem;
+	--fill-angle: 100deg;
+
+	/* the card of a bank */
+	--bank-card: radial-gradient(16rem 12rem at 92% 0%, #7fe3ea8c 0%, transparent 70%),
+		radial-gradient(14rem 10rem at 0% 100%, #2f7fd06b 0%, transparent 70%), linear-gradient(135deg, #0f3b74 0%, #1a66a6 58%, #1c8ea6 100%);
+
+	/* the accent of the theme: the primary palette changes when another one is chosen */
+	--accent-own: #0b6c82;
+
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-own);
+
+	/* info */
+	--color-success: #0a7558;
+	--color-warning: #8f5a00;
+	--color-danger: #c02b48;
+	--color-info: #1b69b0;
+	--color-help: #6a3fc4;
+
+	/* text */
+	--my-text-color: #0c2748;
+	--my-text-color-secondary: #44597c;
+
+	/* background: sheets of glass over the backdrop, and one solid tone for what floats over the page */
+	--my-surface-ground: #2f62a314;
+	--my-surface-section: #ffffff75;
+	--my-surface-card: #ffffff75;
+	--my-surface-overlay: #edf4fd;
+	--my-surface-border: #ffffffd9;
+	--my-surface-hover: #ffffffb3;
+	--my-maskbg: #0c274866;
+	--my-highlight-bg: #ffffffb3;
+
+	/* glass; its base is also the colour of the status bar of a phone */
+	--glass-base: #c4d8f3;
+	--glass-backdrop: radial-gradient(60rem 40rem at 88% -8%, #f3f8ff 0%, transparent 62%),
+		radial-gradient(48rem 40rem at 4% 104%, #8fb4e4 0%, transparent 66%), radial-gradient(40rem 34rem at 68% 78%, #bfe6ee 0%, transparent 64%),
+		linear-gradient(168deg, #b9d1f1 0%, #d6e4f7 46%, #c1d5f1 100%);
+	--glass-sheet: linear-gradient(152deg, #ffffffc2 0%, #ffffff66 46%, #ffffff8a 100%);
+	--glass-panel: linear-gradient(160deg, #e9f1fc 0%, #d3e2f6 58%, #d3e9f3 100%);
+	--glass-lit: linear-gradient(150deg, #ffffff 0%, #d3f3f6 100%);
+	--glass-edge: #ffffffd9;
+	--glass-shine: #ffffff;
+
+	/* The filled button and whatever is chosen */
+	--fill-from: #155896;
+	--fill-to: #0f7f94;
+	--fill-text: #ffffff;
+	--fill-glow: #12879c73;
+
+	/* shadows */
+	--shadow-color: #ffffffb3;
+	--shadow-color-inset: #1c4a8538;
+
+	.dark {
+		/* info */
+		--color-success: #5fe3b6;
+		--color-warning: #ffd071;
+		--color-danger: #ff9fb0;
+		--color-info: #86c5ff;
+		--color-help: #c5b1ff;
+
+		/* text */
+		--my-text-color: #f0f6ff;
+		--my-text-color-secondary: #adc5e6;
+
+		/* background */
+		--my-surface-ground: #020f2559;
+		--my-surface-section: #b5d5ff1a;
+		--my-surface-card: #b5d5ff1a;
+		--my-surface-overlay: #113564;
+		--my-surface-border: #b9d8ff2e;
+		--my-surface-hover: #b5d5ff2b;
+		--my-highlight-bg: #b5d5ff2b;
+
+		/* glass */
+		--glass-base: #082247;
+		--glass-backdrop: radial-gradient(56rem 38rem at 86% -6%, #2f6cb3 0%, transparent 62%),
+			radial-gradient(48rem 40rem at 6% 106%, #0d6b86 0%, transparent 62%), radial-gradient(38rem 30rem at 58% 62%, #17508f 0%, transparent 66%),
+			linear-gradient(168deg, #0a2d5c 0%, #0c3568 46%, #041a38 100%);
+		--glass-sheet: linear-gradient(152deg, #cbe2ff33 0%, #a9ceff14 46%, #a9ceff21 100%);
+		--glass-panel: linear-gradient(160deg, #164075 0%, #0d2f5e 58%, #0c3a62 100%);
+		--glass-lit: linear-gradient(150deg, #c4ecff4d 0%, #6fdcea3d 100%);
+		--glass-edge: #c4deff33;
+		--glass-shine: #dcecff52;
+		--fill-from: #8bd3ea;
+		--fill-to: #b3f0ee;
+		--fill-text: #06284e;
+		--fill-glow: #7fe0ea4d;
+
+		/* shadows */
+		--shadow-color: #dcecff1f;
+		--shadow-color-inset: #010c1f8c;
+	}
+
+	:is(body, .mp-night) {
+		@include glass-depth;
+	}
+
+	/* data: what comes in and what goes out, and the light behind them */
+	body {
+		--data-main: #14799b;
+		--data-soft: #5fb9d0;
+		--data-rest: #ffffff;
+		--data-income: #0f7f94;
+		--data-expense: #2b62b8;
+		--glow: #7fdbe4;
+		--glass-lit-text: var(--color-primary-400);
+	}
+
+	body.dark {
+		--data-main: #55c1d6;
+		--data-soft: #9be4ee;
+		--data-income: #6fdbe5;
+		--data-expense: #86b6ff;
+		--glow: #3fc3d3;
+	}
+
+	/*
+	 * The palette of the accent it ships with. Choosing another one writes the same
+	 * variables on the root element, and then these have to stay out of the way.
+	 */
+	&:not([style*='--color-primary-400']) body {
+		--color-primary-50: #eefafb;
+		--color-primary-100: #d2f1f4;
+		--color-primary-200: #1791a6;
+		--color-primary-300: #11869b;
+		--color-primary-400: var(--accent-own);
+		--color-primary-500: #0a5f7a;
+		--color-primary-600: #155896;
+		--color-primary-700: #124877;
+		--color-primary-800: #0e3a62;
+		--color-primary-900: #0b2d4e;
+		--color-primary-950: #061a30;
+	}
+
+	&:not([style*='--color-primary-400']) body.dark {
+		--color-primary-200: #c0f3f4;
+		--color-primary-300: #94e7ec;
+		--color-primary-400: #6fdbe5;
+		--color-primary-500: #55c1d6;
+		--color-primary-600: #5aa9e0;
+	}
+
+	/* With another accent the filled button takes it, dark enough for its white text, and so does what is lit */
+	&[style*='--color-primary-400'] body {
+		--glass-lit: linear-gradient(150deg, #ffffff 0%, color-mix(in srgb, var(--accent-base), #ffffff 82%) 100%);
+		--fill-from: color-mix(in srgb, var(--accent-base), #0c2748 58%);
+		--fill-to: color-mix(in srgb, var(--accent-base), #0c2748 38%);
+		--fill-glow: color-mix(in srgb, var(--accent-base), transparent 60%);
+	}
+
+	&[style*='--color-primary-400'] body.dark {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 30%);
+		--glass-lit: linear-gradient(150deg, #dcecff40 0%, color-mix(in srgb, var(--accent-base), transparent 66%) 100%);
+		--fill-from: color-mix(in srgb, var(--accent-base), #ffffff 34%);
+		--fill-to: color-mix(in srgb, var(--accent-base), #ffffff 58%);
+	}
+}
+
+[data-theme='aqua'] {
+	@media (width >= 768px) {
+		.mp-side {
+			@apply rounded-[2rem] p-4 shadow-np-3xl;
+
+			background: var(--glass-sheet);
+		}
+	}
+
+	.mp-side-user {
+		@apply rounded-2xl bg-surface-ground p-2;
+	}
+
+	.mp-side-compact .mp-side-user {
+		@apply bg-transparent px-0;
+	}
+
+	.mp-brand-last {
+		@apply text-primary-400;
+	}
+
+	.mp-main {
+		@apply md:ml-2;
+	}
+
+	/* The icon of a figure, on its own small sheet */
+	.mp-medallion {
+		@apply h-10 w-10 rounded-2xl bg-surface-section shadow-np-input-sm;
+	}
+
+	.mp-medallion-sm {
+		@apply h-8 w-8 rounded-xl text-sm;
+	}
+
+	.mp-medallion-lg {
+		@apply h-20 w-20 text-3xl;
+	}
+
+	.mp-title.mp-title {
+		@apply text-lg font-semibold;
+	}
+}

@@ -1,6 +1,6 @@
 <form class="flex flex-col gap-6 pb-6 pt-2" (ngSubmit)="confirm()">
 	@if (usesDictation) {
-		<div class="flex items-center gap-4 rounded-xl p-4 shadow-np-input-sm-focus-invert">
+		<div class="flex items-center gap-4 rounded-xl bg-surface-ground p-4 shadow-np-input-sm-focus-invert">
 			<span class="mp-popover-icon text-primary-400"><fa-icon class="flex" [icon]="icons.listen" /></span>
 			<div class="flex min-w-0 flex-col gap-1">
 				<span i18n class="text-sm font-semibold text-base-color">Dicta con tu teclado</span>
@@ -61,7 +61,7 @@
 	</div>
 
 	@if (fields.length > 0) {
-		<div class="flex flex-col gap-3 rounded-xl p-4 shadow-np-input-sm-focus-invert" aria-live="polite">
+		<div class="flex flex-col gap-3 rounded-xl bg-surface-ground p-4 shadow-np-input-sm-focus-invert" aria-live="polite">
 			<span i18n class="mp-overline">Esto entendí</span>
 			<dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
 				@for (field of fields; track field.label) {

@@ -1,7 +1,7 @@
 /**
- * Greys of the charts, from the lightest to the darkest.
+ * Neutral tones of the charts, for every theme, from the lightest to the darkest.
  *
- * They are the only colours defined here: the rest live in `styles.scss` and
+ * They are the only colours defined here: the rest live in `styles/themes` and
  * the charts read them through `ThemeColorsService`.
  */
 export const GRAY_SCALE: readonly string[] = [
@@ -18,5 +18,6 @@ export const GRAY_SCALE: readonly string[] = [
 	'#24252d'
 ]
 
-/** Raised look of the chart tooltips. They are part of the page, so they can use its variables. */
-export const TOOLTIP_SHADOW: string = 'box-shadow: -0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset)'
+/** Look of the chart tooltips. They are part of the page, so they can use its variables. */
+export const TOOLTIP_SHADOW: string =
+	'border-radius: var(--tip-radius, 0.75rem); box-shadow: var(--tip-depth, 0 1rem 2rem -0.75rem var(--shadow-color-inset))'

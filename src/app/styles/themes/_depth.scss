@@ -1,0 +1,36 @@
+/*
+ * DEPTH — how a piece leaves the page, for the shadows of `tailwind.config.js`.
+ *
+ * They are written on the body and again on a night card, because a variable that
+ * holds others takes the ones of the place where it is written.
+ */
+
+/* Glass: a light edge and a lit upper rim draw the sheet, and it floats more or less */
+@mixin glass-depth {
+	--rim: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-shine);
+	--np-xl: var(--rim), 0 0.75rem 1.5rem -0.75rem var(--shadow-color-inset);
+	--np-2xl: var(--rim), 0 1rem 2rem -0.75rem var(--shadow-color-inset);
+	--np-3xl: var(--rim), 0 1.5rem 2.5rem -1.25rem var(--shadow-color-inset);
+	--np-input-sm: var(--rim), 0 0.5rem 1rem -0.5rem var(--shadow-color-inset);
+	--np-input-sm-hover: var(--rim), 0 0.875rem 1.5rem -0.5rem var(--shadow-color-inset);
+	--np-input-sm-focus: var(--rim), 0 0.25rem 1.25rem 0 var(--fill-glow);
+	--np-input-sm-focus-invert: inset 0 0 0 1px var(--glass-edge), inset 0 0.125rem 0.375rem 0 var(--shadow-color-inset);
+}
+
+/* Relief: the same surface pushed out or pressed in, with light from one corner and shade in the other */
+@mixin relief-depth {
+	--np-xl: -0.5rem -0.5rem 1.25rem 0 var(--shadow-color), 0.5rem 0.5rem 1.25rem 0 var(--shadow-color-inset),
+		inset -0.125rem -0.125rem 0.125rem 0 var(--shadow-color-inset), inset 0.125rem 0.125rem 0.125rem var(--shadow-color);
+	--np-2xl: -0.75rem -0.75rem 1.5rem 0 var(--shadow-color), 0.75rem 0.75rem 1.5rem 0 var(--shadow-color-inset),
+		inset -0.125rem -0.125rem 0.25rem 0 var(--shadow-color-inset), inset 0.125rem 0.125rem 0.25rem var(--shadow-color);
+	--np-3xl: -1rem -1rem 1.75rem 0 var(--shadow-color), 1rem 1rem 1.75rem 0 var(--shadow-color-inset),
+		inset -0.25rem -0.25rem 0.5rem 0 var(--shadow-color-inset), inset 0.25rem 0.25rem 0.5rem var(--shadow-color);
+	--np-input-sm: -0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset),
+		0.25rem 0.25rem 0.5rem 0 transparent inset, -0.125rem -0.125rem 0.25rem 0 transparent inset;
+	--np-input-sm-hover: -0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset),
+		0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset) inset, -0.125rem -0.125rem 0.25rem 0 transparent inset;
+	--np-input-sm-focus: -0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset),
+		0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset) inset, -0.25rem -0.25rem 0.5rem 0 var(--shadow-color) inset;
+	--np-input-sm-focus-invert: 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset), 0.125rem 0.125rem 0.125rem 0 var(--shadow-color-inset) inset,
+		-0.25rem -0.25rem 0.5rem 0 var(--shadow-color) inset;
+}
