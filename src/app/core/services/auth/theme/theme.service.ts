@@ -68,6 +68,19 @@ export class ThemeService {
 	}
 
 	/**
+	 * The status bar of a phone takes the colour of the page, so the application
+	 * reaches the top of the screen.
+	 *
+	 * @public
+	 * @returns {void}
+	 */
+	public paintStatusBar(): void {
+		const color: string = getComputedStyle(document.body).getPropertyValue('--glass-base').trim()
+
+		if (color !== '') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+	}
+
+	/**
 	 * Toggles the dark theme CSS class and adds transition classes to the document body.
 	 * @param {boolean} isDarkTheme - True to enable dark theme, false to disable it.
 	 * @private
@@ -77,6 +90,7 @@ export class ThemeService {
 		const htmlBody = document.body
 		htmlBody.classList.add(...this.transitionClasses)
 		htmlBody.classList.toggle('dark', isDarkTheme)
+		this.paintStatusBar()
 	}
 
 	/**
