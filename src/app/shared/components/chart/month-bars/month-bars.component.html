@@ -1,0 +1,12 @@
+<ul class="flex h-full items-stretch gap-1" i18n-aria-label aria-label="Ingresos y gastos por mes">
+	@for (month of months; track month.label) {
+		<li class="flex min-w-0 flex-1 flex-col items-center gap-2" [title]="month.description">
+			<span class="sr-only">{{ month.description }}</span>
+			<span class="flex w-full flex-1 items-end justify-center gap-1" aria-hidden="true">
+				<span class="mp-month-bar"><span class="mp-month-value mp-month-in" [style.height.%]="month.income"></span></span>
+				<span class="mp-month-bar"><span class="mp-month-value mp-month-out" [style.height.%]="month.expense"></span></span>
+			</span>
+			<span class="truncate text-xs text-base-color-secundary" aria-hidden="true">{{ month.label }}</span>
+		</li>
+	}
+</ul>
