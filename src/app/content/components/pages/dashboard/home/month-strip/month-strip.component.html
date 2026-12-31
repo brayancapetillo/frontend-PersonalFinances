@@ -1,0 +1,15 @@
+<div class="mp-strip" role="group" i18n-aria-label aria-label="Mes">
+	@for (month of months; track month.from.getTime(); let index = $index) {
+		<button
+			type="button"
+			class="mp-strip-item"
+			[ngClass]="{ 'mp-strip-item-active': isSelected(month), 'max-sm:hidden': index < months.length - 4 }"
+			[attr.aria-pressed]="isSelected(month)"
+			[attr.aria-label]="month.label"
+			(click)="chosen.emit(month)"
+		>
+			<strong>{{ month.from | date: 'LLL' }}</strong>
+			<span>{{ month.from | date: 'y' }}</span>
+		</button>
+	}
+</div>
