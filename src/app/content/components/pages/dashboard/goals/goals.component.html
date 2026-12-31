@@ -13,7 +13,7 @@
 	<!-- HEADER — the count on the left, the one primary action on the right -->
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex flex-col">
-			<h4 i18n aria-level="2" class="dark:!text-base-color-secundary">Metas de ahorro</h4>
+			<h4 i18n aria-level="2" class="classic:dark:!text-base-color-secundary">Metas de ahorro</h4>
 			<span class="text-xs text-base-color-secundary">
 				<span i18n>{{ summary.active }} {summary.active, plural, =1 {meta en curso} other {metas en curso}}</span>
 				@if (summary.achieved > 0) {
@@ -29,10 +29,10 @@
 	</header>
 
 	@if (isLoading) {
-		<p-skeleton height="10rem" borderRadius="0.75rem" />
-		<div class="grid grid-cols-3 gap-6 max-md:grid-cols-1">
+		<p-skeleton height="10rem" borderRadius="1rem" />
+		<div class="mp-counters grid grid-cols-3 gap-6 classic:max-md:grid-cols-1 max-sm:gap-3 classic:max-sm:gap-6">
 			@for (slot of skeletonSlots; track $index) {
-				<p-skeleton height="6.5rem" borderRadius="0.75rem" />
+				<p-skeleton height="6.5rem" borderRadius="1rem" />
 			}
 		</div>
 	} @else {
@@ -40,12 +40,12 @@
 			HEADLINE — what every open goal needs per month, together. This is the
 			figure that translates a set of deadlines into a saving habit.
 		-->
-		<app-card [customClasses]="'px-6 py-6'">
+		<app-card [customClasses]="'mp-night px-6 py-6'">
 			<div class="flex flex-wrap items-end justify-between gap-6">
 				<div class="flex min-w-0 flex-col gap-1">
 					<span i18n class="mp-overline">Para cumplir todo a tiempo</span>
 					<div class="flex flex-wrap items-baseline gap-2">
-						<span class="text-3xl font-semibold text-base-color">
+						<span class="mp-figure text-4xl classic:text-3xl">
 							{{ summary.requiredMonthly | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
 						</span>
 						<span i18n class="text-base text-base-color-secundary">al mes</span>
@@ -62,7 +62,7 @@
 
 				<div class="flex flex-col items-end gap-1 max-sm:items-start">
 					<span i18n class="mp-overline">Ahorrado</span>
-					<span class="text-2xl font-semibold text-success">{{ summary.saved | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
+					<span class="mp-figure text-2xl !text-success">{{ summary.saved | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}</span>
 					<span i18n class="text-xs text-base-color-secundary">
 						de {{ summary.target | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} objetivo
 					</span>
@@ -80,14 +80,14 @@
 		</app-card>
 
 		<!-- COUNTERS — the scan -->
-		<div class="grid grid-cols-3 gap-6 max-md:grid-cols-1">
+		<div class="mp-counters grid grid-cols-3 gap-6 classic:max-md:grid-cols-1 max-sm:gap-3 classic:max-sm:gap-6">
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
 						<span i18n class="mp-overline">En curso</span>
 						<span class="text-xl font-semibold text-base-color">{{ summary.active }}</span>
 					</div>
-					<fa-icon class="text-base-color-secundary" [icon]="icons.goal" />
+					<span class="mp-medallion"><fa-icon [icon]="icons.goal" /></span>
 				</div>
 			</app-card>
 
@@ -99,7 +99,9 @@
 							{{ summary.achieved }}
 						</span>
 					</div>
-					<fa-icon [ngClass]="summary.achieved > 0 ? 'text-success' : 'text-base-color-secundary'" [icon]="icons.achieved" />
+					<span class="mp-medallion"
+						><fa-icon [ngClass]="summary.achieved > 0 ? 'text-success' : 'text-base-color-secundary'" [icon]="icons.achieved"
+					/></span>
 				</div>
 			</app-card>
 
@@ -109,7 +111,9 @@
 						<span i18n class="mp-overline">Atrasadas</span>
 						<span class="text-xl font-semibold" [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color'">{{ summary.atRisk }}</span>
 					</div>
-					<fa-icon [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.atRisk" />
+					<span class="mp-medallion"
+						><fa-icon [ngClass]="summary.atRisk > 0 ? 'text-warning' : 'text-base-color-secundary'" [icon]="icons.atRisk"
+					/></span>
 				</div>
 			</app-card>
 		</div>
@@ -122,7 +126,7 @@
 						<div class="flex h-full flex-col gap-4">
 							<div class="flex items-start justify-between gap-3">
 								<div class="flex min-w-0 flex-col gap-1">
-									<h5 aria-level="3" class="truncate dark:!text-base-color-secundary">{{ card.name }}</h5>
+									<h5 aria-level="3" class="truncate classic:dark:!text-base-color-secundary">{{ card.name }}</h5>
 									<span class="mp-chip self-start" [ngClass]="stateTextClass(card.state)">{{ stateLabel(card.state) }}</span>
 									@if (card.goal.idAccount) {
 										<span class="flex min-w-0 items-center gap-2 text-xs text-base-color-secundary">
