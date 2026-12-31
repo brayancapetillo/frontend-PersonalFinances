@@ -1,0 +1,89 @@
+:root {
+	/*
+	 * The original design has its own, in its file.
+	 *
+	 * High contrast, chosen in the settings screen or asked for by the system. The colours that are read as text
+	 * go down to a tone that can be read on the light surface; on the dark one only the grey needs it.
+	 */
+	&[data-theme]:not([data-theme='classic']).high-contrast body {
+		@include glass-depth;
+
+		color-scheme: light;
+
+		--my-text-color: #0d0e22;
+		--my-text-color-secondary: #2b2f52;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #000000 60%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #000000 62%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #000000 66%);
+		--my-highlight-text-color: var(--color-primary-400);
+		--my-surface-section: #ffffff;
+		--my-surface-ground: #e4e6f6;
+		--my-surface-overlay: #ffffff;
+		--glass-base: #ffffff;
+		--glass-backdrop: none;
+		--glass-sheet: #ffffff;
+		--glass-plate: #ffffff;
+		--glass-panel: #ffffff;
+		--glow: var(--color-primary-400);
+		--night: #0d0e22;
+		--data-main: var(--color-primary-400);
+		--data-soft: #5d6288;
+		--data-rest: #15173a;
+		--data-income: #0b6b72;
+		--data-expense: var(--color-primary-400);
+		--surface: #ffffff;
+		--fill-text: #ffffff;
+		--glass-lit-text: #0d0e22;
+		--glass-lit: #ffffff;
+		--glass-edge: #4d5280;
+		--my-surface-border: #4d5280;
+		--my-surface-hover: #d6daf0;
+		--fill-from: var(--color-primary-400);
+		--fill-to: var(--color-primary-400);
+		--color-success: #05603c;
+		--color-warning: #7a4d00;
+		--color-danger: #a81f1f;
+		--color-info: #075985;
+		--color-help: #5b21b6;
+	}
+
+	&[data-theme]:not([data-theme='classic']).high-contrast body.dark {
+		color-scheme: dark;
+
+		--my-text-color: #ffffff;
+		--my-text-color-secondary: #dfe2fa;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #ffffff 45%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 35%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #ffffff 30%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #ffffff 25%);
+		--my-surface-section: #0d0e22;
+		--my-surface-ground: #262a55;
+		--my-surface-overlay: #0d0e22;
+		--glass-base: #0d0e22;
+		--glass-sheet: #0d0e22;
+		--glass-plate: #0d0e22;
+		--glass-panel: #0d0e22;
+		--fill-text: #0d0e22;
+		--data-rest: #ffffff;
+		--data-income: #7fe3e8;
+		--surface: #0d0e22;
+		--glass-lit-text: #ffffff;
+		--glass-lit: #262a55;
+		--glass-edge: #b9bee6;
+		--my-surface-border: #b9bee6;
+		--my-surface-hover: #34396d;
+		--color-success: #4ade80;
+		--color-warning: #fcd34d;
+		--color-danger: #ffb4b4;
+		--color-info: #7dd3fc;
+		--color-help: #c4b5fd;
+	}
+
+	/* The one that is filled keeps the text of its fill, whatever its theme does with the others */
+	&[data-theme]:not([data-theme='classic']).high-contrast .mp-navbar-button-main {
+		color: var(--fill-text);
+	}
+}
