@@ -18,6 +18,7 @@ import { dataDottedChart } from '@shared/interfaces/components/charts/dataDotted
 import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
 // - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
 import { formatMoney } from '@shared/utils/format/money'
 
 // - Service's Imports
@@ -119,7 +120,7 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			CanvasRenderer,
 			UniversalTransition
 		])
-		this.myChart = echarts.init(this.dottedBarChart.nativeElement)
+		this.myChart = echarts.init(this.dottedBarChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -226,7 +227,8 @@ export class DottedBarChartComponent implements AfterViewInit, OnChanges, OnDest
 			showAllSymbol: true,
 			symbol: 'emptyCircle',
 			symbolSize: 10,
-			itemStyle: { color: this.colors.textSecondary },
+			lineStyle: { width: this.colors.hasRelief ? 2 : 3 },
+			itemStyle: { color: this.colors.line },
 			data: this.optionChartDotted.data.lineSerie.data
 		}
 	}
