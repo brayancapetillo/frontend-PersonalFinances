@@ -12,7 +12,7 @@ p-calendar {
 
 /* A raised card that floats over the page, like the menus */
 .p-datepicker {
-	@apply rounded-2xl bg-surface-section p-4 text-base-color-secundary shadow-np-3xl;
+	@apply rounded-2xl bg-surface-overlay p-4 text-base-color-secundary shadow-np-3xl;
 }
 
 .p-datepicker:not(.p-datepicker-inline) {
@@ -63,7 +63,7 @@ p-calendar {
 
 .p-datepicker .p-monthpicker .p-monthpicker-month,
 .p-datepicker .p-yearpicker .p-yearpicker-year {
-	@apply flex w-full cursor-pointer items-center justify-center rounded-xl px-2 py-2 text-sm transition-all duration-300 first-letter:uppercase;
+	@apply flex w-full cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-sm transition-all duration-300 first-letter:uppercase;
 }
 
 /* DAYS */
@@ -98,13 +98,20 @@ p-calendar {
 	content: '';
 }
 
-/* Raised under the pointer, pressed in when chosen */
+/* Lit under the pointer, filled when chosen */
 .p-datepicker:not(.p-disabled) :is(td > span, .p-monthpicker-month, .p-yearpicker-year):not(.p-highlight, .p-disabled):hover {
-	@apply text-primary-400 shadow-np-input-sm;
+	@apply bg-surface-section text-primary-400 shadow-np-input-sm;
 }
 
 .p-datepicker :is(td > span, .p-monthpicker-month, .p-yearpicker-year).p-highlight {
-	@apply font-semibold text-primary-400 shadow-np-input-sm-focus-invert;
+	@apply font-semibold;
+
+	background: linear-gradient(140deg, var(--fill-from), var(--fill-to));
+	color: var(--fill-text);
+}
+
+.p-datepicker table td.p-datepicker-today > span.p-highlight::after {
+	background: var(--fill-text);
 }
 
 .p-datepicker :is(td > span, button, .p-monthpicker-month, .p-yearpicker-year):focus-visible {
@@ -117,12 +124,12 @@ p-calendar {
 }
 
 .p-datepicker .p-datepicker-buttonbar .p-button {
-	@apply cursor-pointer rounded-lg border-none bg-transparent px-3 py-1.5 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
+	@apply cursor-pointer rounded-full border-none bg-transparent px-3 py-1.5 text-sm font-semibold text-primary-400 transition-all duration-300 hover:bg-surface-ground;
 }
 
 .p-disabled,
 .p-disabled * {
-	@apply text-slate-300 dark:text-slate-700;
+	@apply opacity-60;
 }
 
 .p-datepicker .p-timepicker {
