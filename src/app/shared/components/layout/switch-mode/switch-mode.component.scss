@@ -21,7 +21,7 @@
 		}
 
 		&--moon {
-			@apply top-8 text-indigo-800;
+			@apply top-8 text-[color:var(--moon,var(--color-primary-400))];
 		}
 	}
 
@@ -55,7 +55,7 @@
 		}
 
 		&--moon {
-			@apply scale-0 text-indigo-800;
+			@apply scale-0 text-[color:var(--moon,var(--color-primary-400))];
 		}
 	}
 
