@@ -11,6 +11,7 @@ import { HeatmapChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
 
 // - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
 import { monthNames, weekdayNames } from '@shared/utils/date/date'
 
 // - Constant's Imports
@@ -118,7 +119,7 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 	 */
 	private initializeChart(): void {
 		echarts.use([TitleComponent, GridComponent, CalendarComponent, TooltipComponent, VisualMapComponent, HeatmapChart, CanvasRenderer])
-		this.myChart = echarts.init(this.heatMapChart.nativeElement)
+		this.myChart = echarts.init(this.heatMapChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -267,8 +268,8 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 			coordinateSystem: 'calendar',
 			data: this.optionChartHeatMap.map((item: dataHeatMapChart) => [item.date, item.value]),
 			itemStyle: {
-				borderRadius: 4,
-				borderColor: this.colors.shadowInset,
+				borderRadius: this.colors.hasRelief ? 4 : 6,
+				borderColor: this.colors.hasRelief ? this.colors.shadowInset : this.colors.surface,
 				borderWidth: 0.5,
 				shadowBlur: 4,
 				shadowColor: 'rgba(0, 0, 0, 0)'
@@ -310,13 +311,18 @@ export class HeatMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
 	/**
 	 * Generates the color range for the heatmap based on the current theme.
-	 * Uses a grayscale palette, adjusting for light and dark themes.
+	 * It goes from what is closest to the card to what stands out the most, through the
+	 * accent or, in the original design, through the greys.
 	 *
 	 * @private
 	 * @returns {string[]} Array of color values for the heatmap.
 	 */
 	private getColorRange(): string[] {
-		return this.colors.isDark ? GRAY_SCALE.slice(GRAY_SCALE.length / 2, GRAY_SCALE.length).reverse() : GRAY_SCALE.slice(0, GRAY_SCALE.length / 2)
+		const half: number = GRAY_SCALE.length / 2
+
+		if (this.colors.hasRelief) return this.colors.isDark ? GRAY_SCALE.slice(half).reverse() : GRAY_SCALE.slice(0, half)
+
+		return this.colors.isDark ? this.colors.primary.slice(2, 9).reverse() : this.colors.primary.slice(1, 8)
 	}
 
 	/**
