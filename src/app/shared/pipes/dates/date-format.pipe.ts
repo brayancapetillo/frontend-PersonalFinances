@@ -28,6 +28,7 @@ export class DateFormatPipe implements PipeTransform {
 	 * @returns {string}
 	 */
 	public transform(value: string | Date | number, format: keyof typeof FORMATS = 'dateTime'): string {
-		return new Date(value).toLocaleString(APP_LOCALE, FORMATS[format])
+		// In a narrow column the line breaks before the hour, and not between it and its `p.m.`
+		return new Date(value).toLocaleString(APP_LOCALE, FORMATS[format]).replace(/(:\d\d) /, '$1\u00a0')
 	}
 }
