@@ -8,6 +8,7 @@ import { SidebarComponent } from '@shared/components/layout/sidebar/sidebar.comp
 import { UnsavedChangesDialogComponent } from '@shared/components/layout/unsaved-changes-dialog/unsaved-changes-dialog.component'
 import { UpdateNoticeComponent } from '@shared/components/layout/update-notice/update-notice.component'
 import { NavbarComponent } from '@shared/components/layout/navbar/navbar.component'
+import { TabBarComponent } from '@shared/components/layout/tab-bar/tab-bar.component'
 
 // - Constant's Imports
 import { DASHBOARD_SECTIONS } from '@shared/constants/global/dashboard/dashboardSections'
@@ -35,7 +36,7 @@ import { SyncService } from '@core/services/offline/sync.service'
 @Component({
 	selector: 'app-dashboard',
 	standalone: true,
-	imports: [SidebarComponent, NavbarComponent, UnsavedChangesDialogComponent, UpdateNoticeComponent, RouterOutlet],
+	imports: [SidebarComponent, NavbarComponent, TabBarComponent, UnsavedChangesDialogComponent, UpdateNoticeComponent, RouterOutlet],
 	templateUrl: './dashboard.component.html',
 	styleUrl: './dashboard.component.scss'
 })
