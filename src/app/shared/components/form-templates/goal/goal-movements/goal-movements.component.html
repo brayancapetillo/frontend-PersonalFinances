@@ -108,7 +108,7 @@
 		} @else {
 			<ul class="flex max-h-[40dvh] flex-col gap-3 overflow-y-auto rounded-xl p-3 shadow-np-input-sm-focus-invert">
 				@for (row of rows; track row.key) {
-					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-2 shadow-np-input-sm">
+					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-surface-section px-3 py-2 shadow-np-input-sm">
 						<div class="flex min-w-0 flex-1 flex-col">
 							<span class="break-words text-sm font-semibold text-base-color">{{ row.title }}</span>
 							<span class="text-xs text-base-color-secundary">{{ row.date | date: 'mediumDate' }}</span>
