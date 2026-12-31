@@ -1,0 +1,46 @@
+<app-card class="block h-full" [customClasses]="'p-5 flex flex-col gap-3 classic:px-6 classic:py-4 classic:gap-6'">
+	<div class="flex items-center justify-between gap-2">
+		<div class="flex items-center gap-2">
+			<fa-icon class="mp-title-icon" [icon]="icons.receipt" />
+			<h4 i18n aria-level="2" class="mp-title">Últimos movimientos</h4>
+		</div>
+		<a [routerLink]="routes.transactions" class="mp-link"> <ng-container i18n>Ver todos</ng-container> <fa-icon [icon]="icons.goTo" /> </a>
+	</div>
+
+	@if (isLoading) {
+		<p-skeleton width="100%" height="18rem" />
+	} @else if (view === 'table' && rows.length > 0) {
+		<app-table-simple [dataTable]="rows" [columns]="columns" class="w-full" />
+	} @else if (movements.length > 0) {
+		<!-- As tall as the card beside it, and the rest is reached by scrolling -->
+		<div class="relative min-h-72 flex-1">
+			<ul class="mp-log pr-2 lg:absolute lg:inset-0 lg:overflow-y-auto">
+				@for (movement of movements; track movement.id) {
+					<li class="mp-log-item">
+						<span class="mp-log-mark" [style.background-color]="categoryColor(movement.idCategoryType)" aria-hidden="true"></span>
+						<div class="flex min-w-0 flex-1 flex-col">
+							<span class="truncate text-sm text-base-color">{{ nameOf(movement) }}</span>
+							<span class="truncate text-xs text-base-color-secundary"
+								>{{ movement.transactionDate | date: 'd MMM' }}, {{ movement.accountName }}</span
+							>
+						</div>
+						<span class="shrink-0 text-sm font-medium tabular-nums" [ngClass]="movement.isIncome ? 'text-success' : 'text-base-color'"
+							>{{ movement.isIncome ? '+' : '-' }}{{ movement.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span
+						>
+					</li>
+				}
+			</ul>
+		</div>
+	} @else {
+		<div class="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+			<div class="mp-medallion mp-medallion-lg classic:h-16 classic:w-16 classic:text-2xl">
+				<fa-icon [icon]="icons.receipt" />
+			</div>
+			<p i18n class="text-base-color-secundary">No hay movimientos en {{ period.label }}.</p>
+			<button type="button" (click)="addTransaction()" class="mp-button flex items-center gap-2 classic:font-semibold">
+				<fa-icon [icon]="icons.add" />
+				<ng-container i18n>Registrar el primero</ng-container>
+			</button>
+		</div>
+	}
+</app-card>
