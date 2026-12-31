@@ -1,0 +1,178 @@
+/* stylelint-disable selector-class-pattern */
+
+/* CLASSIC — fields, lists, tables and dialogs of PrimeNG in the original design */
+[data-theme='classic'] {
+	/* ---------- fields ---------- */
+	.p-inputtext {
+		@apply rounded-md border-2 border-solid border-surface-border bg-surface-section px-3 py-2 text-base-color-secundary shadow-np-input-sm;
+	}
+
+	.p-inputtext:enabled:hover {
+		@apply bg-surface-section shadow-np-input-sm-hover;
+	}
+
+	.p-inputtext:enabled:focus {
+		@apply bg-surface-section shadow-np-input-sm-focus;
+	}
+
+	.p-dropdown {
+		@apply rounded-md border-2 border-solid border-surface-border;
+	}
+
+	.p-dropdown .p-inputtext {
+		@apply border-none bg-transparent shadow-none;
+	}
+
+	/* The icon is the raised edge of its field, and sinks with it */
+	.mp-attached,
+	.mp-attached:focus-within {
+		@apply rounded-none bg-transparent text-base-color-secundary shadow-none;
+	}
+
+	.mp-attached-icon,
+	.signin__icon {
+		@apply w-10 min-w-10 rounded-l-md border-2 border-r-0 border-surface-border bg-surface-section shadow-np-input-sm;
+	}
+
+	.mp-attached:focus-within > :first-child {
+		@apply text-base-color shadow-np-input-sm-focus;
+	}
+
+	.mp-attached :is(input.p-inputtext, .p-dropdown) {
+		@apply rounded-l-none bg-surface-section shadow-np-input-sm;
+	}
+
+	.mp-attached :is(input.p-inputtext, .p-dropdown .p-inputtext),
+	.mp-attached :is(input.p-inputtext, .p-dropdown .p-inputtext):is(:hover, :enabled:hover, :enabled:focus) {
+		@apply pl-3;
+	}
+
+	.mp-attached :is(input.p-inputtext, .p-dropdown):hover {
+		@apply bg-surface-section shadow-np-input-sm-hover;
+	}
+
+	.mp-attached :is(input.p-inputtext:enabled:focus, .p-dropdown.p-focus) {
+		@apply bg-surface-section shadow-np-input-sm-focus;
+	}
+
+	.p-password-panel {
+		@apply top-12 rounded-md border-2 border-solid border-surface-border p-3 shadow-np-input-sm;
+	}
+
+	.p-password-panel .p-password-meter {
+		@apply rounded-md bg-surface-border;
+	}
+
+	.container-cbox.container-cbox {
+		@apply rounded-md border-2 border-surface-border shadow-np-input-sm hover:shadow-np-input-sm-hover;
+	}
+
+	.container-cbox.container-cbox .checkmark-p {
+		@apply rounded;
+	}
+
+	/* ---------- lists ---------- */
+	.p-dropdown-panel .p-dropdown-filter {
+		@apply rounded-xl border-none bg-surface-ground shadow-np-input-sm-focus-invert;
+	}
+
+	:is(.p-dropdown-panel .p-dropdown-items .p-dropdown-item, .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item):not(.p-disabled):is(
+			:hover,
+			.p-focus
+		) {
+		@apply bg-transparent text-primary-400 shadow-np-input-sm;
+	}
+
+	:is(.p-dropdown-panel .p-dropdown-items .p-dropdown-item, .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-item).p-highlight {
+		@apply font-semibold shadow-np-input-sm-focus-invert;
+	}
+
+	.p-datepicker :is(td > span, .p-monthpicker-month, .p-yearpicker-year).p-highlight {
+		@apply shadow-np-input-sm-focus-invert;
+	}
+
+	.p-datepicker :is(.p-monthpicker-month, .p-yearpicker-year) {
+		@apply rounded-xl;
+	}
+
+	.p-datepicker .p-datepicker-buttonbar .p-button {
+		@apply rounded-lg text-base-color-secundary hover:bg-transparent hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
+	}
+
+	.p-disabled,
+	.p-disabled * {
+		@apply text-slate-300 opacity-100 dark:text-slate-700;
+	}
+
+	/* ---------- tables ---------- */
+	.p-datatable .p-datatable-thead > tr > th {
+		@apply py-1 text-base text-slate-700 dark:text-slate-200;
+	}
+
+	.p-column-filter-menu-button {
+		@apply rounded-md dark:text-white/80;
+	}
+
+	.p-datatable .p-datatable-tbody > tr {
+		@apply text-base-color-secundary hover:text-slate-700 dark:hover:text-primary-400;
+	}
+
+	.p-datatable .p-datatable-tbody > tr > td {
+		@apply py-2;
+	}
+
+	@media (width >= 640px) {
+		.p-datatable .p-datatable-tbody > tr > td {
+			@apply shadow-none;
+		}
+
+		.p-datatable .p-datatable-tbody > tr:hover > td {
+			@apply bg-transparent;
+		}
+
+		.p-datatable .p-datatable-tbody > tr > td.sticky {
+			@apply bg-surface-section;
+		}
+	}
+
+	.p-tag {
+		@apply rounded px-2 transition-all duration-300 hover:shadow-np-input-sm-hover;
+	}
+
+	.p-progressbar {
+		@apply rounded-md bg-surface-section shadow-np-input-sm;
+	}
+
+	.p-progressbar .p-progressbar-value {
+		@apply bg-slate-500;
+	}
+
+	/* ---------- dialogs and notices ---------- */
+	.p-component-overlay {
+		@apply bg-black/20 backdrop-blur-[2px];
+	}
+
+	.p-dialog {
+		@apply shadow-np-input-sm;
+	}
+
+	.p-dialog .p-dialog-header .p-dialog-title {
+		@apply text-2xl font-semibold;
+	}
+
+	.p-dialog .p-dialog-header-icons .p-dialog-header-icon {
+		@apply rounded-full focus-visible:shadow-np-input-sm-focus-invert;
+	}
+
+	.p-toast .p-toast-message {
+		@apply rounded-md border border-solid border-surface-border shadow-np-input-sm backdrop-blur-[1.5px];
+	}
+
+	.p-toast .p-toast-message .p-toast-message-content {
+		@apply border border-solid border-surface-border p-3;
+	}
+
+	.p-toast .p-toast-message .p-toast-icon-close {
+		@apply hover:bg-transparent hover:shadow-np-input-sm;
+	}
+}
