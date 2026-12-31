@@ -1,0 +1,30 @@
+/* stylelint-disable selector-class-pattern */
+:host {
+	@apply relative block h-full;
+}
+
+/* Drawn as gradients and not blurred: it costs nothing to a phone */
+.mp-waves-light {
+	@apply absolute -inset-4;
+
+	opacity: var(--waves-light, 1);
+	background:
+		radial-gradient(
+				closest-side,
+				color-mix(in srgb, var(--glow), transparent 12%) 0%,
+				color-mix(in srgb, var(--glow), transparent 55%) 48%,
+				transparent 100%
+			)
+			62% 0% / 46% 92% no-repeat,
+		radial-gradient(
+				closest-side,
+				color-mix(in srgb, var(--data-main), transparent 22%) 0%,
+				color-mix(in srgb, var(--data-main), transparent 66%) 50%,
+				transparent 100%
+			)
+			96% 78% / 38% 84% no-repeat;
+}
+
+:host-context(.high-contrast) .mp-waves-light {
+	display: none;
+}
