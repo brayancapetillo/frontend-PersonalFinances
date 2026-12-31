@@ -1,0 +1,26 @@
+/* stylelint-disable selector-class-pattern */
+:host {
+	@apply block;
+}
+
+/* Each bar over the height of the tallest month, so all of them can be compared */
+.mp-month-bar {
+	@apply flex h-full w-2.5 flex-col justify-end overflow-hidden rounded-[0.1875rem] bg-surface-section;
+}
+
+.mp-month-value {
+	@apply block w-full rounded-[0.1875rem] transition-all duration-700;
+}
+
+.mp-month-in {
+	background: linear-gradient(to top, color-mix(in srgb, var(--data-rest), transparent 30%), var(--data-rest));
+}
+
+.mp-month-out {
+	background: linear-gradient(to top, var(--data-main), var(--data-soft));
+}
+
+/* The month of today is the one with the colour */
+li:last-child .mp-month-out {
+	background: linear-gradient(to top, var(--data-main), var(--glow));
+}
