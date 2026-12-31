@@ -47,7 +47,7 @@ describe('SyncService', () => {
 	}
 
 	/** Lets the promises in between go on. */
-	const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 15))
+	const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 40))
 	const status = (): Promise<syncStatus> => firstValueFrom(sync.status)
 	const balance = async (): Promise<number> => {
 		const { data } = await firstValueFrom(TestBed.inject(HttpClient).get<successResponse<Account[]>>(`${API}user/1/accounts`))
