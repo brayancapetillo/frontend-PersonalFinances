@@ -243,7 +243,7 @@ export class ScheduledJobsComponent implements OnInit, OnDestroy {
 		this.form.reset({
 			isIncome: true,
 			name: isPayroll ? PAYROLL_TEMPLATE.name : '',
-			amount: isPayroll ? PAYROLL_TEMPLATE.amount : 0,
+			amount: 0,
 			idAccount: account.id,
 			idCategory: isPayroll ? (this.categories.find((item: category) => item.name === catalogLabel(PAYROLL_TEMPLATE.categoryName))?.id ?? 0) : 0,
 			idTransactionType: this.types[0]?.id ?? 0,
