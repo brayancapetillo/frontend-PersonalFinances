@@ -1,6 +1,4 @@
-<div
-	class="flex h-48 min-h-48 flex-col justify-between rounded-lg bg-gradient-to-br from-slate-200 to-slate-400 p-4 transition-all duration-300 dark:from-zinc-800 dark:to-zinc-900"
->
+<div class="mp-bank-card flex h-48 min-h-48 flex-col justify-between p-5 classic:p-4">
 	<div
 		class="flex items-center"
 		[ngClass]="{
@@ -17,8 +15,14 @@
 	</div>
 	<div class="relative flex items-center justify-between">
 		<div class="absolute bottom-0 flex flex-col">
-			<div class="text-xs uppercase text-slate-50 dark:text-slate-200">{{ dataAccountCard.accountType?.name }}</div>
-			<div class="-mt-2 w-full text-base uppercase text-white dark:text-slate-200">{{ dataAccountCard.name }}</div>
+			<div class="text-xs text-white/80 classic:uppercase classic:text-slate-50 classic:dark:text-slate-200">
+				{{ dataAccountCard.accountType?.name }}
+			</div>
+			<div
+				class="w-full text-lg font-semibold leading-tight text-white classic:-mt-2 classic:text-base classic:font-normal classic:uppercase classic:dark:text-slate-200"
+			>
+				{{ dataAccountCard.name }}
+			</div>
 		</div>
 		<img class="absolute bottom-0 right-0 w-[4.5rem]" [src]="getImageCardIssuer()" alt="" />
 	</div>
