@@ -13,7 +13,7 @@ import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 import { ThemeService } from '@core/services/auth/theme/theme.service'
 
 /**
- * The colours of `styles.scss`, for the charts and whatever else draws on a
+ * The colours of the theme in use, for the charts and whatever else draws on a
  * canvas, where a CSS variable means nothing.
  *
  * They are read again when the theme or the accent changes, so a colour is
@@ -36,7 +36,7 @@ export class ThemeColorsService {
 		this.appearanceService.appearance,
 		fromEvent(window, 'load').pipe(startWith(null))
 	]).pipe(
-		map(([isDark]) => this.read(isDark)),
+		map(() => this.read()),
 		shareReplay({ bufferSize: 1, refCount: true })
 	)
 
@@ -45,20 +45,20 @@ export class ThemeColorsService {
 	 * Reads every colour from the document.
 	 *
 	 * @private
-	 * @param {boolean} isDark - Whether the dark theme is on.
 	 * @returns {themeColors}
 	 */
-	private read(isDark: boolean): themeColors {
+	private read(): themeColors {
 		// Under the body, because the variables of the dark theme hang from it
 		const probe: HTMLElement = document.body.appendChild(document.createElement('span'))
 		const color = (variable: string): string => this.resolve(probe, variable)
 
 		const colors: themeColors = {
-			isDark,
+			// Whatever makes the page dark, not only the theme
+			isDark: getComputedStyle(document.body).colorScheme !== 'light',
 			text: color('--my-text-color'),
 			textSecondary: color('--my-text-color-secondary'),
 			highlight: color('--my-highlight-text-color'),
-			surface: color('--my-surface-section'),
+			surface: color('--my-surface-overlay'),
 			shadow: color('--shadow-color'),
 			shadowInset: color('--shadow-color-inset'),
 			success: color('--color-success'),
@@ -66,6 +66,11 @@ export class ThemeColorsService {
 			danger: color('--color-danger'),
 			info: color('--color-info'),
 			help: color('--color-help'),
+			line: color('--data-line'),
+			gauge: color('--data-gauge'),
+			hasRelief: getComputedStyle(document.body).getPropertyValue('--data-relief').trim() === '1',
+			income: color('--data-income'),
+			expense: color('--data-expense'),
 			primary: ACCENT_SHADES.map(({ shade }: { shade: number }) => color(`--color-primary-${shade}`))
 		}
 
@@ -75,8 +80,9 @@ export class ThemeColorsService {
 	}
 
 	/**
-	 * Value of a variable as `#rrggbb`. The browser works it out: a variable may
-	 * hold another one, or a mix of two colours.
+	 * Value of a variable as `#rrggbb`, or `#rrggbbaa` when it lets something
+	 * through. The browser works it out: a variable may hold another one, or a mix
+	 * of two colours.
 	 *
 	 * @private
 	 * @param {HTMLElement} probe - Element used to read it.
@@ -92,9 +98,9 @@ export class ThemeColorsService {
 		const channels: string[] = value.match(/\d*\.?\d+(e-?\d+)?/g) ?? []
 
 		return `#${channels
-			.slice(0, 3)
-			.map((channel: string) =>
-				Math.round(Number(channel) * scale)
+			// The fourth one is the transparency, which goes from 0 to 1 in both cases
+			.map((channel: string, index: number) =>
+				Math.round(Number(channel) * (index === 3 ? 255 : scale))
 					.toString(16)
 					.padStart(2, '0')
 			)
