@@ -1,0 +1,123 @@
+<app-card class="block h-full" [customClasses]="'p-5 classic:px-6 classic:py-4'">
+	<div class="flex h-full flex-col">
+		<div class="flex items-center justify-between gap-2">
+			<div class="flex items-center gap-2">
+				<fa-icon class="mp-title-icon" [icon]="icons.wallet" />
+				<h4 i18n aria-level="2" class="mp-title">Mis cuentas</h4>
+			</div>
+
+			<div class="flex items-center gap-2">
+				@if (cards.length > 1) {
+					<span i18n class="hidden text-sm text-base-color-secundary classic:inline"
+						>{{ cards.length }} {cards.length, plural, =1 {cuenta} other {cuentas}
+					}</span>
+					<button
+						type="button"
+						(click)="previous($event)"
+						i18n-pTooltip
+						pTooltip="Anterior"
+						i18n-aria-label
+						aria-label="Anterior"
+						tooltipPosition="bottom"
+						class="mp-icon-button mp-icon-button-sm"
+					>
+						<fa-icon [icon]="icons.previous" />
+					</button>
+					<button
+						type="button"
+						(click)="next($event)"
+						i18n-pTooltip
+						pTooltip="Siguiente"
+						i18n-aria-label
+						aria-label="Siguiente"
+						tooltipPosition="bottom"
+						class="mp-icon-button mp-icon-button-sm"
+					>
+						<fa-icon [icon]="icons.next" />
+					</button>
+				}
+				<button
+					type="button"
+					(click)="addAccount()"
+					i18n-pTooltip
+					pTooltip="Agregar cuenta"
+					i18n-aria-label
+					aria-label="Agregar cuenta"
+					tooltipPosition="left"
+					class="mp-icon-button mp-icon-button-sm"
+				>
+					<fa-icon [icon]="icons.add" />
+				</button>
+			</div>
+		</div>
+
+		<div class="mt-4 flex flex-1 flex-col">
+			@if (isLoading) {
+				<p-skeleton width="100%" height="12rem" />
+			} @else {
+				<ng-template #accountSlide let-account>
+					<div class="h-full px-1 py-1 classic:px-3 classic:py-2">
+						<div [ngClass]="visible > 1 ? 'mp-slide classic:gap-3 classic:p-3' : 'flex h-full flex-col gap-4'">
+							<app-credit-card [dataAccountCard]="account" />
+
+							<div class="flex items-end justify-between gap-3 px-1">
+								@if (isCreditAccount(account)) {
+									<div class="flex min-w-0 flex-col">
+										<span i18n class="mp-overline">Usado</span>
+										<span class="truncate text-lg font-semibold text-base-color">
+											{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+										</span>
+									</div>
+									<div class="flex shrink-0 flex-col text-right">
+										<span i18n class="mp-overline">Línea</span>
+										<span class="font-semibold text-base-color-secundary">
+											{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
+										</span>
+									</div>
+								} @else {
+									<div class="flex min-w-0 flex-col">
+										<span i18n class="mp-overline">Saldo</span>
+										<span class="truncate text-lg font-semibold text-base-color">
+											{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+										</span>
+									</div>
+									<div class="flex shrink-0 flex-col text-right">
+										<span i18n class="mp-overline">Banco</span>
+										<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
+									</div>
+								}
+							</div>
+						</div>
+					</div>
+				</ng-template>
+
+				@if (cards.length === 1) {
+					<!-- alone it keeps the size of a card, in the middle: stretched it stopped looking like one -->
+					<div class="mx-auto w-full max-w-md">
+						<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: cards[0] }" />
+					</div>
+				} @else {
+					<p-carousel
+						i18n-appRegionName
+						appRegionName="Mis cuentas"
+						#carousel
+						[value]="cards"
+						[numVisible]="visible"
+						[numScroll]="1"
+						[responsiveOptions]="responsive"
+						[circular]="true"
+						[showIndicators]="false"
+					>
+						<ng-template let-account pTemplate="item">
+							<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: account }" />
+						</ng-template>
+					</p-carousel>
+				}
+			}
+
+			<a [routerLink]="routes.cards" class="mp-link mt-auto self-end pt-4">
+				<ng-container i18n>Administrar cuentas</ng-container> <fa-icon [icon]="icons.goTo" />
+			</a>
+		</div>
+	</div>
+</app-card>
