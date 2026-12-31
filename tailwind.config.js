@@ -42,25 +42,35 @@ module.exports = {
 				'base-color-secundary': 'var(--my-text-color-secondary)',
 				'highlight-color': 'var(--my-highlight-text-color)'
 			},
+			/*
+			 * What changes with the design chosen in the settings: `src/app/styles/themes`
+			 * gives these variables their value.
+			 */
+			fontWeight: {
+				light: 'var(--weight-light)',
+				medium: 'var(--weight-medium)'
+			},
+			borderRadius: {
+				lg: 'var(--radius-lg)',
+				xl: 'var(--radius-xl)',
+				'2xl': 'var(--radius-2xl)',
+				control: 'var(--radius-control)',
+				card: 'var(--radius-card)',
+				dialog: 'var(--radius-dialog)'
+			},
+			/* From the lowest to the highest, lit by the focus, and carved in */
 			boxShadow: {
-				'np-xl':
-					'-0.5rem -0.5rem 1.25rem 0 var(--shadow-color),0.5rem 0.5rem 1.25rem 0 var(--shadow-color-inset),inset -0.125rem -0.125rem 0.125rem 0 var(--shadow-color-inset),inset 0.125rem 0.125rem 0.125rem var(--shadow-color)',
-				'np-2xl':
-					'-0.75rem -0.75rem 1.5rem 0 var(--shadow-color),0.75rem 0.75rem 1.5rem 0 var(--shadow-color-inset),inset -0.125rem -0.125rem 0.25rem 0 var(--shadow-color-inset),inset 0.125rem 0.125rem 0.25rem var(--shadow-color)',
-				'np-3xl':
-					'-1rem -1rem 1.75rem 0 var(--shadow-color),1rem 1rem 1.75rem 0 var(--shadow-color-inset),inset -0.25rem -0.25rem 0.5rem 0 var(--shadow-color-inset),inset 0.25rem 0.25rem 0.5rem var(--shadow-color)',
-				'np-input-sm':
-					'-0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset), 0.25rem 0.25rem 0.5rem 0 transparent inset, -0.125rem -0.125rem 0.25rem 0 transparent inset;',
-				'np-input-sm-hover':
-					'-0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset) inset, -0.125rem -0.125rem 0.25rem 0 transparent inset',
-				'np-input-sm-focus':
-					'-0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset) inset, -0.25rem -0.25rem 0.5rem 0 var(--shadow-color) inset;',
-				'np-input-sm-focus-invert':
-					'0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset), 0.125rem 0.125rem 0.125rem 0 var(--shadow-color-inset) inset, -0.25rem -0.25rem 0.5rem 0 var(--shadow-color) inset;',
-				check: '0.125rem 0.25rem 0.25rem var(--shadow-color-inset)'
+				'np-xl': 'var(--np-xl)',
+				'np-2xl': 'var(--np-2xl)',
+				'np-3xl': 'var(--np-3xl)',
+				'np-input-sm': 'var(--np-input-sm)',
+				'np-input-sm-hover': 'var(--np-input-sm-hover)',
+				'np-input-sm-focus': 'var(--np-input-sm-focus)',
+				'np-input-sm-focus-invert': 'var(--np-input-sm-focus-invert)',
+				check: 'var(--np-check, 0 0.125rem 0.25rem var(--shadow-color-inset))'
 			},
 			dropShadow: {
-				'np-2xl': '0.75rem 0.75rem 0.5rem var(--shadow-color-inset)'
+				'np-2xl': '0 0.75rem 0.75rem var(--shadow-color-inset)'
 			},
 			keyframes: {
 				'wipe-down': {
@@ -78,5 +88,6 @@ module.exports = {
 			}
 		}
 	},
-	plugins: []
+	/* `classic:` is for what only the original design has */
+	plugins: [({ addVariant }) => addVariant('classic', ":root[data-theme='classic'] &")]
 }
