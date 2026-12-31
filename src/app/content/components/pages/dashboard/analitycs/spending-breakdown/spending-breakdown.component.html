@@ -16,9 +16,9 @@
 				<fa-icon [icon]="icons.back" />
 			</button>
 		} @else {
-			<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
+			<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.chart" /></span>
 		}
-		<h4 aria-level="2" class="min-w-0 truncate !text-base-color-secundary" aria-live="polite">
+		<h4 aria-level="2" class="mp-title min-w-0 truncate" aria-live="polite">
 			@if (category) {
 				<ng-container i18n>En qué se va: {{ category.name }}</ng-container>
 			} @else {
@@ -58,7 +58,7 @@
 								<li class="max-w-full">
 									<button
 										type="button"
-										class="flex max-w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all duration-300"
+										class="flex max-w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all duration-300"
 										[attr.aria-pressed]="chosen.includes(item)"
 										[ngClass]="
 											chosen.includes(item)
@@ -110,7 +110,7 @@
 						<li>
 							<button
 								type="button"
-								class="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-all duration-300 hover:shadow-np-input-sm"
+								class="group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all duration-300 hover:shadow-np-input-sm"
 								[attr.data-row]="row.key"
 								(click)="open(row.key)"
 							>
