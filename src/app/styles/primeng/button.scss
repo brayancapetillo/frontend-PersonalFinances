@@ -1,3 +1,14 @@
+/* BUTTON — a filled plate. `.mp-button-secondary` leaves it as a sheet */
 .mp-button {
-	@apply cursor-pointer rounded-md bg-surface-section px-4 py-2 text-base text-primary-400 shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover active:shadow-np-input-sm;
+	@apply cursor-pointer rounded-control text-base font-medium transition-all duration-300 hover:-translate-y-px active:translate-y-0;
+
+	padding: var(--button-padding, 0.625rem 1.25rem);
+}
+
+.mp-button:not(.mp-button-secondary) {
+	box-shadow: 0 0.75rem 1.25rem -0.625rem var(--fill-glow);
+}
+
+.mp-button:not(.mp-button-secondary, :disabled):hover {
+	filter: brightness(1.1);
 }
