@@ -13,8 +13,9 @@ import { SeriesOption } from 'echarts'
 import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { dataGauge } from '@shared/interfaces/components/charts/dataGauge'
 
-// - Constant's Imports
-import { GRAY_SCALE } from '@shared/constants/colors/themeColors'
+// - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
+import { reliefShadow } from '@shared/utils/chart/relief'
 
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
@@ -98,7 +99,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 	 */
 	private initializeChart(): void {
 		echarts.use([GaugeChart, CanvasRenderer])
-		this.myChart = echarts.init(this.gaugeChart.nativeElement)
+		this.myChart = echarts.init(this.gaugeChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -141,10 +142,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				lineStyle: {
 					width: 1000,
 					color: [[10, this.colors.surface]],
-					shadowColor: this.colors.shadow,
-					shadowBlur: 16,
-					shadowOffsetX: 0,
-					shadowOffsetY: 0
+					...reliefShadow(this.colors, 0)
 				}
 			},
 			pointer: {
@@ -198,10 +196,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				lineStyle: {
 					width: 16,
 					color: [[1, this.colors.surface]],
-					shadowColor: this.colors.shadow,
-					shadowBlur: 16,
-					shadowOffsetX: -10,
-					shadowOffsetY: -10
+					...reliefShadow(this.colors, -10)
 				}
 			},
 			axisTick: {
@@ -246,7 +241,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			max: this.dataGaugeChart.maxvalue,
 			name: 'Perfect',
 			itemStyle: {
-				color: GRAY_SCALE[5]
+				color: this.colors.gauge
 			},
 			progress: {
 				show: true,
@@ -261,10 +256,7 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 				lineStyle: {
 					width: 22,
 					color: [[1, this.colors.surface]],
-					shadowColor: this.colors.shadowInset,
-					shadowBlur: 16,
-					shadowOffsetX: 10,
-					shadowOffsetY: 10
+					...reliefShadow(this.colors, 10)
 				}
 			},
 			axisTick: {
@@ -313,12 +305,6 @@ export class GaugeChartComponent implements AfterViewInit, OnChanges, OnDestroy 
 			endAngle: 320,
 			radius: '80%',
 			max: 1000,
-			itemStyle: {
-				shadowColor: this.colors.shadow,
-				shadowBlur: 2,
-				shadowOffsetX: 0,
-				shadowOffsetY: 0
-			},
 			progress: {
 				show: true,
 				roundCap: true,

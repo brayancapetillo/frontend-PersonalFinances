@@ -11,6 +11,14 @@ export interface themeColors extends Record<statusColor, string> {
 	surface: string
 	shadow: string
 	shadowInset: string
+	/** The line and the arc that lead a chart */
+	line: string
+	gauge: string
+	/** Whether the charts are raised over the card, like the rest of the original design */
+	hasRelief: boolean
+	/** What comes in and what goes out, in the charts that have both */
+	income: string
+	expense: string
 	/** Palette of the accent, from the lightest to the darkest */
 	primary: readonly string[]
 }

@@ -1,7 +1,6 @@
 <!-- The backdrop only closes: everything inside the panel stops the click before it gets here -->
 <div class="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh] backdrop-blur-sm" (mousedown)="closed.emit()">
-	<!-- The colour of the page and not black: the relief of the panel needs its own surface behind it -->
-	<div class="absolute inset-0 bg-surface-ground opacity-70"></div>
+	<div class="mp-veil absolute inset-0"></div>
 
 	<div
 		class="mp-popover relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden"
@@ -11,7 +10,7 @@
 		aria-label="Buscar en la aplicación"
 		(mousedown)="$event.stopPropagation()"
 	>
-		<div class="mp-search mx-5 mt-5 rounded-xl px-4 py-3">
+		<div class="mp-search mx-5 mt-5 px-4 py-3 classic:rounded-xl">
 			<fa-icon class="mp-search-icon" [icon]="searchIcon"></fa-icon>
 			<input
 				#searchInput
@@ -45,7 +44,7 @@
 		<div id="search-results" class="overflow-y-auto px-5 py-3" role="listbox" i18n-aria-label aria-label="Resultados">
 			@for (group of groups; track group.name) {
 				<div role="group" [attr.aria-label]="group.name">
-					<p class="px-3 pb-2 pt-3 text-xs font-semibold uppercase tracking-wide text-base-color-secundary">{{ group.name }}</p>
+					<p class="px-3 pb-2 pt-3 text-xs font-semibold text-base-color-secundary classic:uppercase classic:tracking-wide">{{ group.name }}</p>
 					@for (result of group.results; track result.id) {
 						<button
 							type="button"

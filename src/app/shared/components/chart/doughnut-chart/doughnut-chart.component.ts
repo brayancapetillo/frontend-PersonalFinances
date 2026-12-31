@@ -19,6 +19,8 @@ import { themeColors } from '@shared/interfaces/appearance/themeColors'
 import { doughnutSlice } from '@shared/interfaces/components/charts/dataDoughnutChart'
 
 // - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
+import { reliefShadow } from '@shared/utils/chart/relief'
 import { formatMoney } from '@shared/utils/format/money'
 
 // - Service's Imports
@@ -81,7 +83,7 @@ export class DoughnutChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 */
 	public ngAfterViewInit(): void {
 		echarts.use([TooltipComponent, PieChart, CanvasRenderer])
-		this.chart = echarts.init(this.chartElement.nativeElement)
+		this.chart = echarts.init(this.chartElement.nativeElement, chartTheme())
 		this.chart.on('click', ({ dataIndex }) => {
 			const slice: doughnutSlice | undefined = this.slices[dataIndex]
 			if (slice?.isClickable === true) this.zone.run(() => this.sliceClick.emit(slice.key))
@@ -137,7 +139,7 @@ export class DoughnutChartComponent implements AfterViewInit, OnChanges, OnDestr
 				formatter: ({ name, value, percent }: { name: string; value: number; percent: number }) =>
 					`${echarts.format.encodeHTML(name)}<br><strong>${formatMoney(value)}</strong> · ${Math.round(percent)}%`
 			},
-			series: [this.relief(10, this.colors.shadowInset), this.relief(-10, this.colors.shadow), this.ring]
+			series: this.colors.hasRelief ? [this.relief(10), this.relief(-10), this.ring] : [this.ring]
 		}
 	}
 
@@ -146,17 +148,16 @@ export class DoughnutChartComponent implements AfterViewInit, OnChanges, OnDestr
 	 *
 	 * @private
 	 * @param {number} offset - Where its shadow falls.
-	 * @param {string} color - Colour of the shadow.
 	 * @returns {PieSeriesOption}
 	 */
-	private relief(offset: number, color: string): PieSeriesOption {
+	private relief(offset: number): PieSeriesOption {
 		return {
 			...RING,
 			type: 'pie',
 			silent: true,
 			animation: false,
 			label: { show: false },
-			itemStyle: { color: this.colors.surface, shadowBlur: 16, shadowOffsetX: offset, shadowOffsetY: offset, shadowColor: color },
+			itemStyle: { color: this.colors.surface, ...reliefShadow(this.colors, offset) },
 			data: [{ value: 1 }]
 		}
 	}

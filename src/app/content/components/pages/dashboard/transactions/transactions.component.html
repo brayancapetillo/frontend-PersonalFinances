@@ -29,7 +29,7 @@
 			</button>
 
 			<div class="flex flex-col">
-				<h4 aria-level="2" class="first-letter:uppercase dark:!text-base-color-secundary">{{ period.label }}</h4>
+				<h4 aria-level="2" class="first-letter:uppercase classic:dark:!text-base-color-secundary">{{ period.label }}</h4>
 				<span i18n class="text-xs text-base-color-secundary"> {{ totals.count }} {totals.count, plural, =1 {movimiento} other {movimientos}} </span>
 			</div>
 
@@ -94,20 +94,20 @@
 		category or one account answers what it costs without leaving the page.
 	-->
 	@if (isLoading) {
-		<div class="grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1">
+		<div class="mp-counters grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-sm:gap-3 classic:max-sm:grid-cols-1 classic:max-sm:gap-6">
 			@for (slot of skeletonSlots; track $index) {
-				<p-skeleton height="6.5rem" borderRadius="0.75rem" />
+				<p-skeleton height="6.5rem" borderRadius="1rem" />
 			}
 		</div>
 	} @else {
-		<div class="grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1">
+		<div class="mp-counters grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-sm:gap-3 classic:max-sm:grid-cols-1 classic:max-sm:gap-6">
 			<app-card [customClasses]="'px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
 						<span i18n class="mp-overline">Ingresos</span>
 						<span class="text-xl font-semibold text-success">{{ totals.income | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
-					<fa-icon class="text-success" [icon]="icons.income" />
+					<span class="mp-medallion !text-success"><fa-icon [icon]="icons.income" /></span>
 				</div>
 			</app-card>
 
@@ -117,11 +117,11 @@
 						<span i18n class="mp-overline">Gastos</span>
 						<span class="text-xl font-semibold text-danger">{{ totals.expense | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
 					</div>
-					<fa-icon class="text-danger" [icon]="icons.expense" />
+					<span class="mp-medallion !text-danger"><fa-icon [icon]="icons.expense" /></span>
 				</div>
 			</app-card>
 
-			<app-card [customClasses]="'px-5 py-4'">
+			<app-card [customClasses]="'mp-night px-5 py-4'">
 				<div class="flex items-start justify-between gap-3">
 					<div class="flex flex-col gap-1">
 						<span i18n class="mp-overline">Neto</span>
@@ -129,7 +129,7 @@
 							{{ totals.net | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 						</span>
 					</div>
-					<fa-icon class="text-base-color-secundary" [icon]="icons.net" />
+					<span class="mp-medallion"><fa-icon [icon]="icons.net" /></span>
 				</div>
 			</app-card>
 
@@ -139,7 +139,7 @@
 						<span i18n class="mp-overline">Movimientos</span>
 						<span class="text-xl font-semibold text-base-color">{{ totals.count }}</span>
 					</div>
-					<fa-icon class="text-base-color-secundary" [icon]="icons.movements" />
+					<span class="mp-medallion"><fa-icon [icon]="icons.movements" /></span>
 				</div>
 			</app-card>
 		</div>
@@ -397,10 +397,10 @@
 
 		<div class="flex min-w-0 flex-col 2xl:flex-1">
 			<app-card class="h-full" [customClasses]="'px-6 py-5'">
-				<h5 i18n aria-level="3" class="mb-4 dark:!text-base-color-secundary">Actividad del mes</h5>
+				<h5 i18n aria-level="3" class="mb-4 classic:dark:!text-base-color-secundary">Actividad del mes</h5>
 
 				@if (isLoading) {
-					<p-skeleton height="22rem" borderRadius="0.75rem" />
+					<p-skeleton height="22rem" borderRadius="1rem" />
 				} @else {
 					<div>
 						<app-full-calendar

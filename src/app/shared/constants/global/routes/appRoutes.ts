@@ -8,6 +8,7 @@ export const APP_ROUTES = {
 	forgotPassword: '/auth/forgotPassword',
 	dashboard: '/dashboard',
 	home: '/dashboard/home',
+	analytics: '/dashboard/analitycs',
 	cards: '/dashboard/cards',
 	transactions: '/dashboard/transactions',
 	budgets: '/dashboard/budgets',

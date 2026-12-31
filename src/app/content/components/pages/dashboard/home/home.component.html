@@ -1,64 +1,157 @@
 <p-toast />
 
-<section class="flex flex-col gap-6 pb-12">
-	<!-- +============= HEADER: PERIOD + PRIMARY ACTIONS =============+ -->
-	<header class="flex flex-wrap items-center justify-between gap-4">
-		<div class="flex items-center gap-3">
-			<button
-				type="button"
-				(click)="previousPeriod()"
-				i18n-pTooltip
-				pTooltip="Mes anterior"
-				i18n-aria-label
-				aria-label="Mes anterior"
-				tooltipPosition="bottom"
-				class="mp-icon-button"
-			>
-				<fa-icon [icon]="icons.previous" />
-			</button>
+<!-- The amount of a tile and what it says under it -->
+<ng-template #figure let-tile let-loading="loading">
+	@if (loading) {
+		<p-skeleton width="70%" height="2.25rem" />
+	} @else {
+		<div class="flex flex-col gap-1">
+			<p class="mp-figure truncate text-3xl leading-tight">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
+			@if (changeLabel(tile)) {
+				<p class="text-xs text-base-color-secundary">
+					<span class="font-semibold {{ isGoodChange(tile) ? 'text-success' : 'text-danger' }}">{{ changeLabel(tile) }}</span
+					>&ngsp;<ng-container i18n>contra el mes anterior</ng-container>
+				</p>
+			} @else if (tile.caption) {
+				<p class="text-xs text-base-color-secundary">{{ tile.caption }}</p>
+			}
+		</div>
+	}
+</ng-template>
 
-			<div class="min-w-44 text-center">
-				<div class="text-lg font-semibold text-base-color first-letter:uppercase">{{ period.label }}</div>
-				<div class="text-xs text-base-color-secundary">{{ period.from | date: 'd MMM' }} – {{ period.to | date: 'd MMM y' }}</div>
+<!-- The month of the screen, and how to go to another one -->
+<ng-template #pager>
+	<button
+		type="button"
+		(click)="previousPeriod()"
+		i18n-pTooltip
+		pTooltip="Mes anterior"
+		i18n-aria-label
+		aria-label="Mes anterior"
+		tooltipPosition="bottom"
+		class="mp-icon-button mp-icon-button-sm classic:h-10 classic:w-10 classic:text-base"
+	>
+		<fa-icon [icon]="icons.previous" />
+	</button>
+	@if (theme.hasBanner) {
+		<app-month-strip class="min-w-0 flex-1" [period]="period" (chosen)="showPeriod($event)" />
+	} @else {
+		<div class="min-w-44 text-center">
+			<h2 class="!text-lg first-letter:uppercase classic:!leading-7">{{ period.label }}</h2>
+			<p class="hidden text-xs text-base-color-secundary classic:block">{{ period.from | date: 'd MMM' }} – {{ period.to | date: 'd MMM y' }}</p>
+		</div>
+	}
+	<button
+		type="button"
+		(click)="nextPeriod()"
+		[disabled]="isCurrentPeriod"
+		i18n-pTooltip
+		pTooltip="Mes siguiente"
+		i18n-aria-label
+		aria-label="Mes siguiente"
+		tooltipPosition="bottom"
+		class="mp-icon-button mp-icon-button-sm classic:h-10 classic:w-10 classic:text-base"
+	>
+		<fa-icon [icon]="icons.next" />
+	</button>
+</ng-template>
+
+<!-- Where the money of the month went -->
+<ng-template #spending>
+	<app-card class="min-w-0 xl:flex-1" [customClasses]="'p-6 classic:py-4'">
+		<div class="flex items-center justify-between gap-2">
+			<h4 i18n aria-level="2" class="mp-title">Gastos por categoría</h4>
+		</div>
+
+		<div class="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-1 classic:xl:max-2xl:grid-cols-2">
+			@if (isLoadingSummary) {
+				@for (item of [1, 2, 3, 4]; track item) {
+					<p-skeleton width="100%" height="2.5rem" />
+				}
+			} @else if (categories.length > 0) {
+				@for (category of categories; track category.idCategory) {
+					<div class="flex flex-col gap-2">
+						<div class="flex items-baseline justify-between gap-2">
+							<app-category-label
+								class="font-semibold text-base-color-secundary"
+								[idCategoryType]="category.idCategoryType"
+								[name]="category.name"
+								[isOwn]="category.isOwnCategory"
+							/>
+							<span class="font-semibold text-base-color">{{ category.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
+						</div>
+						<div class="mp-meter">
+							<div
+								class="mp-meter-value"
+								[style.width.%]="categoryWidth(category)"
+								[style.background-color]="categoryColor(category.idCategoryType)"
+							></div>
+						</div>
+					</div>
+				}
+			} @else {
+				<p i18n class="col-span-full py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+			}
+		</div>
+	</app-card>
+</ng-template>
+
+<section class="flex flex-col pb-8 classic:pb-12" [ngClass]="theme.homeLayout === 'mosaic' ? 'gap-4' : 'gap-6'">
+	<!-- +============= HEADER: THE MONTH, AND WHAT IS DONE MOST =============+ -->
+	@if (theme.hasBanner) {
+		<app-home-banner [balance]="balance" [actions]="actions" [hasAccounts]="hasAccounts" [isLoading]="isLoadingAccounts" />
+	}
+
+	<header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+		<div class="flex items-center gap-3 max-sm:w-full max-sm:justify-between classic:max-sm:w-auto" [class.w-full]="theme.hasBanner">
+			<ng-container [ngTemplateOutlet]="pager" />
+		</div>
+
+		@if (theme.hasBanner) {
+			<!-- The banner already has them -->
+		} @else if (theme.homeLayout !== 'mosaic') {
+			<div class="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:gap-2 classic:max-sm:w-auto classic:max-sm:gap-3">
+				<button
+					type="button"
+					(click)="addAccount()"
+					class="mp-button mp-button-secondary flex items-center gap-2 classic:font-semibold max-sm:flex-1 max-sm:justify-center max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-sm classic:max-sm:flex-none classic:max-sm:px-4 classic:max-sm:text-base"
+				>
+					<fa-icon [icon]="icons.card" />
+					<ng-container i18n>Agregar cuenta</ng-container>
+				</button>
+				<button
+					type="button"
+					(click)="addTransaction()"
+					class="mp-button flex items-center gap-2 classic:font-semibold max-sm:flex-1 max-sm:justify-center max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-sm classic:max-sm:flex-none classic:max-sm:px-4 classic:max-sm:text-base"
+				>
+					<fa-icon [icon]="icons.add" />
+					<ng-container i18n>Nueva transacción</ng-container>
+				</button>
 			</div>
-
-			<button
-				type="button"
-				(click)="nextPeriod()"
-				[disabled]="isCurrentPeriod"
-				i18n-pTooltip
-				pTooltip="Mes siguiente"
-				i18n-aria-label
-				aria-label="Mes siguiente"
-				tooltipPosition="bottom"
-				class="mp-icon-button"
-			>
-				<fa-icon [icon]="icons.next" />
-			</button>
-		</div>
-
-		<div class="flex flex-wrap items-center gap-3">
-			<button type="button" (click)="addAccount()" class="mp-button mp-button-secondary flex items-center gap-2 font-semibold">
-				<fa-icon [icon]="icons.card" />
-				<ng-container i18n>Agregar cuenta</ng-container>
-			</button>
-			<button type="button" (click)="addTransaction()" class="mp-button flex items-center gap-2 font-semibold">
-				<fa-icon [icon]="icons.add" />
-				<ng-container i18n>Nueva transacción</ng-container>
-			</button>
-		</div>
+		} @else if (isLoadingAccounts || hasAccounts) {
+			<ul class="flex flex-wrap items-center gap-1 max-sm:grid max-sm:w-full max-sm:grid-cols-4" i18n-aria-label aria-label="Acciones rápidas">
+				@for (action of actions; track action.label) {
+					<li>
+						<button type="button" class="mp-action" (click)="action.run()">
+							<span class="mp-gem mp-gem-{{ action.tone }}"><fa-icon class="flex" [icon]="action.icon" /></span>
+							<span>{{ action.label }}</span>
+						</button>
+					</li>
+				}
+			</ul>
+		}
 	</header>
 
 	<!-- +============= FIRST STEPS =============+ -->
 	@if (!isLoadingAccounts && !areFirstStepsHidden) {
-		<app-first-steps [hasAccounts]="hasAccounts" (dismissed)="hideFirstSteps()" />
+		<app-first-steps class="contents classic:block" [hasAccounts]="hasAccounts" (dismissed)="hideFirstSteps()" />
 	}
 
 	<!-- +============= EMPTY STATE: NO ACCOUNTS YET, FOR WHO HID THE GUIDE =============+ -->
 	@if (!isLoadingAccounts && !hasAccounts && areFirstStepsHidden) {
 		<app-card [customClasses]="'px-6 py-12'">
 			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-				<div class="flex h-20 w-20 items-center justify-center rounded-full text-3xl text-primary-400 shadow-np-input-sm">
+				<div class="mp-medallion mp-medallion-lg classic:text-primary-400">
 					<fa-icon [icon]="icons.card" />
 				</div>
 				<h3 i18n aria-level="2" class="!text-base-color">Aún no tienes cuentas registradas</h3>
@@ -74,392 +167,265 @@
 	}
 
 	@if (isLoadingAccounts || hasAccounts) {
-		<!-- +============= KPI TILES =============+ -->
-		<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-			@if (isLoadingAccounts) {
-				@for (item of skeletonSlots; track $index) {
-					<app-card [customClasses]="'px-6 py-4'">
-						<p-skeleton width="60%" height="1rem" />
-						<p-skeleton width="80%" height="2rem" styleClass="mt-4" />
-						<p-skeleton width="50%" height="0.75rem" styleClass="mt-3" />
+		@if (theme.homeLayout === 'mosaic') {
+			<!-- +============= THE MONTH AT A GLANCE =============+ -->
+			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+				<!-- ---------- WHAT THERE IS TODAY ---------- -->
+				<app-card class="min-w-0" [customClasses]="'p-5 flex flex-col gap-3'">
+					<h4 i18n aria-level="2" class="mp-title">Saldo disponible</h4>
+					<ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ $implicit: balance, loading: isLoadingAccounts }" />
+					<ul class="mt-auto flex flex-col gap-2.5 pt-1">
+						@for (share of accountShares; track share.id) {
+							<li class="flex flex-col gap-1.5">
+								<span class="flex items-baseline justify-between gap-3 text-xs">
+									<span class="truncate text-base-color-secundary">{{ share.name }}</span>
+									<span class="font-medium tabular-nums text-base-color">{{
+										share.amount | currency: currencyCode : 'symbol-narrow' : '1.0-0'
+									}}</span>
+								</span>
+								<span class="mp-share" aria-hidden="true"
+									><span class="mp-share-value mp-share-{{ $index }}" [style.width.%]="share.percent"></span
+								></span>
+							</li>
+						}
+					</ul>
+				</app-card>
+
+				<!-- ---------- WHAT CAME IN ---------- -->
+				<app-card class="min-w-0" [customClasses]="'relative flex min-h-48 flex-col gap-3 p-5'">
+					<h4 aria-level="2" class="mp-title">{{ kpis.income.label }}</h4>
+					<ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ $implicit: kpis.income, loading: isLoadingSummary }" />
+					@if (kpis.income.trend; as trend) {
+						<app-sparkline class="-mx-5 -mb-5 mt-auto h-20" [values]="trend" />
+					}
+				</app-card>
+
+				<!-- ---------- HOW MUCH OF IT IS GONE ---------- -->
+				<app-card class="min-w-0 max-xl:order-first max-xl:md:col-span-2 xl:row-span-2" [customClasses]="'mp-night flex flex-col gap-4 p-5'">
+					<h4 i18n aria-level="2" class="mp-title">Gasto del mes</h4>
+					@if (isLoadingSummary) {
+						<p-skeleton width="50%" height="3rem" />
+					} @else {
+						<p class="flex items-baseline gap-2">
+							<span class="mp-figure text-5xl leading-none">{{ spentPercent === null ? '—' : spentPercent + '%' }}</span>
+							<span i18n class="text-sm text-base-color-secundary">de lo que entró</span>
+						</p>
+					}
+					@if (theme.spentGauge === 'thermometer') {
+						<app-thermometer class="mx-auto h-64 xl:h-auto xl:min-h-56 xl:flex-1" i18n-label label="Gasto del mes" [percent]="spentPercent" />
+					} @else {
+						<app-month-bars class="h-56 xl:h-auto xl:min-h-56 xl:flex-1" [data]="flow" />
+						<ul class="flex gap-5 text-xs text-base-color-secundary" aria-hidden="true">
+							<li class="flex items-center gap-2"><span class="mp-key-dot mp-key-dot-rest"></span>{{ flow.lineSerie.title }}</li>
+							<li class="flex items-center gap-2"><span class="mp-key-dot"></span>{{ flow.barSerie.title }}</li>
+						</ul>
+					}
+				</app-card>
+
+				<!-- ---------- WHAT IS LEFT OF THE MONTH ---------- -->
+				<app-card class="min-w-0" [customClasses]="'flex min-h-48 flex-col gap-3 p-5'">
+					<h4 aria-level="2" class="mp-title">{{ kpis.net.label }}</h4>
+					<ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ $implicit: kpis.net, loading: isLoadingSummary }" />
+					<div class="mp-equalizer mt-auto !h-14" aria-hidden="true">
+						@for (bar of kpis.net.bars; track $index) {
+							<span
+								class="mp-equalizer-bar"
+								[class.mp-equalizer-bar-negative]="bar.isNegative"
+								[style.height.%]="bar.height"
+								[title]="bar.label"
+							></span>
+						}
+					</div>
+				</app-card>
+
+				<!-- ---------- WHAT WENT OUT ---------- -->
+				<app-card class="min-w-0" [customClasses]="'mp-night flex min-h-48 flex-col gap-3 p-5'">
+					<h4 aria-level="2" class="mp-title">{{ kpis.expense.label }}</h4>
+					<ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ $implicit: kpis.expense, loading: isLoadingSummary }" />
+					@if (kpis.expense.trend; as trend) {
+						<app-sparkline class="-mx-5 -mb-5 mt-auto h-20" [values]="trend" />
+					}
+				</app-card>
+			</div>
+
+			<!-- +============= SIX MONTHS + WHERE IT WENT =============+ -->
+			<app-card class="min-w-0" [customClasses]="'flex gap-6 p-5 max-lg:flex-col'">
+				<div class="flex min-w-0 flex-1 flex-col gap-3">
+					<h4 i18n aria-level="2" class="mp-title">Ingresos y gastos</h4>
+					<div class="h-80 max-sm:h-64">
+						@if (isLoadingSummary) {
+							<p-skeleton width="100%" height="100%" />
+						} @else {
+							<app-money-flow [data]="flow" />
+						}
+					</div>
+				</div>
+
+				<div class="flex shrink-0 flex-col gap-3 lg:w-72">
+					<div class="flex items-center justify-between gap-2">
+						<h4 i18n aria-level="2" class="mp-title">Gastos por categoría</h4>
+						<a [routerLink]="routes.analytics" class="mp-link"> <ng-container i18n>Ver todas</ng-container> <fa-icon [icon]="icons.goTo" /> </a>
+					</div>
+					@if (isLoadingSummary) {
+						<p-skeleton width="100%" height="16rem" />
+					} @else if (categories.length > 0) {
+						<ul class="flex flex-1 flex-col justify-between gap-2">
+							@for (category of topCategories; track category.idCategory) {
+								<li class="flex min-h-10 items-center gap-3 rounded-xl bg-surface-section px-2 py-1.5">
+									<span class="mp-log-mark" [style.background-color]="categoryColor(category.idCategoryType)" aria-hidden="true"></span>
+									<span class="min-w-0 flex-1 truncate text-sm text-base-color" [title]="category.name">{{ category.name }}</span>
+									<span class="flex shrink-0 flex-col text-right text-sm font-medium tabular-nums leading-tight text-base-color">
+										{{ category.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+										<span class="text-xs font-normal text-base-color-secundary">{{ categoryShare(category) }}%</span>
+									</span>
+								</li>
+							}
+						</ul>
+					} @else {
+						<p i18n class="flex flex-1 items-center justify-center py-6 text-center text-base-color-secundary">
+							Sin gastos registrados en este periodo.
+						</p>
+					}
+				</div>
+			</app-card>
+
+			<!-- +============= ACCOUNTS, MOVEMENTS AND PAYMENTS =============+ -->
+			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+				<app-accounts-card class="min-w-0" [cards]="accountCards" [isLoading]="isLoadingAccounts" />
+				<app-last-movements class="min-w-0" [period]="period" />
+
+				<!-- What is owed, and when -->
+				<div class="flex min-w-0 flex-col gap-4 max-xl:md:col-span-2">
+					<app-card [customClasses]="'mp-night flex items-center justify-between gap-4 p-5'">
+						<div class="flex min-w-0 flex-col gap-3">
+							<h4 aria-level="2" class="mp-title">{{ kpis.debt.label }}</h4>
+							<ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ $implicit: kpis.debt, loading: isLoadingAccounts }" />
+						</div>
+						<div class="relative h-24 w-24 shrink-0">
+							<app-ring class="h-full w-full" i18n-label label="Línea usada" [percent]="kpis.debt.meter ?? 0" />
+							<span class="absolute inset-0 grid place-items-center text-sm font-medium tabular-nums" aria-hidden="true"
+								>{{ kpis.debt.meter ?? 0 }}%</span
+							>
+						</div>
 					</app-card>
-				}
-			} @else {
-				@for (tile of kpis; track tile.key) {
+					<app-payments-card class="min-w-0 flex-1" [cards]="creditCards" [isLoading]="isLoadingAccounts" />
+				</div>
+			</div>
+		} @else if (theme.homeLayout === 'original') {
+			<!-- +============= THE FIGURES =============+ -->
+			<div class="mp-tiles">
+				@for (tile of tiles; track tile.key) {
 					<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
-						<div class="flex h-full flex-col">
+						@if (tile.key === 'income' || tile.key === 'expense' ? isLoadingSummary : isLoadingAccounts) {
+							<p-skeleton width="60%" height="1rem" />
+							<p-skeleton width="80%" height="2rem" styleClass="mt-4" />
+							<p-skeleton width="50%" height="0.75rem" styleClass="mt-3" />
+						} @else {
 							<div class="flex items-center gap-2">
-								<div
-									class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
-								>
-									<fa-icon [icon]="tile.icon" />
-								</div>
+								<div class="mp-medallion mp-medallion-coin"><fa-icon [icon]="tile.icon" /></div>
 								<h2 class="!text-base !text-base-color-secundary">{{ tile.label }}</h2>
 							</div>
-
 							<div class="mt-4 flex flex-wrap items-baseline gap-2">
-								<p class="text-2xl font-semibold text-base-color">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
-
+								<p class="mp-figure text-2xl">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
 								@if (changeLabel(tile)) {
 									<span class="mp-chip {{ isGoodChange(tile) ? 'text-success' : 'text-danger' }}">{{ changeLabel(tile) }}</span>
 								}
 							</div>
-
 							@if (tile.caption) {
 								<div class="mt-2 text-sm text-base-color-secundary">{{ tile.caption }}</div>
+							}
+						}
+					</app-card>
+				}
+			</div>
+
+			<!-- +============= ACCOUNTS AND PAYMENTS =============+ -->
+			<div class="flex flex-col gap-6 xl:flex-row">
+				<app-accounts-card class="min-w-0 xl:flex-[2_1_0%]" [cards]="accountCards" [isLoading]="isLoadingAccounts" [visible]="2" />
+				<app-payments-card class="min-w-0 xl:flex-1" [cards]="creditCards" [isLoading]="isLoadingAccounts" />
+			</div>
+		} @else {
+			<!-- +============= THE FIGURES =============+ -->
+			<div class="mp-tiles" [class.mp-tiles-three]="theme.hasBanner">
+				@for (tile of tiles; track tile.key) {
+					<app-card class="min-w-0" [customClasses]="tile.key === 'balance' ? 'mp-night p-6' : 'p-6'">
+						<div class="flex h-full flex-col justify-between gap-5">
+							<div class="flex items-center justify-between gap-3">
+								<h2 class="!text-base !font-normal !text-base-color-secundary">{{ tile.label }}</h2>
+								<span class="mp-medallion"><fa-icon [icon]="tile.icon" /></span>
+							</div>
+
+							@if (tile.key === 'income' || tile.key === 'expense' ? isLoadingSummary : isLoadingAccounts) {
+								<p-skeleton width="70%" height="2.25rem" />
+							} @else {
+								<div class="flex flex-col gap-1">
+									<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+										<p class="mp-figure" [ngClass]="tile.key === 'balance' ? 'text-4xl' : 'text-3xl'">
+											{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+										</p>
+										@if (changeLabel(tile)) {
+											<span class="mp-chip {{ isGoodChange(tile) ? 'text-success' : 'text-danger' }}">{{ changeLabel(tile) }}</span>
+										}
+									</div>
+									<!-- It takes its line even when it is empty, so the figures stay level -->
+									<div class="min-h-5 text-sm text-base-color-secundary max-sm:empty:hidden">{{ tile.caption }}</div>
+								</div>
 							}
 						</div>
 					</app-card>
 				}
-			}
-		</div>
+			</div>
 
-		<!-- +============= ACCOUNTS + CREDIT CARD CYCLE =============+ -->
-		<div class="flex flex-col gap-6 xl:flex-row">
-			<!-- ---------- MY ACCOUNTS ---------- -->
-			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
-				<div class="flex flex-col">
-					<div class="flex items-center justify-between gap-2">
-						<div class="flex items-center gap-2">
-							<fa-icon class="text-base-color-secundary" [icon]="icons.wallet" />
-							<h4 i18n aria-level="2" class="!text-base-color-secundary">Mis cuentas</h4>
-						</div>
-
-						<div class="flex items-center gap-2">
-							@if (accountCards.length > 1) {
-								<span i18n class="text-sm text-base-color-secundary"
-									>{{ accountCards.length }} {accountCards.length, plural, =1 {cuenta} other {cuentas}
-								}</span>
-								<button
-									type="button"
-									(click)="previousAccount($event)"
-									i18n-pTooltip
-									pTooltip="Anterior"
-									i18n-aria-label
-									aria-label="Anterior"
-									tooltipPosition="bottom"
-									class="mp-icon-button mp-icon-button-sm"
-								>
-									<fa-icon [icon]="icons.previous" />
-								</button>
-								<button
-									type="button"
-									(click)="nextAccount($event)"
-									i18n-pTooltip
-									pTooltip="Siguiente"
-									i18n-aria-label
-									aria-label="Siguiente"
-									tooltipPosition="bottom"
-									class="mp-icon-button mp-icon-button-sm"
-								>
-									<fa-icon [icon]="icons.next" />
-								</button>
-							}
-							<button
-								type="button"
-								(click)="addAccount()"
-								i18n-pTooltip
-								pTooltip="Agregar cuenta"
-								i18n-aria-label
-								aria-label="Agregar cuenta"
-								tooltipPosition="left"
-								class="mp-icon-button mp-icon-button-sm"
-							>
-								<fa-icon [icon]="icons.add" />
-							</button>
-						</div>
-					</div>
-
-					<div class="mt-4 flex flex-col">
-						@if (isLoadingAccounts) {
-							<p-skeleton width="100%" height="12rem" />
+			<!-- +============= THE MONTH: INCOME VS EXPENSE + CATEGORIES =============+ -->
+			<div class="flex flex-col gap-6 xl:flex-row">
+				<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'p-6'">
+					<h4 i18n aria-level="2" class="mp-title">Ingresos y gastos</h4>
+					<div class="mt-4 h-80">
+						@if (isLoadingSummary) {
+							<p-skeleton width="100%" height="100%" />
 						} @else {
-							<ng-template #accountSlide let-account>
-								<!-- each account is its own raised surface, so two side by side never
-									     read as a single two column block -->
-								<div class="h-full px-3 py-2">
-									<div class="flex h-full flex-col gap-3 rounded-xl bg-surface-section p-3 shadow-np-input-sm">
-										<app-credit-card [dataAccountCard]="account" />
-
-										<div class="flex items-end justify-between gap-3 px-1">
-											@if (isCreditAccount(account)) {
-												<div class="flex min-w-0 flex-col">
-													<span i18n class="mp-overline">Usado</span>
-													<span class="truncate text-lg font-semibold text-base-color">
-														{{ account.creditUsed ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-													</span>
-												</div>
-												<div class="flex shrink-0 flex-col text-right">
-													<span i18n class="mp-overline">Línea</span>
-													<span class="font-semibold text-base-color-secundary">
-														{{ account.creditLimit ?? 0 | currency: currencyCode : 'symbol-narrow' : '1.0-0' }}
-													</span>
-												</div>
-											} @else {
-												<div class="flex min-w-0 flex-col">
-													<span i18n class="mp-overline">Saldo</span>
-													<span class="truncate text-lg font-semibold text-base-color">
-														{{ account.balance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-													</span>
-												</div>
-												<div class="flex shrink-0 flex-col text-right">
-													<span i18n class="mp-overline">Banco</span>
-													<span class="font-semibold text-base-color-secundary">{{ account.AccountDetails.name }}</span>
-												</div>
-											}
-										</div>
-									</div>
-								</div>
-							</ng-template>
-
-							@if (accountCards.length === 1) {
-								<!-- alone it keeps the size of a card, in the middle: stretched it stopped looking like one -->
-								<div class="mx-auto w-full max-w-md">
-									<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: accountCards[0] }" />
-								</div>
-							} @else {
-								<p-carousel
-									i18n-appRegionName
-									appRegionName="Mis cuentas"
-									#accountsCarousel
-									[value]="accountCards"
-									[numVisible]="2"
-									[numScroll]="1"
-									[responsiveOptions]="accountsResponsive"
-									[circular]="true"
-									[showIndicators]="false"
-								>
-									<ng-template let-account pTemplate="item">
-										<ng-container [ngTemplateOutlet]="accountSlide" [ngTemplateOutletContext]="{ $implicit: account }" />
-									</ng-template>
-								</p-carousel>
-							}
-						}
-
-						<a
-							[routerLink]="routes.cards"
-							class="mt-4 flex items-center justify-end gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
-						>
-							<ng-container i18n>Administrar cuentas</ng-container> <fa-icon [icon]="icons.goTo" />
-						</a>
-					</div>
-				</div>
-			</app-card>
-
-			<!-- ---------- UPCOMING CARD PAYMENTS ---------- -->
-			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex flex-col">
-					<div class="flex items-center justify-between gap-2">
-						<div class="flex items-center gap-2">
-							<fa-icon class="text-base-color-secundary" [icon]="icons.calendar" />
-							<h4 i18n aria-level="2" class="!text-base-color-secundary">Próximos pagos</h4>
-						</div>
-
-						@if (creditCards.length > 1) {
-							<div class="flex items-center gap-2">
-								<span class="text-sm tabular-nums text-base-color-secundary">{{ paymentsPage + 1 }} / {{ creditCards.length }}</span>
-								<button
-									type="button"
-									(click)="previousPayment($event)"
-									i18n-pTooltip
-									pTooltip="Anterior"
-									i18n-aria-label
-									aria-label="Anterior"
-									tooltipPosition="bottom"
-									class="mp-icon-button mp-icon-button-sm"
-								>
-									<fa-icon [icon]="icons.previous" />
-								</button>
-								<button
-									type="button"
-									(click)="nextPayment($event)"
-									i18n-pTooltip
-									pTooltip="Siguiente"
-									i18n-aria-label
-									aria-label="Siguiente"
-									tooltipPosition="bottom"
-									class="mp-icon-button mp-icon-button-sm"
-								>
-									<fa-icon [icon]="icons.next" />
-								</button>
-							</div>
+							<app-money-flow [data]="flow" />
 						}
 					</div>
+				</app-card>
 
-					<div class="mt-4 flex flex-col">
-						@if (isLoadingAccounts) {
-							<p-skeleton width="100%" height="12rem" />
-						} @else if (creditCards.length === 0) {
-							<div class="flex flex-col items-center gap-4 py-8 text-center">
-								<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
-									<fa-icon [icon]="icons.card" />
-								</div>
-								<p i18n class="max-w-xs text-base-color-secundary">
-									No tienes tarjetas de crédito registradas. Al agregar una verás aquí su fecha de corte, el pago y la línea disponible.
-								</p>
-								<button type="button" (click)="addAccount()" class="mp-button flex items-center gap-2 font-semibold">
-									<fa-icon [icon]="icons.add" />
-									<ng-container i18n>Agregar tarjeta</ng-container>
-								</button>
-							</div>
-						} @else {
-							<p-carousel
-								i18n-appRegionName
-								appRegionName="Próximos pagos"
-								#paymentsCarousel
-								[value]="creditCards"
-								[numVisible]="1"
-								[numScroll]="1"
-								[circular]="true"
-								[showIndicators]="false"
-								(onPage)="onPaymentsPage($event)"
-							>
-								<ng-template let-card pTemplate="item">
-									<!-- same treatment as an account slide: one raised card per payment -->
-									<div class="h-full px-3 py-2">
-										<div class="flex h-full flex-col gap-4 rounded-xl bg-surface-section p-4 shadow-np-input-sm">
-											<div class="flex items-start justify-between gap-3">
-												<div class="flex min-w-0 flex-col">
-													<span class="truncate font-semibold text-base-color">{{ card.name }}</span>
-													<span class="truncate text-sm text-base-color-secundary">{{ card.bankName }}</span>
-												</div>
-												<img class="h-7 w-12 shrink-0 object-contain" [src]="bankImage(card)" [alt]="card.bankName" />
-											</div>
+				<ng-container [ngTemplateOutlet]="spending" />
+			</div>
 
-											<div class="flex flex-col rounded-lg px-3 py-3 shadow-np-input-sm-focus-invert">
-												<span i18n class="mp-overline">Saldo actual</span>
-												<span class="text-2xl font-semibold leading-tight text-base-color">
-													{{ card.used | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-												</span>
-												<span class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold {{ urgencyClass(card) }}">
-													{{ dueLabel(card) }}
-													@if (card.paymentDueDate) {
-														<span class="font-normal text-base-color-secundary">· {{ card.paymentDueDate | date: 'd MMM y' }}</span>
-													}
-												</span>
-											</div>
-
-											<div class="mt-auto flex flex-col gap-2">
-												<div class="mp-meter">
-													<div class="mp-meter-value {{ usageClass(card) }}" [style.width.%]="card.usagePercent"></div>
-												</div>
-												<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-color-secundary">
-													<span
-														><span class="font-semibold text-base-color">{{ card.usagePercent }}%</span>&ngsp;<ng-container i18n
-															>de la línea</ng-container
-														></span
-													>
-													<span i18n>{{ card.available | currency: currencyCode : 'symbol-narrow' : '1.0-0' }} disponible</span>
-												</div>
-												@if (card.cutOffDate) {
-													<span i18n class="text-xs text-base-color-secundary">Corte {{ card.cutOffDate | date: 'd MMM y' }}</span>
-												}
-											</div>
-										</div>
-									</div>
-								</ng-template>
-							</p-carousel>
-						}
-					</div>
-				</div>
-			</app-card>
-		</div>
+			<!-- +============= ACCOUNTS AND PAYMENTS =============+ -->
+			<div class="flex flex-col gap-6 xl:flex-row">
+				<app-accounts-card class="min-w-0 xl:flex-[2_1_0%]" [cards]="accountCards" [isLoading]="isLoadingAccounts" [visible]="2" />
+				<app-payments-card class="min-w-0 xl:flex-1" [cards]="creditCards" [isLoading]="isLoadingAccounts" />
+			</div>
+		}
 
 		<!-- +============= END OF THE MONTH =============+ -->
-		<app-balance-projection [cards]="creditCards" />
+		<app-balance-projection class="min-w-0" [cards]="creditCards" />
 
-		<!-- +============= INCOME VS EXPENSE =============+ -->
-		<app-card [customClasses]="'px-6 py-4'">
-			<div class="flex items-center justify-between gap-2">
+		@if (theme.homeLayout === 'classic') {
+			<app-last-movements view="table" [period]="period" />
+		} @else if (theme.homeLayout === 'original') {
+			<!-- +============= INCOME VS EXPENSE =============+ -->
+			<app-card [customClasses]="'px-6 py-4'">
 				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.chart" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Ingresos vs gastos</h4>
+					<fa-icon class="mp-title-icon" [icon]="icons.chart" />
+					<h4 i18n aria-level="2" class="mp-title">Ingresos vs gastos</h4>
 				</div>
-			</div>
-
-			<div class="mt-4 h-80">
-				@if (isLoadingSummary) {
-					<p-skeleton width="100%" height="100%" />
-				} @else {
-					<app-dotted-bar-chart [optionChartDotted]="optionChartDotted" />
-				}
-			</div>
-		</app-card>
-
-		<!-- +============= LAST MOVEMENTS + CATEGORIES =============+ -->
-		<!-- Side by side only when the table fits whole: a figure that has to be scrolled to is not seen -->
-		<div class="flex flex-col gap-6 2xl:flex-row">
-			<app-card class="min-w-0 2xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<div class="flex items-center gap-2">
-						<fa-icon class="text-base-color-secundary" [icon]="icons.receipt" />
-						<h4 i18n aria-level="2" class="!text-base-color-secundary">Últimos movimientos</h4>
-					</div>
-
-					<a
-						[routerLink]="routes.transactions"
-						class="flex items-center gap-2 text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400"
-					>
-						<ng-container i18n>Ver todos</ng-container> <fa-icon [icon]="icons.goTo" />
-					</a>
-				</div>
-
-				<div class="mt-6">
-					@if (isLoadingTransactions) {
-						<p-skeleton width="100%" height="12rem" />
-					} @else if (dataTable.length > 0) {
-						<app-table-simple [dataTable]="dataTable" [columns]="columnTable" class="w-full" />
-					} @else {
-						<div class="flex flex-col items-center gap-4 py-12 text-center">
-							<div class="flex h-16 w-16 items-center justify-center rounded-full text-2xl text-base-color-secundary shadow-np-input-sm">
-								<fa-icon [icon]="icons.receipt" />
-							</div>
-							<p i18n class="text-base-color-secundary">No hay movimientos en {{ period.label }}.</p>
-							<button type="button" (click)="addTransaction()" class="mp-button flex items-center gap-2 font-semibold">
-								<fa-icon [icon]="icons.add" />
-								<ng-container i18n>Registrar el primero</ng-container>
-							</button>
-						</div>
-					}
-				</div>
-			</app-card>
-
-			<app-card class="min-w-0 2xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center justify-between gap-2">
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Gastos por categoría</h4>
-				</div>
-
-				<div class="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2 2xl:grid-cols-1">
+				<div class="mt-4 h-80">
 					@if (isLoadingSummary) {
-						@for (item of skeletonSlots; track $index) {
-							<p-skeleton width="100%" height="2.5rem" />
-						}
-					} @else if (categories.length > 0) {
-						@for (category of categories; track category.idCategory) {
-							<div class="flex flex-col gap-2">
-								<div class="flex items-baseline justify-between gap-2">
-									<app-category-label
-										class="font-semibold text-base-color-secundary"
-										[idCategoryType]="category.idCategoryType"
-										[name]="category.name"
-										[isOwn]="category.isOwnCategory"
-									/>
-									<span class="font-semibold text-base-color">{{ category.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
-								</div>
-								<div class="mp-meter">
-									<div
-										class="mp-meter-value"
-										[style.width.%]="categoryShare(category)"
-										[style.background-color]="categoryColor(category.idCategoryType)"
-									></div>
-								</div>
-							</div>
-						}
+						<p-skeleton width="100%" height="100%" />
 					} @else {
-						<p i18n class="col-span-full py-6 text-center text-base-color-secundary">Sin gastos registrados en este periodo.</p>
+						<app-money-flow [data]="flow" />
 					}
 				</div>
 			</app-card>
-		</div>
+
+			<!-- +============= LAST MOVEMENTS + CATEGORIES =============+ -->
+			<!-- Side by side only when the table fits whole: a figure that has to be scrolled to is not seen -->
+			<div class="flex flex-col gap-6 2xl:flex-row">
+				<app-last-movements class="min-w-0 2xl:flex-[2_1_0%]" view="table" [period]="period" />
+				<ng-container [ngTemplateOutlet]="spending" />
+			</div>
+		}
 	}
 </section>

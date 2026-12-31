@@ -1,0 +1,162 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * Classic: the application as it was born. Everything is the same surface, pushed
+ * out or pressed in, and what matters is written in gold. Here are its colours; its
+ * pieces are in `classic-pieces` and the ones of PrimeNG in `classic-primeng`.
+ */
+
+:root[data-theme='classic'] {
+	/* shape */
+	--side-width: 18rem;
+	--side-compact: 6rem;
+	--font-family: 'Source Sans Pro Regular', 'Source Sans Pro', sans-serif;
+	--weight-light: 400;
+	--weight-medium: 600;
+	--weight-figure: 600;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-control: 0.375rem;
+	--radius-card: 0.375rem;
+	--radius-dialog: 0.375rem;
+	--fill-angle: 160deg;
+
+	/* the accent of the theme: the primary palette changes when another one is chosen */
+	--accent-own: #eec55b;
+
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-own);
+
+	/* info */
+	--color-success: #0bd18a;
+	--color-warning: #f6c234;
+	--color-danger: #ff8787;
+	--color-info: #2fbcfb;
+	--color-help: #9243f4;
+
+	/* text */
+	--my-text-color: #334155;
+	--my-text-color-secondary: #5b6377;
+
+	/* background: one surface for everything */
+	--surface: #e3e9f7;
+	--my-surface-ground: var(--surface);
+	--my-surface-border: #dfe6f8;
+	--my-maskbg: #00000066;
+
+	/* shadows */
+	--shadow-color: #f2f6ff;
+	--shadow-color-inset: #d1d8eb;
+
+	/* both modes at once, for the buttons that show them in the settings */
+	--light-surface: #e3e9f7;
+	--light-line: #c3ccdf;
+	--dark-surface: #1a1a1a;
+	--dark-line: #3a3a3a;
+
+	/* pieces */
+	--button-padding: 0.5rem 1rem;
+	--bank-card: linear-gradient(to bottom right, #e2e8f0, #94a3b8);
+	--moon: #3730a3;
+	--chart-font: sans-serif;
+	--tip-radius: 4px;
+
+	.dark {
+		--color-success: #0bd18a;
+		--my-text-color: #e2e8f0;
+		--my-text-color-secondary: #949cb0;
+		--surface: #1a1a1a;
+		--my-surface-ground: #161616;
+		--my-surface-border: var(--surface);
+		--shadow-color: #272727;
+		--shadow-color-inset: #0a0a0a;
+		--bank-card: linear-gradient(to bottom right, #27272a, #18181b);
+	}
+
+	/* What the other themes do with glass, here is that surface */
+	:is(body, .mp-night) {
+		@include relief-depth;
+
+		--np-check: 0.125rem 0.25rem 0.25rem var(--shadow-color-inset);
+		--my-surface-section: var(--surface);
+		--my-surface-card: var(--surface);
+		--my-surface-overlay: var(--surface);
+		--my-surface-hover: var(--my-surface-ground);
+		--my-highlight-bg: var(--my-surface-ground);
+		--glass-base: var(--surface);
+		--glass-backdrop: none;
+		--glass-sheet: var(--surface);
+		--glass-panel: var(--surface);
+		--glass-lit: var(--surface);
+		--glass-lit-text: var(--color-primary-400);
+		--glass-edge: var(--my-surface-border);
+		--glass-shine: var(--surface);
+		--fill-from: var(--surface);
+		--fill-to: var(--surface);
+		--fill-text: var(--color-primary-400);
+		--fill-glow: transparent;
+		--data-main: var(--color-primary-400);
+		--data-soft: var(--color-primary-200);
+		--data-rest: var(--my-text-color-secondary);
+		--data-income: var(--my-text-color-secondary);
+		--data-expense: var(--color-primary-400);
+		--glow: var(--color-primary-400);
+		--data-line: var(--my-text-color-secondary);
+		--data-gauge: #6c758b;
+		--data-relief: 1;
+		--tip-depth: -0.25rem -0.25rem 0.5rem 0 var(--shadow-color), 0.25rem 0.25rem 0.5rem 0 var(--shadow-color-inset);
+	}
+
+	/*
+	 * The palette of the accent it ships with. Choosing another one writes the same
+	 * variables on the root element, and then these have to stay out of the way.
+	 */
+	&:not([style*='--color-primary-400']) body {
+		--color-primary-50: #fefaec;
+		--color-primary-100: #faf2cb;
+		--color-primary-200: #f7e38a;
+		--color-primary-300: #f1d46c;
+		--color-primary-400: var(--accent-own);
+		--color-primary-500: #be9b49;
+		--color-primary-600: #a28240;
+		--color-primary-700: #896e36;
+		--color-primary-800: #66502d;
+		--color-primary-900: #58442b;
+		--color-primary-950: #261f0e;
+	}
+
+	/*
+	 * High contrast. The colours that are read as text go down to a tone that can be read on the
+	 * light surface; on the dark one only the grey needs it. The relief stays.
+	 */
+	&.high-contrast body {
+		--my-text-color: #111827;
+		--my-text-color-secondary: #3d4456;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #000000 60%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #000000 58%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #000000 62%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #000000 66%);
+		--color-success: #05603c;
+		--color-warning: #7a4d00;
+		--color-danger: #a81f1f;
+		--color-info: #075985;
+		--color-help: #5b21b6;
+	}
+
+	&.high-contrast body.dark {
+		--my-text-color: #ffffff;
+		--my-text-color-secondary: #cbd2e1;
+		--color-primary-200: color-mix(in srgb, var(--accent-base), #ffffff 50%);
+		--color-primary-300: color-mix(in srgb, var(--accent-base), #ffffff 45%);
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 35%);
+		--color-primary-500: color-mix(in srgb, var(--accent-base), #ffffff 30%);
+		--color-primary-600: color-mix(in srgb, var(--accent-base), #ffffff 25%);
+		--color-success: #4ade80;
+		--color-warning: #fcd34d;
+		--color-danger: #ffb4b4;
+		--color-info: #7dd3fc;
+		--color-help: #c4b5fd;
+	}
+}

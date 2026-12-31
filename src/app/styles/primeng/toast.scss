@@ -3,10 +3,10 @@
 }
 
 .p-toast .p-toast-message {
-	@apply mb-4 ml-0 mr-4 mt-0 overflow-hidden rounded-md border border-surface-border bg-surface-section shadow-np-input-sm backdrop-blur-[1.5px] max-sm:mr-1;
+	@apply mb-4 ml-0 mr-4 mt-0 overflow-hidden rounded-xl bg-surface-overlay shadow-np-3xl max-sm:mr-1;
 
 	.p-toast-message-content {
-		@apply flex items-start border border-surface-border p-3;
+		@apply flex items-start p-4;
 
 		.p-toast-message-icon {
 			@apply text-lg;
@@ -29,7 +29,7 @@
 		}
 
 		.p-toast-icon-close {
-			@apply relative h-7 w-7 rounded-full transition-all duration-300 hover:shadow-np-input-sm active:shadow-np-input-sm-focus;
+			@apply relative h-7 w-7 rounded-full transition-all duration-300 hover:bg-surface-ground;
 
 			.p-link {
 				@apply cursor-pointer;

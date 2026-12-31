@@ -8,10 +8,10 @@
 -->
 <p-toast />
 
-<section class="flex overflow-hidden rounded-2xl bg-surface-section shadow-np-3xl max-lg:flex-col lg:h-[calc(100dvh-9rem)] lg:min-h-[30rem]">
+<section class="mp-card flex classic:rounded-2xl max-lg:flex-col lg:h-[calc(100dvh-9rem)] lg:min-h-[30rem]">
 	<!-- MENU -->
 	<div
-		class="flex w-64 shrink-0 flex-col gap-6 border-r border-[color:var(--shadow-color-inset)] p-6 max-lg:w-full max-lg:border-b max-lg:border-r-0"
+		class="flex w-64 shrink-0 flex-col gap-6 border-r border-surface-border p-6 classic:border-[color:var(--shadow-color-inset)] max-lg:w-full max-lg:border-b max-lg:border-r-0"
 	>
 		<h4 i18n aria-level="2" class="dark:!text-base-color">Configuración</h4>
 
@@ -40,8 +40,7 @@
 					[attr.aria-current]="section === item.id ? 'page' : null"
 					(click)="openSection(item.id)"
 				>
-					<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-np-input-sm"><fa-icon [icon]="item.icon" /></span
-					><span>{{ item.name }}</span>
+					<span class="mp-menu-icon"><fa-icon [icon]="item.icon" /></span><span>{{ item.name }}</span>
 					<!-- Edits left behind in the profile stay visible from the other sections -->
 					@if (item.id === 'profile' && profileForm.dirty) {
 						<span class="ml-auto h-2 w-2 rounded-full bg-primary-400" i18n-title title="Cambios sin guardar"></span>
@@ -84,7 +83,7 @@
 											<div class="flex min-w-0 flex-wrap gap-3">
 												<!-- The label is the button: the file input itself cannot be styled -->
 												<label
-													class="mp-button flex items-center gap-2 px-4 py-2 text-sm focus-within:shadow-np-input-sm-focus"
+													class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm focus-within:shadow-np-input-sm-focus"
 													[ngClass]="{ 'pointer-events-none opacity-40': isSavingPhoto }"
 													for="profile-photo"
 													><fa-icon [icon]="icons.camera" /><span>
@@ -313,7 +312,11 @@
 									@if (profile !== null) {
 										<span i18n class="text-xs text-base-color-secundary">Cuenta creada el {{ profile.createdAt | date: 'longDate' }}</span>
 									}
-									<button type="button" class="mp-button flex items-center gap-2 px-4 py-2 text-sm !text-danger" (click)="signOut()">
+									<button
+										type="button"
+										class="mp-button mp-button-secondary flex items-center gap-2 px-4 py-2 text-sm !text-danger"
+										(click)="signOut()"
+									>
 										<fa-icon [icon]="icons.signOut" /><span i18n>Cerrar sesión</span>
 									</button>
 								</div>
@@ -327,13 +330,60 @@
 							<h3 i18n aria-level="2" class="dark:!text-base-color">Apariencia</h3>
 							<span i18n class="text-sm text-base-color-secundary">Que la aplicación se vea como a ti te gusta.</span>
 						</div>
+						<div class="mp-panel">
+							<div class="flex flex-col">
+								<h5 i18n aria-level="3">Tema</h5>
+								<span i18n class="text-xs text-base-color-secundary">Cambia los colores, la letra, el menú y el Inicio.</span>
+							</div>
+							<div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5" role="radiogroup" i18n-aria-label aria-label="Tema">
+								@for (option of themes; track option.name) {
+									<button
+										type="button"
+										role="radio"
+										class="mp-tile flex-col !items-stretch !gap-2.5 !p-2.5 text-left"
+										[ngClass]="{ 'mp-tile-active': appearance.theme === option.name }"
+										[attr.aria-checked]="appearance.theme === option.name"
+										(click)="setTheme(option.name)"
+									>
+										<!-- A small screen with the menu, a card that stands out and another one -->
+										<span
+											class="flex h-20 w-full gap-1.5 overflow-hidden rounded-lg p-2"
+											[style.background]="previewOf(option).backdrop"
+											aria-hidden="true"
+										>
+											<span class="flex w-1/5 flex-col gap-1 rounded p-1" [style.background]="previewOf(option).card">
+												@for (line of [1, 2, 3]; track line) {
+													<span class="h-1 w-full rounded-full" [style.background]="previewOf(option).line"></span>
+												}
+											</span>
+											<span class="flex flex-1 flex-col gap-1.5">
+												<span class="flex flex-1 gap-1.5">
+													<span class="flex-1 rounded" [style.background]="previewOf(option).accent"></span>
+													<span class="flex-1 rounded" [style.background]="previewOf(option).card"></span>
+												</span>
+												<span class="flex-1 rounded" [style.background]="previewOf(option).card"></span>
+											</span>
+										</span>
+										<span class="flex min-w-0 flex-col px-1 pb-0.5">
+											<span class="flex items-center justify-between gap-2 text-sm font-semibold">
+												{{ option.label }}
+												@if (appearance.theme === option.name) {
+													<fa-icon class="text-xs" [icon]="icons.check" />
+												}
+											</span>
+											<span class="text-xs font-normal leading-tight text-base-color-secundary">{{ option.description }}</span>
+										</span>
+									</button>
+								}
+							</div>
+						</div>
 						<div class="mp-board">
 							<div class="mp-panel">
 								<div class="flex flex-col">
-									<h5 i18n aria-level="3" class="dark:!text-base-color">Tema</h5>
+									<h5 i18n aria-level="3">Claro u oscuro</h5>
 									<span i18n class="text-xs text-base-color-secundary">Sistema usa el de tu computadora.</span>
 								</div>
-								<div class="flex gap-3" role="radiogroup" i18n-aria-label aria-label="Tema">
+								<div class="flex gap-3" role="radiogroup" i18n-aria-label aria-label="Claro u oscuro">
 									<button
 										type="button"
 										role="radio"
@@ -566,7 +616,9 @@
 		</div>
 
 		<!-- BAR — what undoes the section on the left, what confirms it on the right -->
-		<footer class="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--shadow-color-inset)] px-8 py-4 max-lg:px-6">
+		<footer
+			class="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border px-8 py-4 classic:border-[color:var(--shadow-color-inset)] max-lg:px-6"
+		>
 			@switch (section) {
 				@case ('profile') {
 					<button

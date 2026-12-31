@@ -2,11 +2,11 @@
 
 /* PROGRESS BAR */
 .p-progressbar {
-	@apply relative h-3 overflow-hidden rounded-md border-0 bg-surface-section shadow-np-input-sm;
+	@apply relative h-3 overflow-hidden rounded-full border-0 bg-surface-ground shadow-np-input-sm-focus-invert;
 }
 
 .p-progressbar .p-progressbar-value {
-	@apply m-0 rounded-full border-0 bg-slate-500;
+	@apply m-0 rounded-full border-0 bg-primary-400;
 }
 
 .p-progressbar-determinate .p-progressbar-label {

@@ -9,14 +9,14 @@
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div class="flex flex-col gap-1">
 			<div class="flex items-center gap-2">
-				<fa-icon class="text-base-color-secundary" [icon]="icons.wealth" />
+				<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.wealth" /></span>
 				<h2 i18n class="!text-base !text-base-color-secundary">Patrimonio neto</h2>
 			</div>
 
 			@if (isLoading) {
 				<p-skeleton width="14rem" height="2.5rem" />
 			} @else {
-				<p class="text-4xl font-semibold text-base-color">{{ netWorth | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
+				<p class="mp-figure text-4xl">{{ netWorth | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
 				<span i18n class="text-sm text-base-color-secundary">
 					{{ grossAssets | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} en cuentas menos
 					{{ totalDebt | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} de deuda
@@ -39,7 +39,7 @@
 	@if (!isLoading && !hasAccounts) {
 		<app-card [customClasses]="'px-6 py-12'">
 			<div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-				<div class="flex h-20 w-20 items-center justify-center rounded-full text-3xl text-primary-400 shadow-np-input-sm">
+				<div class="mp-medallion mp-medallion-lg classic:text-primary-400">
 					<fa-icon [icon]="icons.card" />
 				</div>
 				<h3 i18n aria-level="2" class="!text-base-color">Aún no tienes cuentas registradas</h3>
@@ -67,18 +67,19 @@
 				}
 			} @else {
 				@for (tile of kpis; track tile.key) {
-					<app-card class="group transition-all duration-300 hover:-translate-y-1" [customClasses]="'px-6 py-4'">
+					<app-card
+						class="group transition-all duration-300 hover:-translate-y-1"
+						[customClasses]="tile.key === 'debt' ? 'mp-night px-6 py-4' : 'px-6 py-4'"
+					>
 						<div class="flex h-full flex-col">
 							<div class="flex items-center gap-2">
-								<div
-									class="flex h-8 w-8 items-center justify-center rounded-full text-base-color-secundary shadow-np-input-sm transition-all duration-300 group-hover:text-primary-400 group-hover:shadow-np-input-sm-focus"
-								>
+								<div class="mp-medallion mp-medallion-sm mp-medallion-coin">
 									<fa-icon [icon]="tile.icon" />
 								</div>
-								<h2 class="!text-base !text-base-color-secundary">{{ tile.label }}</h2>
+								<h2 class="!text-sm !font-medium !text-base-color-secundary classic:!text-base">{{ tile.label }}</h2>
 							</div>
 
-							<p class="mt-4 text-2xl font-semibold text-base-color">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
+							<p class="mp-figure mt-4 text-2xl">{{ tile.amount | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</p>
 
 							@if (tile.caption) {
 								<div class="mt-2 text-sm text-base-color-secundary">{{ tile.caption }}</div>
@@ -93,9 +94,9 @@
 		<div class="flex flex-col gap-6 xl:flex-row">
 			<!-- ---------- WHERE THE MONEY IS STANDING ---------- -->
 			<app-card class="min-w-0 xl:flex-1" [customClasses]="'px-6 py-4'">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.distribution" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Dónde está tu dinero</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.distribution" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Dónde está tu dinero</h4>
 				</div>
 
 				<div class="mt-4 h-48">
@@ -131,9 +132,9 @@
 			<!-- ---------- NET WORTH OVER TIME ---------- -->
 			<app-card class="min-w-0 xl:flex-[2_1_0%]" [customClasses]="'px-6 py-4'">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<div class="flex items-center gap-2">
-						<fa-icon class="text-base-color-secundary" [icon]="icons.trend" />
-						<h4 i18n aria-level="2" class="!text-base-color-secundary">Patrimonio en el tiempo</h4>
+					<div class="flex items-center gap-3 classic:gap-2">
+						<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.trend" /></span>
+						<h4 i18n aria-level="2" class="mp-title">Patrimonio en el tiempo</h4>
 						<span i18n class="text-sm text-base-color-secundary">· 6 meses</span>
 					</div>
 					<span
@@ -165,9 +166,9 @@
 
 		<!-- +============= SPEND PER ACCOUNT OVER TIME =============+ -->
 		<app-card [customClasses]="'px-6 py-4'">
-			<div class="flex items-center gap-2">
-				<fa-icon class="text-base-color-secundary" [icon]="icons.accounts" />
-				<h4 i18n aria-level="2" class="!text-base-color-secundary">Gasto por cuenta</h4>
+			<div class="flex items-center gap-3 classic:gap-2">
+				<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.accounts" /></span>
+				<h4 i18n aria-level="2" class="mp-title">Gasto por cuenta</h4>
 				<span i18n class="text-sm text-base-color-secundary">· de dónde sale el dinero, mes a mes</span>
 			</div>
 
@@ -234,7 +235,9 @@
 									</div>
 
 									<!-- ---------- BILLING CYCLE ---------- -->
-									<div class="flex flex-col gap-1 rounded-lg px-3 py-2.5 shadow-np-input-sm-focus-invert">
+									<div
+										class="flex flex-col gap-1 rounded-xl bg-surface-ground px-4 py-3 classic:rounded-lg classic:px-3 classic:py-2.5 classic:shadow-np-input-sm-focus-invert"
+									>
 										<span class="flex items-center gap-2 text-sm font-semibold {{ urgencyClass(cycle) }}">
 											{{ dueLabel(cycle) }}
 										</span>
@@ -375,9 +378,9 @@
 	@if (!isLoading && archivedAccounts.length > 0) {
 		<app-card [customClasses]="'px-6 py-5'">
 			<div class="flex flex-col">
-				<div class="flex items-center gap-2">
-					<fa-icon class="text-base-color-secundary" [icon]="icons.archive" />
-					<h4 i18n aria-level="2" class="!text-base-color-secundary">Cuentas archivadas</h4>
+				<div class="flex items-center gap-3 classic:gap-2">
+					<span class="mp-medallion mp-medallion-sm"><fa-icon [icon]="icons.archive" /></span>
+					<h4 i18n aria-level="2" class="mp-title">Cuentas archivadas</h4>
 				</div>
 				<span i18n class="text-sm text-base-color-secundary"
 					>No suman en tu patrimonio ni se ofrecen al registrar. Sus movimientos siguen en tu historial.</span

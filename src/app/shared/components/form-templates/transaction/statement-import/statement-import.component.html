@@ -48,7 +48,7 @@
 
 		<!-- COLUMNS -->
 		@if (guess !== null) {
-			<div class="flex flex-col gap-4 rounded-xl p-4 shadow-np-input-sm-focus-invert">
+			<div class="flex flex-col gap-4 rounded-xl bg-surface-ground p-4 shadow-np-input-sm-focus-invert">
 				<div class="flex flex-col">
 					<span i18n class="text-sm font-semibold text-base-color">Columnas del archivo</span>
 					<span i18n class="text-xs text-base-color-secundary">Las encontramos solas. Cámbialas si algo no cuadra.</span>
@@ -147,7 +147,7 @@
 			<ul class="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto rounded-xl p-3 shadow-np-input-sm-focus-invert">
 				@for (row of rows | slice: 0 : visibleCount; track row; let index = $index) {
 					<li
-						class="grid grid-cols-[auto_minmax(0,1fr)_auto_13rem] items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2 shadow-np-input-sm max-md:grid-cols-[auto_minmax(0,1fr)_auto]"
+						class="grid grid-cols-[auto_minmax(0,1fr)_auto_13rem] items-center gap-x-4 gap-y-2 rounded-xl bg-surface-section px-3 py-2 shadow-np-input-sm max-md:grid-cols-[auto_minmax(0,1fr)_auto]"
 						[ngClass]="{ 'opacity-60': !row.isSelected }"
 					>
 						<input

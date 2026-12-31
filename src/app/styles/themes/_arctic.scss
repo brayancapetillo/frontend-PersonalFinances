@@ -1,0 +1,296 @@
+/* stylelint-disable selector-class-pattern */
+
+/*
+ * Arctic: a control room behind frosted steel. One big panel has the work, and the
+ * small ones around it are joined to it by lines of light.
+ */
+
+:root[data-theme='arctic'] {
+	/* shape */
+	--waves-light: 0.45;
+	--side-compact: 4.5rem;
+	--font-family: 'Roboto Variable', sans-serif;
+	--weight-light: 300;
+	--weight-medium: 500;
+	--weight-figure: 300;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 0.75rem;
+	--radius-control: 0.5rem;
+	--radius-card: 0.75rem;
+	--radius-dialog: 1rem;
+	--fill-angle: 170deg;
+
+	/* the card of a bank */
+	--bank-card: radial-gradient(18rem 12rem at 100% 0%, #a9d8f085 0%, transparent 68%),
+		radial-gradient(14rem 9rem at 0% 100%, #2f7bb359 0%, transparent 70%), linear-gradient(135deg, #0f2d4b 0%, #1d4d77 60%, #2f6a94 100%);
+
+	/* the accent of the theme: the primary palette changes when another one is chosen */
+	--accent-own: #a3eaff;
+
+	/* the accent as it was chosen, for the high contrast tones that come from it */
+	--accent-base: var(--accent-own);
+
+	/* info: pale, because they are read over steel in both themes */
+	--color-success: #a5f7d3;
+	--color-warning: #ffe39a;
+	--color-danger: #ffd2d8;
+	--color-info: #b8e2ff;
+	--color-help: #ddd2ff;
+
+	/* text */
+	--my-text-color: #ffffff;
+	--my-text-color-secondary: #e4f0fa;
+
+	/* background: sheets of frosted glass, and one solid tone for what floats over the page */
+	--my-surface-ground: #0f2f4f47;
+	--my-surface-section: #ffffff17;
+	--my-surface-card: #ffffff17;
+	--my-surface-overlay: #3b6083;
+	--my-surface-border: #ffffff52;
+	--my-surface-hover: #ffffff2b;
+	--my-maskbg: #0c274399;
+	--my-highlight-bg: #ffffff2b;
+
+	/*
+	 * glass. The light theme is the day and the dark one the polar night: the same
+	 * steel, with beams of light crossing behind it or without them. The base is
+	 * also the colour of the status bar of a phone.
+	 */
+	--glass-base: #3d6589;
+	--glass-backdrop: radial-gradient(52rem 34rem at 16% 0%, #e4ebf2 0%, transparent 68%),
+		radial-gradient(38rem 30rem at 62% 104%, #d9e3ec 0%, transparent 70%), radial-gradient(34rem 34rem at 100% 30%, #174a7a 0%, transparent 72%),
+		linear-gradient(118deg, #a9bfd2 0%, #2c5d8b 24%, #1b4c7b 36%, #7f9fbc 52%, #b7c9d8 62%, #356692 78%, #133f69 100%);
+	--glass-plate: linear-gradient(158deg, #3f658aeb 0%, #34597dde 38%, #2d5275e0 72%, #386082de 100%);
+	--glass-sheet: linear-gradient(155deg, #ffffff1f 0%, #14385c2e 34%, #14385c38 100%);
+	--glass-panel: linear-gradient(158deg, #4f7497 0%, #365b7e 52%, #2f5578 100%);
+	--glass-lit: linear-gradient(170deg, #ffffff 0%, #dcebf7 100%);
+	--glass-lit-text: #12395f;
+	--glass-edge: #ffffff52;
+	--glass-shine: #ffffffa6;
+
+	/* The filled button and whatever is chosen: the only solid white of the screen */
+	--fill-from: #ffffff;
+	--fill-to: #dbeaf6;
+	--fill-text: #12395f;
+	--fill-glow: #e6f6ff73;
+
+	/* The light of the data: curves, nodes and the lines that join the panels */
+	--glow: #6fdcff;
+
+	/* shadows */
+	--shadow-color: #ffffff2e;
+	--shadow-color-inset: #0b264547;
+
+	.dark {
+		/* text */
+		--my-text-color: #f1f8ff;
+		--my-text-color-secondary: #a9c3da;
+
+		/* background */
+		--my-surface-ground: #01080f66;
+		--my-surface-section: #bfe0ff12;
+		--my-surface-card: #bfe0ff12;
+		--my-surface-overlay: #12304d;
+		--my-surface-border: #bfe0ff2e;
+		--my-surface-hover: #bfe0ff24;
+		--my-highlight-bg: #bfe0ff24;
+		--my-maskbg: #020a14b3;
+
+		/* glass */
+		--glass-base: #07192c;
+		--glass-backdrop: radial-gradient(50rem 32rem at 18% -4%, #2b567d 0%, transparent 66%),
+			radial-gradient(38rem 28rem at 64% 108%, #1c4c70 0%, transparent 70%),
+			linear-gradient(118deg, #0e2c49 0%, #061627 26%, #04101e 40%, #14385a 58%, #0a2038 74%, #030c17 100%);
+		--glass-plate: linear-gradient(158deg, #1b3d5ecc 0%, #0d2740e0 40%, #091f35e6 100%);
+		--glass-sheet: linear-gradient(155deg, #cfe8ff17 0%, #0104092e 36%, #01040938 100%);
+		--glass-panel: linear-gradient(158deg, #1d4163 0%, #102c47 55%, #0d2740 100%);
+		--glass-edge: #bfe0ff30;
+		--glass-shine: #dcefff52;
+		--fill-glow: #8fe5ff4d;
+
+		/* shadows */
+		--shadow-color: #dcecff1a;
+		--shadow-color-inset: #00060d8c;
+	}
+
+	:is(body, .mp-night) {
+		@include glass-depth;
+	}
+
+	/*
+	 * Steel by day too, so what the browser draws has to be light. In the data, white for
+	 * what comes in and the light of the ice for what goes out.
+	 */
+	body {
+		color-scheme: dark;
+
+		--data-main: var(--glow);
+		--data-soft: color-mix(in srgb, var(--glow), #ffffff 45%);
+		--data-rest: #ffffff66;
+		--data-income: #ffffff;
+		--data-expense: var(--glow);
+	}
+
+	/*
+	 * The palette of the accent it ships with. Choosing another one writes the same
+	 * variables on the root element, and then these have to stay out of the way.
+	 */
+	&:not([style*='--color-primary-400']) body {
+		--color-primary-50: #f3fbff;
+		--color-primary-100: #ddf5ff;
+		--color-primary-200: #c3efff;
+		--color-primary-300: #b4eeff;
+		--color-primary-400: var(--accent-own);
+		--color-primary-500: #5cc9f5;
+		--color-primary-600: #3aa3e0;
+		--color-primary-700: #2a7fb8;
+		--color-primary-800: #1f608f;
+		--color-primary-900: #174768;
+		--color-primary-950: #0d2c44;
+	}
+
+	/* With another accent it takes the place of the ice, light enough to be read over the steel */
+	&[style*='--color-primary-400'] body {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 58%);
+		--fill-to: color-mix(in srgb, var(--accent-base), #ffffff 72%);
+		--fill-glow: color-mix(in srgb, var(--accent-base), transparent 45%);
+		--glow: color-mix(in srgb, var(--accent-base), #ffffff 40%);
+	}
+
+	&[style*='--color-primary-400'] body.dark {
+		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 40%);
+	}
+}
+
+[data-theme='arctic'] {
+	.mp-navbar-title.mp-navbar-title {
+		@apply font-light uppercase tracking-wide;
+
+		text-shadow: 0 0 1.25rem var(--fill-glow);
+	}
+
+	.mp-title.mp-title {
+		@apply uppercase tracking-wide;
+	}
+
+	/*
+	 * LIT — a white plate over the glass. What is written on it goes dark, also what
+	 * it holds: the second line of an option or its icon.
+	 */
+	.mp-side-link-active,
+	.mp-tab-active,
+	.mp-tile-active,
+	.mp-menu-item-active {
+		--my-text-color: var(--glass-lit-text);
+		--my-text-color-secondary: color-mix(in srgb, var(--glass-lit-text), transparent 22%);
+		--color-primary-400: var(--glass-lit-text);
+		--my-surface-section: color-mix(in srgb, var(--glass-lit-text), transparent 92%);
+	}
+
+	.mp-card {
+		@apply shadow-np-input-sm;
+	}
+
+	.mp-medallion,
+	.mp-action .mp-gem {
+		@apply text-primary-400;
+
+		filter: drop-shadow(0 0 0.375rem var(--fill-glow));
+	}
+
+	.mp-brand-last {
+		@apply block;
+	}
+
+	.mp-brand {
+		@apply text-sm font-medium uppercase leading-tight tracking-wide;
+	}
+
+	/* THE STATION — the panel with the page. On a phone it is the whole screen, without edges */
+	.mp-main {
+		@apply md:ml-8 md:rounded-2xl md:shadow-np-3xl;
+
+		background: var(--glass-plate);
+	}
+
+	@media (width >= 768px) {
+		.mp-side {
+			@apply justify-between gap-12;
+		}
+
+		.mp-side-panel {
+			@apply relative rounded-xl p-3 shadow-np-3xl;
+
+			background: var(--glass-plate);
+		}
+
+		.mp-side-panel-main {
+			@apply flex-none;
+		}
+	}
+
+	.mp-side-link {
+		@apply h-11 rounded-lg px-3 text-sm font-medium text-base-color hover:bg-surface-hover hover:text-base-color;
+	}
+
+	/* A low window: the two panels have to fit */
+	@media (height <= 42rem) {
+		.mp-side-link {
+			@apply h-9;
+		}
+	}
+
+	/*
+	 * The lines. `--reach` is what there is between the panel and the station: the
+	 * same gap the layout leaves between them.
+	 */
+	@media (width >= 768px) {
+		.mp-side {
+			--reach: 2rem;
+			--node: radial-gradient(circle, #ffffff 0 0.1875rem, color-mix(in srgb, var(--glow), transparent 45%) 0.25rem, transparent 0.4375rem);
+		}
+
+		.mp-side-link-active::after,
+		.mp-side-user::before,
+		.mp-side-user::after {
+			@apply pointer-events-none absolute;
+
+			content: '';
+		}
+
+		/* From the open section, across the edge of its panel (0.75rem away), to the station. A node at each end */
+		.mp-side-link-active::after {
+			left: calc(100% + 0.3125rem);
+			width: calc(var(--reach) + 0.875rem);
+			height: 0.875rem;
+			background:
+				var(--node) left center / 0.875rem 100% no-repeat,
+				var(--node) right center / 0.875rem 100% no-repeat,
+				linear-gradient(90deg, #ffffffb3, var(--glow)) center / calc(100% - 0.875rem) 1px no-repeat;
+		}
+
+		/* From the top of the panel of the user, up and around the corner */
+		.mp-side-user::before {
+			@apply bottom-full left-1/2 h-10 rounded-tl-xl border-0 border-l border-t border-solid;
+
+			width: calc(50% + var(--reach));
+			border-color: color-mix(in srgb, var(--glow), #ffffff 40%);
+		}
+
+		.mp-side-user::after {
+			bottom: calc(100% - 0.4375rem);
+			left: calc(50% - 0.4375rem);
+			width: calc(50% + var(--reach) + 0.875rem);
+			height: 3.375rem;
+			background:
+				var(--node) left bottom / 0.875rem 0.875rem no-repeat,
+				var(--node) right top / 0.875rem 0.875rem no-repeat;
+		}
+	}
+
+	/* The data gives off light */
+	.mp-spark {
+		filter: drop-shadow(0 0 0.25rem var(--glow));
+	}
+}

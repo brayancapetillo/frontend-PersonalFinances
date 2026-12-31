@@ -1,6 +1,6 @@
 /* input group */
 .p-inputgroup-addon {
-	@apply w-10 rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section p-2 text-base-color-secundary;
+	@apply w-10 rounded-l-2xl bg-surface-section p-2 text-base-color-secundary;
 }
 
 .p-inputgroup-addon:last-child,
@@ -8,7 +8,7 @@
 .p-inputgroup input:last-child,
 .p-inputgroup > .p-inputwrapper:last-child > .p-component,
 .p-inputgroup > .p-inputwrapper:last-child > .p-component > .p-inputtext {
-	@apply rounded-br-md rounded-tr-md;
+	@apply rounded-r-2xl;
 }
 
 /* float label */
@@ -26,14 +26,14 @@
 
 /* input text: `outline-none` and not `outline-0`, which leaves the black ring of the browser on focus */
 .p-inputtext {
-	@apply m-0 w-full rounded-md border-2 border-surface-border bg-surface-section px-3 py-2 text-base text-base-color-secundary shadow-np-input-sm outline-none transition-all duration-300;
+	@apply m-0 w-full rounded-xl border-none bg-surface-section px-4 py-2.5 text-base text-base-color shadow-np-input-sm outline-none transition-all duration-300;
 
 	&:enabled:hover {
-		@apply shadow-np-input-sm-hover;
+		@apply bg-surface-hover;
 	}
 
 	&:enabled:focus {
-		@apply shadow-np-input-sm-focus;
+		@apply bg-surface-hover shadow-np-input-sm-focus;
 	}
 }
 
@@ -44,14 +44,14 @@
 
 /* password panel */
 .p-password-panel {
-	@apply top-12 rounded-md border-2 border-surface-border bg-surface-section p-3 text-base-color-secundary shadow-np-input-sm;
+	@apply top-14 rounded-xl bg-surface-overlay p-4 text-base-color-secundary shadow-np-3xl;
 
 	.p-password-strength {
 		@apply rounded-md;
 	}
 
 	.p-password-meter {
-		@apply mb-2 rounded-md bg-surface-border;
+		@apply mb-2 rounded-full bg-surface-ground;
 
 		.weak {
 			@apply bg-danger;
@@ -77,4 +77,18 @@
 p-inputnumber,
 .p-inputnumber {
 	@apply w-full;
+}
+
+/* ATTACHED FIELD — an icon and a field that read as one sheet */
+.mp-attached {
+	@apply flex rounded-xl bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300 focus-within:bg-surface-hover focus-within:text-primary-400 focus-within:shadow-np-input-sm-focus;
+}
+
+.mp-attached-icon {
+	@apply grid w-11 shrink-0 place-items-center transition-all duration-300;
+}
+
+.mp-attached :is(.p-inputtext, .p-dropdown),
+.mp-attached :is(.p-inputtext, .p-dropdown):is(:hover, :enabled:hover, :enabled:focus, .p-focus) {
+	@apply bg-transparent pl-0 shadow-none;
 }

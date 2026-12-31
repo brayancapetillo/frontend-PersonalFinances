@@ -1,11 +1,11 @@
-<app-card [customClasses]="'px-6 py-4'">
+<app-card [customClasses]="'p-5 max-sm:p-4 classic:px-6 classic:py-4'">
 	<div class="flex flex-wrap items-center gap-2">
-		<fa-icon class="text-base-color-secundary" [icon]="icons.projection" />
-		<h4 i18n aria-level="2" class="!text-base-color-secundary">Cómo cerrarás el mes</h4>
+		<fa-icon class="mp-title-icon" [icon]="icons.projection" />
+		<h4 i18n aria-level="2" class="mp-title">Cómo cerrarás el mes</h4>
 	</div>
 
 	@if (isLoading) {
-		<p-skeleton height="8rem" borderRadius="0.75rem" styleClass="mt-4" />
+		<p-skeleton height="8rem" borderRadius="1rem" styleClass="mt-4" />
 	} @else if (projection === null) {
 		<p i18n class="py-8 text-center text-sm text-base-color-secundary">No pudimos calcularlo. Inténtalo de nuevo más tarde.</p>
 	} @else {
@@ -14,7 +14,7 @@
 			<div class="flex flex-col gap-3">
 				<div class="flex flex-col">
 					<span i18n class="text-sm text-base-color-secundary">Saldo estimado al {{ toDate(projection.until) | date: 'd MMMM' }}</span>
-					<span class="text-3xl font-semibold" [ngClass]="projection.projected < 0 ? 'text-danger' : 'text-base-color'">
+					<span class="mp-figure text-4xl classic:text-3xl" [ngClass]="projection.projected < 0 ? 'text-danger' : 'text-base-color'">
 						{{ projection.projected | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
 					</span>
 					<div class="flex flex-wrap gap-x-2 text-sm text-base-color-secundary">

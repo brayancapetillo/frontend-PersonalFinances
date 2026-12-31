@@ -17,6 +17,9 @@ import { dataArea, dataAreaBumpChart } from '@shared/interfaces/components/chart
 // - Constant's Imports
 import { GRAY_SCALE, TOOLTIP_SHADOW } from '@shared/constants/colors/themeColors'
 
+// - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
+
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
@@ -110,7 +113,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 			UniversalTransition,
 			BarChart
 		])
-		this.myChart = echarts.init(this.areaBumpChart.nativeElement)
+		this.myChart = echarts.init(this.areaBumpChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -182,9 +185,13 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 			yAxis: [
 				{
 					type: 'value',
+					axisLabel: {
+						color: this.colors.textSecondary
+					},
 					splitLine: {
 						lineStyle: {
-							width: this.colors.isDark ? 0 : 0.5
+							width: this.colors.hasRelief && this.colors.isDark ? 0 : 0.5,
+							color: this.colors.hasRelief ? this.colors.shadow : this.colors.shadowInset
 						}
 					}
 				}
@@ -215,7 +222,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 			data: item.data,
 			smooth: true,
 			lineStyle: {
-				width: 2
+				width: this.colors.hasRelief ? 2 : 3
 			},
 			symbol: 'circle',
 			symbolSize: 8,
@@ -245,7 +252,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 		const colorBarOne: string = this.colors.primary[(index + 1) % this.colors.primary.length]
 
 		return [
-			{ offset: 0, color: colorBarOne },
+			{ offset: 0, color: this.colors.hasRelief ? colorBarOne : `${colorBarOne}66` },
 			{ offset: 1, color: `${colorBarOne}00` }
 		]
 	}
@@ -272,7 +279,7 @@ export class AreaBumpChartComponent implements AfterViewInit, OnChanges, OnDestr
 		const colorBarOne: string = GRAY_SCALE[(index + 1) % GRAY_SCALE.length]
 
 		return [
-			{ offset: 0, color: colorBarOne },
+			{ offset: 0, color: this.colors.hasRelief ? colorBarOne : `${colorBarOne}66` },
 			{ offset: 1, color: `${colorBarOne}00` }
 		]
 	}

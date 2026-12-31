@@ -1,0 +1,11 @@
+<!-- The card says the figure in words: this is only its shape -->
+<svg class="block h-full w-full overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+	<defs>
+		<linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="var(--data-soft)" stop-opacity="0.75" />
+			<stop offset="1" stop-color="var(--glow)" stop-opacity="0.05" />
+		</linearGradient>
+	</defs>
+	<path [attr.d]="area" [attr.fill]="'url(#' + gradientId + ')'" />
+	<path [attr.d]="line" class="mp-spark" fill="none" vector-effect="non-scaling-stroke" />
+</svg>

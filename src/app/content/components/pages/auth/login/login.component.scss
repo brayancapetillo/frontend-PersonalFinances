@@ -1,23 +1,26 @@
+/* stylelint-disable selector-class-pattern */
 #tsparticles {
 	@apply fixed left-0 top-0 -z-[1] h-dvh w-dvw blur-[1px];
 }
 
 .signin {
-	@apply container relative mx-auto flex min-h-dvh w-dvw items-center justify-center;
+	@apply container relative mx-auto flex min-h-dvh w-dvw items-center justify-center max-sm:px-4;
 
 	&__switch-theme {
 		@apply absolute right-4 top-4 z-10;
 	}
 
 	&__circle {
-		background: radial-gradient(closest-side, var(--surface-section), transparent);
+		background: radial-gradient(closest-side, var(--glass-shine), transparent);
 		left: calc(50% - 600px);
 
 		@apply absolute -top-[850px] h-[1200px] w-[1200px] max-lg:hidden;
 	}
 
 	&__content {
-		@apply flex w-full items-stretch justify-between gap-8 overflow-hidden rounded-md bg-surface-section p-8 shadow-np-3xl backdrop-blur-sm transition duration-300;
+		@apply flex w-full items-stretch justify-between gap-8 overflow-hidden rounded-dialog p-8 shadow-np-3xl backdrop-blur-md transition duration-300 max-sm:p-6;
+
+		background: var(--glass-sheet);
 
 		&-left {
 			@apply relative flex w-full min-w-[450px] flex-grow max-lg:hidden;
@@ -27,7 +30,7 @@
 			@apply relative flex h-[600px] w-full transition-all duration-300;
 
 			&.active {
-				@apply h-[670px];
+				@apply h-[700px];
 			}
 		}
 	}
@@ -41,11 +44,11 @@
 	}
 
 	&__title {
-		@apply mx-auto w-fit bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text text-4xl font-bold text-transparent;
+		@apply mx-auto w-fit text-3xl font-medium tracking-tight text-base-color max-sm:text-2xl;
 	}
 
 	&__subtitle {
-		@apply text-center text-lg text-base-color-secundary;
+		@apply mt-1 text-center text-base font-normal text-base-color-secundary;
 	}
 
 	&__form {
@@ -57,36 +60,31 @@
 	}
 
 	&__input-icon {
-		@apply mt-8 flex w-full;
-
-		/* The icon sinks with its field, so both read as one piece */
-		&:focus-within > :first-child {
-			@apply text-base-color shadow-np-input-sm-focus;
-		}
+		@apply mt-8 w-full;
 	}
 
 	&__icon {
-		@apply grid w-10 min-w-10 place-items-center rounded-bl-md rounded-tl-md border-b-2 border-l-2 border-t-2 border-surface-border bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300;
+		@apply grid w-12 min-w-12 place-items-center transition-all duration-300;
 	}
 
 	&__input {
 		@apply flex w-full;
 
 		.p-inputtext {
-			@apply flex-auto rounded-bl-none rounded-tl-none;
+			@apply flex-auto bg-transparent pl-0 shadow-none;
 		}
 	}
 
 	/* It lives in the space between two fields, so nothing moves when it appears */
 	&__error {
-		@apply absolute left-10 top-full mt-0.5 text-xs leading-none text-danger;
+		@apply absolute left-4 top-full mt-1.5 text-xs leading-none text-danger;
 	}
 
 	&__forgot {
 		@apply mt-4 flex justify-between;
 
 		&-link {
-			@apply bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text font-bold text-transparent;
+			@apply font-semibold text-primary-400;
 		}
 	}
 
@@ -119,7 +117,7 @@
 		}
 
 		&-text {
-			@apply text-nowrap bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text px-4 font-bold text-transparent;
+			@apply text-nowrap px-4 font-semibold text-base-color-secundary;
 		}
 
 		&-body {
@@ -130,15 +128,15 @@
 			@apply flex h-12 w-12 items-center justify-center rounded-full bg-surface-section p-2 text-xl shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover;
 
 			&--facebook {
-				@apply text-blue-500;
+				@apply text-info;
 			}
 
 			&--google {
-				@apply text-red-500;
+				@apply text-danger;
 			}
 
 			&--github {
-				@apply text-gray-500;
+				@apply text-base-color;
 			}
 		}
 	}
@@ -155,7 +153,60 @@
 		@apply mt-10 flex justify-center gap-1 text-base-color-secundary;
 
 		&-link {
-			@apply bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text font-bold text-transparent;
+			@apply font-semibold text-primary-400;
 		}
+	}
+}
+
+/* ORIGINAL — gold names, and each icon as the raised edge of its field */
+:host-context([data-theme='classic']) {
+	.signin__title {
+		@apply bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text text-4xl font-bold tracking-normal text-transparent;
+	}
+
+	.signin__subtitle {
+		@apply mt-0 text-lg font-semibold;
+	}
+
+	.signin__content-right.active {
+		@apply h-[670px];
+	}
+
+	.signin__forgot-link,
+	.signin__signup-link,
+	.signin__social-text {
+		@apply bg-gradient-to-r from-primary-200 to-primary-600 bg-clip-text font-bold text-transparent;
+	}
+
+	.signin__icon {
+		@apply w-10 min-w-10;
+	}
+
+	.signin__input .p-inputtext {
+		@apply bg-surface-section pl-3 shadow-np-input-sm;
+
+		&:enabled:hover {
+			@apply shadow-np-input-sm-hover;
+		}
+
+		&:enabled:focus {
+			@apply shadow-np-input-sm-focus;
+		}
+	}
+
+	.signin__error {
+		@apply left-10 mt-0.5;
+	}
+
+	.signin__social-button--facebook {
+		@apply text-blue-500;
+	}
+
+	.signin__social-button--google {
+		@apply text-red-500;
+	}
+
+	.signin__social-button--github {
+		@apply text-gray-500;
 	}
 }

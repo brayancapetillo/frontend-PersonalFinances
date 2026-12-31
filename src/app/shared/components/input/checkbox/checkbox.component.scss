@@ -1,12 +1,12 @@
 .container-cbox {
-	@apply relative block w-fit cursor-pointer select-none overflow-hidden rounded-md border-2 border-surface-border shadow-np-input-sm transition-all duration-300 hover:shadow-np-input-sm-hover;
+	@apply relative block w-fit cursor-pointer select-none overflow-hidden rounded-lg bg-surface-ground shadow-np-input-sm-focus-invert transition-all duration-300 hover:shadow-np-input-sm-focus;
 
 	input {
 		@apply absolute flex h-0 w-0 cursor-pointer justify-center align-middle opacity-0;
 	}
 
 	.checkmark-p {
-		@apply relative left-0 top-0 h-5 w-5 rounded border-primary-100 bg-surface-section shadow-np-input-sm transition-all duration-300;
+		@apply relative left-0 top-0 h-5 w-5 rounded-lg bg-surface-section shadow-np-input-sm transition-all duration-300;
 
 		&::after {
 			@apply absolute hidden content-[''];

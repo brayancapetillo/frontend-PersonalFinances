@@ -4,84 +4,37 @@
 /* stylelint-disable scss/at-rule-no-unknown */
 
 /* You can add global styles to this file, and also import other style files */
-@import '@fontsource/source-sans-pro';
+
+/* One for each theme */
+@import '@fontsource/source-sans-pro/300.css';
+@import '@fontsource/source-sans-pro/400.css';
+@import '@fontsource/source-sans-pro/600.css';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/roboto';
 @import './app/styles/index';
+
+/*
+ * The original design only had the regular weight, and the browser thickens it by
+ * itself. With a name of its own it goes on like that, and the others keep the real ones.
+ */
+@font-face {
+	font-family: 'Source Sans Pro Regular';
+	font-style: normal;
+	font-weight: 400;
+	src: url('../node_modules/@fontsource/source-sans-pro/files/source-sans-pro-latin-400-normal.woff2') format('woff2');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-	/* base tones of each theme, for the variables below and for what shows both at once */
-	--light-surface: #e3e9f7;
-	--light-line: #c3ccdf;
-	--dark-ground: #161616;
-	--dark-surface: #1a1a1a;
-	--dark-line: #3a3a3a;
-
-	/* the accent the application ships with: the primary palette changes when another one is chosen */
-	--accent-gold: #eec55b;
-
-	/* the accent as it was chosen, for the high contrast tones that come from it */
-	--accent-base: var(--accent-gold);
-
-	/* primary */
-	--color-primary-50: #fefaec;
-	--color-primary-100: #faf2cb;
-	--color-primary-200: #f7e38a;
-	--color-primary-300: #f1d46c;
-	--color-primary-400: var(--accent-gold);
-	--color-primary-500: #be9b49;
-	--color-primary-600: #a28240;
-	--color-primary-700: #896e36;
-	--color-primary-800: #66502d;
-	--color-primary-900: #58442b;
-	--color-primary-950: #261f0e;
-
-	/* info */
-	--color-success: #0bd18a;
-	--color-warning: #f6c234;
-	--color-danger: #ff8787;
-	--color-info: #2fbcfb;
-	--color-help: #9243f4;
-
-	/* text */
-	--my-text-color: #334155;
-	--my-text-color-secondary: #5b6377;
-	--my-highlight-text-color: var(--color-primary-400);
-
-	/* background */
-	--my-surface-ground: var(--light-surface);
-	--my-surface-section: var(--light-surface);
-	--my-surface-card: var(--light-surface);
-	--my-surface-overlay: var(--light-surface);
-	--my-surface-border: #dfe6f8;
-	--my-surface-hover: var(--light-surface);
-	--my-maskbg: #00000066;
-	--my-highlight-bg: var(--light-surface);
-
-	/* shadows */
-	--shadow-color: #f2f6ff;
-	--shadow-color-inset: #d1d8eb;
-
-	.dark {
-		/* text */
-		--my-text-color: #e2e8f0;
-		--my-text-color-secondary: #949cb0;
-
-		/* background */
-		--my-surface-ground: var(--dark-ground);
-		--my-surface-section: var(--dark-surface);
-		--my-surface-card: var(--dark-surface);
-		--my-surface-overlay: var(--dark-surface);
-		--my-surface-border: var(--dark-surface);
-		--my-surface-hover: var(--dark-ground);
-		--my-highlight-bg: var(--dark-ground);
-		--highlight-text-color: var(--color-primary-400);
-
-		/* shadows */
-		--shadow-color: #272727;
-		--shadow-color-inset: #0a0a0a;
-	}
+	/* Both themes at once, for the buttons that show them in the settings */
+	--light-surface: #dfe5f4;
+	--light-line: #b4bfd8;
+	--dark-surface: #20243f;
+	--dark-line: #596184;
 
 	/* The real height on a phone, whose address bar comes and goes over the 100vh */
 	&,
@@ -90,90 +43,67 @@
 	}
 
 	body {
+		/* Here and not above: the palette hangs from the body */
+		--my-highlight-text-color: var(--color-primary-400);
+		--data-line: var(--my-highlight-text-color);
+		--data-gauge: var(--my-highlight-text-color);
+
+		/* What the browser draws, like the icon of a date */
+		color-scheme: light;
 		margin: 0;
 		width: 100%;
 		overflow: hidden;
-		background-color: var(--my-surface-ground);
-		font-family: 'Source Sans Pro', sans-serif;
+		background: var(--glass-backdrop) var(--glass-base);
+		font-family: var(--font-family);
 		font-weight: 400;
 		color: var(--my-text-color);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 	}
 
-	/*
-	 * High contrast, chosen in the settings screen or asked for by the system. The colours that are read as text
-	 * go down to a tone that can be read on the light surface; on the dark one only the grey needs it.
-	 */
-	&.high-contrast body {
-		--my-text-color: #111827;
-		--my-text-color-secondary: #3d4456;
-		--color-primary-200: color-mix(in srgb, var(--accent-base), #000000 60%);
-		--color-primary-300: color-mix(in srgb, var(--accent-base), #000000 58%);
-		--color-primary-400: color-mix(in srgb, var(--accent-base), #000000 58%);
-		--color-primary-500: color-mix(in srgb, var(--accent-base), #000000 62%);
-		--color-primary-600: color-mix(in srgb, var(--accent-base), #000000 66%);
-		--my-highlight-text-color: var(--color-primary-400);
-		--color-success: #05603c;
-		--color-warning: #7a4d00;
-		--color-danger: #a81f1f;
-		--color-info: #075985;
-		--color-help: #5b21b6;
+	body.dark {
+		color-scheme: dark;
 	}
 
-	&.high-contrast body.dark {
-		--my-text-color: #ffffff;
-		--my-text-color-secondary: #cbd2e1;
-		--color-primary-200: color-mix(in srgb, var(--accent-base), #ffffff 50%);
-		--color-primary-300: color-mix(in srgb, var(--accent-base), #ffffff 45%);
-		--color-primary-400: color-mix(in srgb, var(--accent-base), #ffffff 35%);
-		--color-primary-500: color-mix(in srgb, var(--accent-base), #ffffff 30%);
-		--color-primary-600: color-mix(in srgb, var(--accent-base), #ffffff 25%);
-		--color-success: #4ade80;
-		--color-warning: #fcd34d;
-		--color-danger: #ffb4b4;
-		--color-info: #7dd3fc;
-		--color-help: #c4b5fd;
+	::placeholder {
+		color: var(--my-text-color-secondary);
+		opacity: 0.8;
 	}
 
 	h1 {
-		@apply text-4xl font-semibold text-base-color;
+		@apply text-4xl font-medium tracking-tight text-base-color;
 	}
 
 	h2 {
-		@apply text-3xl font-semibold text-base-color;
+		@apply text-3xl font-medium text-base-color;
 	}
 
 	h3 {
-		@apply text-2xl font-semibold text-base-color;
+		@apply text-2xl font-medium text-base-color;
 	}
 
 	h4 {
-		@apply text-xl font-semibold text-base-color;
+		@apply text-xl font-medium text-base-color;
 	}
 
 	h5 {
-		@apply text-base font-semibold text-base-color;
+		@apply text-base font-medium text-base-color;
 	}
 
+	/* A thin bar without a track, so it does not cut the glass */
 	::-webkit-scrollbar {
-		@apply h-4 w-4;
+		@apply h-2.5 w-2.5;
 	}
 
-	::-webkit-scrollbar-track {
-		@apply bg-surface-section;
+	::-webkit-scrollbar-track,
+	::-webkit-scrollbar-corner {
+		@apply bg-transparent;
 	}
 
 	::-webkit-scrollbar-thumb {
-		@apply rounded-lg border-4 border-solid border-surface-section bg-slate-300;
-	}
+		@apply rounded-full border-[3px] border-solid border-transparent bg-clip-padding;
 
-	.dark ::-webkit-scrollbar-track {
-		@apply bg-gray-800;
-	}
-
-	.dark ::-webkit-scrollbar-thumb {
-		@apply border-4 border-solid border-gray-800 bg-slate-600;
+		background-color: color-mix(in srgb, var(--my-text-color-secondary), transparent 55%);
 	}
 }
 

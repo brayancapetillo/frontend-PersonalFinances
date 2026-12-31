@@ -16,6 +16,10 @@ import { dataSimpleGauge } from '@shared/interfaces/components/charts/simpleGaug
 // -FontAwesome imports
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 
+// - Util's Imports
+import { chartTheme } from '@shared/utils/chart/chartTheme'
+import { reliefShadow } from '@shared/utils/chart/relief'
+
 // - Service's Imports
 import { ThemeColorsService } from '@core/services/auth/theme/theme-colors.service'
 
@@ -98,7 +102,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 	 */
 	private initializeChart(): void {
 		echarts.use([GaugeChart, CanvasRenderer])
-		this.myChart = echarts.init(this.SimpleGaugeChart.nativeElement)
+		this.myChart = echarts.init(this.SimpleGaugeChart.nativeElement, chartTheme())
 		this.updateChart()
 	}
 
@@ -141,10 +145,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				lineStyle: {
 					width: 1000,
 					color: [[10, this.colors.surface]],
-					shadowColor: this.colors.shadow,
-					shadowBlur: 16,
-					shadowOffsetX: 0,
-					shadowOffsetY: 0
+					...reliefShadow(this.colors, 0)
 				}
 			},
 			pointer: {
@@ -198,10 +199,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				lineStyle: {
 					width: 16,
 					color: [[1, this.colors.surface]],
-					shadowColor: this.colors.shadow,
-					shadowBlur: 16,
-					shadowOffsetX: -10,
-					shadowOffsetY: -10
+					...reliefShadow(this.colors, -10)
 				}
 			},
 			axisTick: {
@@ -255,10 +253,7 @@ export class SimpleGaugeChartComponent implements AfterViewInit, OnChanges, OnDe
 				lineStyle: {
 					width: 22,
 					color: [[1, this.colors.surface]],
-					shadowColor: this.colors.shadowInset,
-					shadowBlur: 16,
-					shadowOffsetX: 10,
-					shadowOffsetY: 10
+					...reliefShadow(this.colors, 10)
 				}
 			},
 			axisTick: {

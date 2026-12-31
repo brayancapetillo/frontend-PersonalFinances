@@ -46,6 +46,8 @@ export class App {
 	public async choose(form: Locator | Page, title: string, option: string): Promise<void> {
 		await form.getByRole('combobox', { name: title, exact: true }).click()
 		await this.page.getByRole('option', { name: option, exact: true }).click()
+		// It takes the focus back as it closes, which would steal what is typed meanwhile
+		await expect(this.page.locator('.p-dropdown-panel')).toBeHidden()
 	}
 
 	/** Waits for a notice with a title. */

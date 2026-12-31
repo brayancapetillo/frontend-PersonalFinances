@@ -3,24 +3,27 @@
 /* stylelint-disable declaration-no-important */
 
 /*
- * Shared neumorphic pieces.
- *
- * The language is the same one `.mp-button` already uses: nothing is filled
- * with a solid colour. Depth carries the meaning instead — raised means
- * actionable, inset means a surface that holds a value, and colour only ever
- * touches text, icons and meter fills.
+ * Shared pieces: buttons, fields, chips, menus. They have the structure, and the
+ * theme gives them their colours, corners and depth.
  *
  * Shadow vocabulary:
- *   shadow-np-input-sm              resting, raised
+ *   shadow-np-input-sm              a piece at rest
  *   shadow-np-input-sm-hover        lifted, on hover
- *   shadow-np-input-sm-focus        emphasised
- *   shadow-np-input-sm-focus-invert pressed in, a well
+ *   shadow-np-input-sm-focus        lit, with the focus
+ *   shadow-np-input-sm-focus-invert carved in, a well
  */
+
+/* FILLED — what a screen is for, and what is chosen */
+.mp-button:not(.mp-button-secondary),
+.mp-segment-option.mp-segment-option-active {
+	background: linear-gradient(var(--fill-angle), var(--fill-from), var(--fill-to));
+	color: var(--fill-text);
+}
 
 /* ICON BUTTON — square tap target for a single glyph */
 .mp-icon-button {
-	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-section text-base-color-secundary shadow-np-input-sm transition-all duration-300;
-	@apply enabled:hover:text-primary-400 enabled:hover:shadow-np-input-sm-hover enabled:active:shadow-np-input-sm-focus-invert;
+	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-control bg-surface-section text-base-color shadow-np-input-sm transition-all duration-300;
+	@apply enabled:hover:bg-surface-hover enabled:hover:shadow-np-input-sm-hover enabled:active:shadow-np-input-sm-focus-invert;
 	@apply disabled:cursor-not-allowed disabled:text-base-color-secundary disabled:opacity-40 disabled:shadow-np-input-sm;
 }
 
@@ -34,7 +37,7 @@
  * both are plain classes, so source order is what lets this one win on colour.
  */
 .mp-button-secondary {
-	@apply text-base-color-secundary hover:text-primary-400;
+	@apply bg-surface-section text-base-color shadow-np-input-sm hover:bg-surface-hover hover:text-primary-400 hover:shadow-np-input-sm-hover;
 }
 
 /* DOT — the colour of a type of category, before a name or on its own */
@@ -48,20 +51,20 @@
 
 /* OWN MARK — after the name of a category the user created, which has no translation */
 .mp-own-mark {
-	@apply shrink-0 rounded-full bg-surface-section px-2 py-0.5 text-[0.65rem] font-semibold leading-tight text-primary-400 shadow-np-input-sm;
+	@apply shrink-0 rounded-full bg-surface-section px-2 py-0.5 text-[0.65rem] font-medium leading-tight text-primary-400 shadow-np-input-sm;
 }
 
 /* CHIP — a small read only label: a percentage, a state, a note */
 .mp-chip {
-	@apply inline-flex items-center rounded-md bg-surface-section px-2 py-0.5 text-xs font-semibold uppercase tracking-wide shadow-np-input-sm;
+	@apply inline-flex items-center justify-center rounded-full bg-surface-section px-2.5 py-0.5 text-xs font-medium shadow-np-input-sm;
 }
 
 /*
- * METER — a bar that reads as a carved channel with a raised fill.
+ * METER — a bar that reads as a carved channel with a lit fill.
  * Pair `.mp-meter-value` with a background utility for the colour.
  */
 .mp-meter {
-	@apply relative h-3 w-full overflow-hidden rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
+	@apply relative h-2 w-full overflow-hidden rounded-full bg-surface-ground shadow-np-input-sm-focus-invert;
 }
 
 .mp-meter-value {
@@ -69,93 +72,97 @@
 }
 
 /*
- * FIELD — an inset surface that holds a typed or chosen value.
+ * FIELD — a sheet that holds a typed or chosen value.
  *
  * Built here rather than with PrimeNG: `angular.json` only loads the base
  * layer of the theme, so a `p-dropdown` would arrive unstyled the same way
  * the tooltip did.
  */
 .mp-field {
-	@apply w-full rounded-xl bg-surface-ground px-3 py-2 text-sm text-base-color shadow-np-input-sm-focus-invert outline-none transition-all duration-300;
-	@apply placeholder:text-base-color-secundary focus:shadow-np-input-sm-focus;
+	@apply w-full rounded-2xl border-none bg-surface-section px-4 py-2.5 text-sm text-base-color shadow-np-input-sm outline-none transition-all duration-300;
+	@apply placeholder:text-base-color-secundary hover:bg-surface-hover focus:bg-surface-hover focus:shadow-np-input-sm-focus;
 
 	/* Any smaller and an iPhone zooms the whole page in when the field is touched */
 	@apply max-sm:text-base;
 }
 
-/* The browser draws the date icon: this is what turns it light on the dark theme */
-.dark .mp-field {
-	color-scheme: dark;
-}
-
 /* LABEL — the name of a field, above it */
 .mp-label {
-	@apply text-xs font-semibold text-base-color-secundary;
+	@apply text-xs font-medium text-base-color-secundary;
 }
 
 /* OVERLINE — the small heading over a figure */
 .mp-overline {
-	@apply text-xs uppercase tracking-wide text-base-color-secundary;
+	@apply text-xs text-base-color-secundary;
 }
 
 /* Native select: its own arrow is replaced by one drawn in the background */
 .mp-field-select {
-	@apply cursor-pointer appearance-none bg-[length:0.65rem] bg-[right_0.75rem_center] bg-no-repeat pr-8;
+	@apply cursor-pointer appearance-none bg-[length:0.65rem] bg-[right_1rem_center] bg-no-repeat pr-9;
 
-	background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%2394a3b8' d='M0 0h10L5 6z'/%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%237b81b8' d='M0 0h10L5 6z'/%3E%3C/svg%3E");
 }
 
 /*
- * SEGMENTED TOGGLE — a carved track with the chosen option raised out of it,
- * so the active state reads as depth instead of as a filled pill.
+ * SEGMENTED TOGGLE — a carved track with the chosen option filled.
  */
 .mp-segment {
-	@apply flex shrink-0 items-center gap-1 rounded-xl bg-surface-ground p-1 shadow-np-input-sm-focus-invert max-sm:w-full max-sm:flex-wrap;
+	@apply flex shrink-0 items-center gap-1 bg-surface-ground p-1 shadow-np-input-sm-focus-invert max-sm:w-full max-sm:flex-wrap;
+
+	border-radius: min(1.25rem, calc(var(--radius-control) + 0.25rem));
 }
 
 .mp-segment-option {
-	@apply cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-base-color-secundary transition-all duration-300 hover:text-primary-400 max-sm:flex-auto;
+	@apply cursor-pointer rounded-control px-3.5 py-1.5 text-sm font-medium text-base-color-secundary transition-all duration-300 hover:text-primary-400 max-sm:flex-auto;
 }
 
 .mp-segment-option-active {
-	@apply bg-surface-section text-primary-400 shadow-np-input-sm;
+	box-shadow: 0 0.375rem 1rem -0.375rem var(--fill-glow);
 }
 
-/* TILE — one of a few options, raised at rest and pressed in when it is the chosen one */
+/* TILE — one of a few options, lit when it is the chosen one */
 .mp-tile {
-	@apply flex cursor-pointer items-center gap-3 rounded-xl bg-surface-section px-4 py-3 text-sm font-semibold text-base-color shadow-np-input-sm transition-all duration-300 hover:-translate-y-0.5 hover:text-primary-400 has-[:focus-visible]:text-primary-400;
+	@apply flex cursor-pointer items-center gap-3 rounded-xl bg-surface-section px-4 py-3 text-sm font-medium text-base-color shadow-np-input-sm transition-all duration-300 hover:-translate-y-0.5 hover:text-primary-400 has-[:focus-visible]:text-primary-400;
 }
 
-.mp-tile-active {
-	@apply text-primary-400 shadow-np-input-sm-focus-invert hover:translate-y-0;
+.mp-tile-active,
+.mp-tile-active:hover {
+	@apply shadow-np-input-sm-focus hover:translate-y-0;
+
+	background: var(--glass-lit);
+	color: var(--glass-lit-text);
 }
 
 /* AMOUNT — the figure a form is about: large, alone and in the middle of a well */
 .mp-amount {
-	@apply flex flex-col items-center gap-1 rounded-2xl bg-surface-ground px-4 py-5 text-center shadow-np-input-sm-focus-invert;
+	@apply flex flex-col items-center gap-1 rounded-xl bg-surface-ground px-4 py-5 text-center shadow-np-input-sm-focus-invert;
 }
 
 .mp-amount .p-inputtext {
-	@apply border-none bg-transparent p-0 text-center text-4xl font-semibold text-base-color shadow-none;
+	@apply border-none bg-transparent p-0 text-center text-4xl font-medium text-base-color shadow-none;
 }
 
 .mp-amount .p-inputtext:enabled:hover,
 .mp-amount .p-inputtext:enabled:focus {
-	@apply shadow-none;
+	@apply bg-transparent shadow-none;
 }
 
 /* SELECT — a list with the look of `.mp-field` */
 .mp-select.p-dropdown,
 .mp-select.p-dropdown:hover {
-	@apply rounded-xl border-none bg-surface-ground shadow-np-input-sm-focus-invert;
+	@apply rounded-2xl border-none bg-surface-section shadow-np-input-sm;
+}
+
+.mp-select.p-dropdown:hover {
+	@apply bg-surface-hover;
 }
 
 .mp-select.p-dropdown.p-focus {
-	@apply shadow-np-input-sm-focus;
+	@apply bg-surface-hover shadow-np-input-sm-focus;
 }
 
 .mp-select .p-inputtext {
-	@apply px-3 py-2 text-sm text-base-color max-sm:text-base;
+	@apply px-4 py-2.5 text-sm text-base-color max-sm:text-base;
 }
 
 .mp-select .p-inputtext.p-placeholder {
@@ -176,11 +183,11 @@
 }
 
 :is(.mp-date-field, .mp-money-field) .p-inputtext:enabled:hover {
-	@apply shadow-np-input-sm-focus-invert;
+	@apply shadow-np-input-sm;
 }
 
 .mp-date-field-icon {
-	@apply pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-base-color-secundary;
+	@apply pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-base-color-secundary;
 }
 
 /*
@@ -197,7 +204,7 @@
 	background-color: var(--my-text-color-secondary);
 }
 
-/* PANEL — a card inside a card: raised, but quieter than `app-card` so the outer one still leads */
+/* PANEL — a sheet over a sheet: seen, but quieter than `app-card` so the outer one still leads */
 .mp-panel {
 	@apply flex flex-col gap-4 rounded-2xl bg-surface-section p-5 shadow-np-input-sm;
 }
@@ -215,24 +222,42 @@
 	@apply mb-6 break-inside-avoid;
 }
 
-/* MENU ITEM — flat at rest, pressed in when its section is the open one */
+/* MENU ITEM — flat at rest, lit when its section is the open one */
 .mp-menu-item {
-	@apply flex shrink-0 cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400;
+	@apply flex shrink-0 cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-base-color-secundary transition-all duration-300 hover:text-primary-400;
 }
 
-.mp-menu-item-active {
-	@apply text-primary-400 shadow-np-input-sm-focus-invert;
+.mp-menu-item-active,
+.mp-menu-item-active:hover {
+	@apply shadow-np-input-sm;
+
+	background: var(--glass-lit);
+	color: var(--glass-lit-text);
 }
 
-/* NAVBAR BUTTON — the square buttons of the top bar */
+/* The icon of a section of the settings */
+.mp-menu-icon {
+	@apply flex w-6 shrink-0 items-center justify-center;
+}
+
+/* NAVBAR BUTTON — the bare icons of the top bar */
 .mp-navbar-button {
-	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded bg-surface-ground text-lg text-base-color-secundary shadow-np-input-sm transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus;
+	@apply flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-lg text-base-color transition-all duration-300 hover:bg-surface-hover;
 }
 
-/* SEARCH — a well that answers the pointer with its icon, and the focus with an outline */
+/* The one that adds: the only filled button of the bar */
+.mp-navbar-button-main,
+.mp-navbar-button-main:hover {
+	@apply text-base shadow-np-input-sm;
+
+	background: linear-gradient(var(--fill-angle), var(--fill-from), var(--fill-to));
+	color: var(--fill-text);
+}
+
+/* SEARCH — a field that answers the pointer with its icon, and the focus with light */
 .mp-search {
-	@apply flex items-center gap-3 bg-surface-ground text-base-color-secundary shadow-np-input-sm-focus-invert transition-all duration-300 ease-out;
-	@apply outline outline-1 outline-transparent focus-within:outline-primary-400 hover:text-primary-400;
+	@apply flex items-center gap-3 rounded-control bg-surface-section text-base-color-secundary shadow-np-input-sm outline-none transition-all duration-300 ease-out;
+	@apply focus-within:shadow-np-input-sm-focus hover:bg-surface-hover;
 }
 
 .mp-search-icon {
@@ -244,9 +269,14 @@
 	@apply scale-125 text-primary-400;
 }
 
-/* POPOVER — a raised surface that floats over the page: a menu, the notices, the search */
+/*
+ * POPOVER — what floats over the page: a menu, the notices, the search, a dialog.
+ * It is solid: what moves behind it would make it hard to read.
+ */
 .mp-popover {
-	@apply rounded-2xl bg-surface-section shadow-np-3xl;
+	@apply rounded-card shadow-np-3xl;
+
+	background: var(--glass-panel);
 }
 
 /* Hangs from its own button, or from the bar on a phone, where the button leaves no room */
@@ -254,23 +284,23 @@
 	@apply absolute right-0 top-full z-10 mt-2 max-sm:inset-x-4 max-sm:mt-0 max-sm:w-auto;
 }
 
-/* Flat at rest and pressed in under the pointer, the same way `.mp-menu-item` marks the open section */
+/* Flat at rest and carved in under the pointer */
 .mp-popover-item {
-	@apply flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-base-color-secundary transition-all duration-300 hover:text-primary-400 hover:shadow-np-input-sm-focus-invert;
+	@apply flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-base-color transition-all duration-300 hover:bg-surface-ground hover:text-primary-400;
 }
 
 .mp-popover-item-active {
-	@apply text-primary-400 shadow-np-input-sm-focus-invert;
+	@apply bg-surface-ground text-primary-400;
 }
 
-/* The icon of an option, raised like the ones of the sidebar */
+/* The icon of an option, on its own small sheet */
 .mp-popover-icon {
-	@apply flex h-8 w-8 shrink-0 items-center justify-center rounded bg-surface-section shadow-np-input-sm;
+	@apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-section text-primary-400 shadow-np-input-sm;
 }
 
-/* KEY — a key of the keyboard, raised like a real one */
+/* KEY — a key of the keyboard */
 .mp-key {
-	@apply rounded bg-surface-section px-1.5 py-0.5 font-sans text-xs font-semibold text-base-color-secundary shadow-np-input-sm;
+	@apply rounded-md bg-surface-section px-1.5 py-0.5 font-sans text-xs font-medium text-base-color-secundary shadow-np-input-sm;
 }
 
 /* SWITCH — for options that are simply on or off */
@@ -285,8 +315,14 @@
 	background-color: var(--my-text-color-secondary);
 }
 
+.mp-switch[aria-checked='true'] {
+	background: linear-gradient(100deg, var(--fill-from), var(--fill-to));
+}
+
 .mp-switch[aria-checked='true'] .mp-switch-thumb {
-	@apply left-8 bg-primary-400;
+	@apply left-8;
+
+	background-color: var(--fill-text);
 }
 
 /* STEPS — the points of a line, to choose one of a few sizes */
@@ -310,7 +346,7 @@
 }
 
 .mp-step-dot {
-	@apply flex h-7 w-7 items-center justify-center rounded-full bg-surface-section shadow-np-input-sm transition-all duration-300;
+	@apply flex h-7 w-7 items-center justify-center rounded-full bg-surface-overlay shadow-np-input-sm transition-all duration-300;
 }
 
 .mp-step-dot::after {
@@ -350,9 +386,13 @@
 }
 
 /*
- * FOCUS — the keyboard presses the button in instead of drawing a border around
+ * FOCUS — the keyboard lights the button up instead of drawing a border around
  * it. With high contrast the border of the browser stays: it is easier to see.
  */
 html:not(.high-contrast) :is(.mp-button, .mp-icon-button, .mp-navbar-button, .mp-menu-item, .mp-popover-item):focus-visible {
-	@apply shadow-np-input-sm-focus-invert outline-none;
+	@apply outline-none;
+
+	box-shadow:
+		0 0 0 1px var(--glass-edge),
+		0 0 1.25rem 0.125rem var(--fill-to);
 }

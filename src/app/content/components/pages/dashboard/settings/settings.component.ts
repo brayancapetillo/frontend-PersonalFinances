@@ -53,13 +53,13 @@ import { ImageService } from '@shared/services/files/image.service'
 // - Interface's Imports
 import { region } from '@shared/interfaces/region/region'
 import { sexOption, userProfile } from '@shared/interfaces/dtos/user/profile.dto'
-import { accentName, appearance } from '@shared/interfaces/appearance/appearance'
+import { accentName, accentOption, appearance, themeName, themePreview, themeOption } from '@shared/interfaces/appearance/appearance'
 
 // - Constant's Imports
 import { APP_REGION } from '@shared/constants/global/locale/locale'
 import { CURRENCY_OPTIONS, LANGUAGE_OPTIONS } from '@shared/constants/global/locale/regionOptions'
 import { FIELD_LIMITS } from '@shared/constants/global/forms/fieldLimits'
-import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES } from '@shared/constants/global/appearance/appearance'
+import { ACCENTS, DEFAULT_APPEARANCE, FONT_SIZES, THEMES } from '@shared/constants/global/appearance/appearance'
 import { SEX_LABELS } from '@shared/constants/global/user/sexLabels'
 
 // - Validator's Imports
@@ -152,7 +152,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 		{ id: 'application', name: $localize`Aplicación`, icon: faMobileScreen }
 	]
 
-	public readonly accents = ACCENTS
+	public readonly themes = THEMES
 	public readonly fontSizes = FONT_SIZES
 
 	/** Latest birthday the calendar offers: today. */
@@ -453,6 +453,38 @@ export class SettingsComponent implements OnInit, OnDestroy {
 	 */
 	public setMode(mode: 'light' | 'dark' | 'system'): void {
 		this.appearanceService.setMode(mode)
+	}
+
+	/**
+	 * The accents to choose from. The original design is already gold, so there it is not offered twice.
+	 *
+	 * @public
+	 * @returns {readonly accentOption[]}
+	 */
+	public get accents(): readonly accentOption[] {
+		return this.appearance.theme === DEFAULT_APPEARANCE.theme ? ACCENTS.filter(({ name }: accentOption) => name !== 'amber') : ACCENTS
+	}
+
+	/**
+	 * Chooses the design. The accent goes back to the one it was made with.
+	 *
+	 * @public
+	 * @param {themeName} theme - Design to use.
+	 * @returns {void}
+	 */
+	public setTheme(theme: themeName): void {
+		this.appearanceService.update({ theme, accent: DEFAULT_APPEARANCE.accent })
+	}
+
+	/**
+	 * The colours of the small drawing of a design, as it would be seen now.
+	 *
+	 * @public
+	 * @param {themeOption} option - Design being offered.
+	 * @returns {themePreview}
+	 */
+	public previewOf({ preview }: themeOption): themePreview {
+		return preview[this.isDarkTheme ? 'dark' : 'light']
 	}
 
 	/**
