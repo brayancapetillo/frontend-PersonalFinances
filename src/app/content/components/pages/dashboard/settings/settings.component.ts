@@ -25,7 +25,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { ApplicationComponent } from '@content/components/pages/dashboard/settings/application/application.component'
@@ -106,8 +105,7 @@ interface settingsMenuItem {
 		CategoriesComponent,
 		ApplicationComponent,
 		TwoFactorComponent,
-		SkeletonModule,
-		ToastModule
+		SkeletonModule
 	],
 	templateUrl: './settings.component.html',
 	styleUrl: './settings.component.scss'

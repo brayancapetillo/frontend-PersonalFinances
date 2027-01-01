@@ -19,9 +19,24 @@
 
 /* The page fades out under the bar instead of being cut by it */
 .mp-content {
-	@apply relative flex min-h-0 flex-1 overflow-y-auto px-6 py-4 outline-none max-md:pb-28 max-sm:px-4;
+	@apply relative flex min-h-0 flex-1 overflow-y-auto px-6 py-4 outline-none max-sm:px-4;
 
 	mask-image: linear-gradient(to bottom, transparent 0, #000000 1rem);
+}
+
+/*
+ * The bottom bar floats over the page, so the page ends above it. It has to be a block:
+ * in a flex box what is taller than the screen goes over the space left at the bottom.
+ */
+@media (width <= 767px) {
+	.mp-content {
+		--tab-bar-room: calc(8rem + env(safe-area-inset-bottom));
+
+		@apply block;
+
+		padding-bottom: var(--tab-bar-room);
+		scroll-padding-bottom: var(--tab-bar-room);
+	}
 }
 
 /* SKY — what is behind the page. Each theme draws its own, or nothing */

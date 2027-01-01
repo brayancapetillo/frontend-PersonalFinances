@@ -35,7 +35,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
@@ -125,7 +124,6 @@ const NO_FILTERS: Readonly<ledgerFilters> = { search: '', idAccount: null, idCat
 		TableSimpleComponent,
 		ReceiptViewerComponent,
 		SkeletonModule,
-		ToastModule,
 		TooltipModule
 	],
 	templateUrl: './transactions.component.html',

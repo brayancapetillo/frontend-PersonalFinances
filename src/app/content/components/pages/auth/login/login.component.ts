@@ -15,7 +15,6 @@ import { loadSlim } from '@tsparticles/slim'
 // -PrimeNG UI components imports
 import { InputTextModule } from 'primeng/inputtext'
 import { PasswordModule } from 'primeng/password'
-import { ToastModule } from 'primeng/toast'
 
 // -FontAwesome imports
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome'
@@ -78,7 +77,6 @@ import { AuthService } from '@core/services/api/auth/auth.service'
 		Model3dComponent,
 		InputTextModule,
 		PasswordModule,
-		ToastModule,
 		FontAwesomeModule
 	],
 	providers: [],

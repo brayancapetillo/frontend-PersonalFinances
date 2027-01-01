@@ -1,9 +1,18 @@
-.p-toast-top-right {
-	@apply max-sm:right-0;
+/* Over everything else: PrimeNG counts up from 1100 for what it opens */
+.p-toast {
+	z-index: 2000;
+}
+
+@media (width <= 639px) {
+	.p-toast-top-right {
+		@apply inset-x-3 w-auto;
+
+		top: calc(0.75rem + env(safe-area-inset-top));
+	}
 }
 
 .p-toast .p-toast-message {
-	@apply mb-4 ml-0 mr-4 mt-0 overflow-hidden rounded-xl bg-surface-overlay shadow-np-3xl max-sm:mr-1;
+	@apply mb-4 ml-0 mr-4 mt-0 overflow-hidden rounded-xl bg-surface-overlay shadow-np-3xl max-sm:mr-0;
 
 	.p-toast-message-content {
 		@apply flex items-start p-4;

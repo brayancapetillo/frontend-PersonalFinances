@@ -22,7 +22,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
@@ -106,7 +105,6 @@ const SAVINGS_HEALTHY_RATE: number = 20
 		SpendingBreakdownComponent,
 		TableSimpleComponent,
 		SkeletonModule,
-		ToastModule,
 		TooltipModule
 	],
 	templateUrl: './analitycs.component.html',

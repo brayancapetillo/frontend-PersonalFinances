@@ -5,7 +5,6 @@ import { ActivatedRoute } from '@angular/router'
 import { Subscription, takeWhile, timer } from 'rxjs'
 
 // -PrimeNG UI components imports
-import { ToastModule } from 'primeng/toast'
 
 // -Custom components and shared modules imports
 import { InformationCardComponent } from '@shared/components/messages/information/information-card/information-card.component'
@@ -35,7 +34,7 @@ const RESEND_SECONDS: number = 60
 @Component({
 	selector: 'app-verify-email',
 	standalone: true,
-	imports: [InformationCardComponent, ToastModule],
+	imports: [InformationCardComponent],
 	templateUrl: './verify-email.component.html',
 	styleUrl: './verify-email.component.scss'
 })

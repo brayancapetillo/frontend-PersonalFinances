@@ -22,7 +22,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
@@ -77,7 +76,7 @@ const PACE_TOLERANCE: number = 15
 @Component({
 	selector: 'app-goals',
 	standalone: true,
-	imports: [CommonModule, FontAwesomeModule, CardComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FontAwesomeModule, CardComponent, SkeletonModule, TooltipModule],
 	templateUrl: './goals.component.html',
 	styleUrl: './goals.component.scss'
 })

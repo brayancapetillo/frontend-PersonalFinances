@@ -28,7 +28,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
@@ -104,7 +103,6 @@ const TOP_ACCOUNT_SERIES: number = 4
 		DottedBarChartComponent,
 		HalfDoughnutChartComponent,
 		SkeletonModule,
-		ToastModule,
 		TooltipModule
 	],
 	templateUrl: './cards.component.html',

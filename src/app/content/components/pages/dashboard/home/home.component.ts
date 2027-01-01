@@ -25,7 +25,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Component's Imports
@@ -124,7 +123,6 @@ type homeTile = Omit<kpiTile, 'key'> & { key: kpiTile['key'] | 'balance' }
 		SparklineComponent,
 		ThermometerComponent,
 		SkeletonModule,
-		ToastModule,
 		TooltipModule
 	],
 	templateUrl: './home.component.html',

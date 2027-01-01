@@ -8,7 +8,6 @@ import { finalize } from 'rxjs'
 import { faEnvelopeOpenText, faKey } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { MessagePageComponent } from '@shared/components/messages/message-page/message-page.component'
@@ -30,7 +29,7 @@ import { ValidateFormService } from '@shared/services/forms/validate-form.servic
 @Component({
 	selector: 'app-forgot-password',
 	standalone: true,
-	imports: [MessagePageComponent, ReactiveFormsModule, RouterLink, ToastModule],
+	imports: [MessagePageComponent, ReactiveFormsModule, RouterLink],
 	templateUrl: './forgot-password.component.html'
 })
 export class ForgotPasswordComponent {
