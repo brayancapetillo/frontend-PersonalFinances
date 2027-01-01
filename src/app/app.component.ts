@@ -2,6 +2,9 @@
 import { Component, inject } from '@angular/core'
 import { RouterOutlet } from '@angular/router'
 
+// - PrimeNG's Imports
+import { ToastModule } from 'primeng/toast'
+
 // - Service's Imports
 import { InstallService } from '@core/services/pwa/install.service'
 import { UpdateService } from '@core/services/pwa/update.service'
@@ -10,7 +13,7 @@ import { AppearanceService } from '@core/services/auth/theme/appearance.service'
 @Component({
 	selector: 'app-root',
 	standalone: true,
-	imports: [RouterOutlet],
+	imports: [RouterOutlet, ToastModule],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss'
 })
