@@ -22,7 +22,6 @@ import {
 
 // - PrimeNG Imports
 import { SkeletonModule } from 'primeng/skeleton'
-import { ToastModule } from 'primeng/toast'
 import { TooltipModule } from 'primeng/tooltip'
 
 // - Constant's Imports
@@ -92,7 +91,7 @@ const PACE_TOLERANCE: number = 10
 @Component({
 	selector: 'app-budgets',
 	standalone: true,
-	imports: [CommonModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, ToastModule, TooltipModule],
+	imports: [CommonModule, FontAwesomeModule, CardComponent, CategoryLabelComponent, SkeletonModule, TooltipModule],
 	templateUrl: './budgets.component.html',
 	styleUrl: './budgets.component.scss'
 })

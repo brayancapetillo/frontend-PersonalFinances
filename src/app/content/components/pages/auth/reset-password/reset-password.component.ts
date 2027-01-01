@@ -9,7 +9,6 @@ import { finalize } from 'rxjs'
 import { faCircleCheck, faKey, faLinkSlash } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { PasswordRulesComponent } from '@shared/components/form/password-rules/password-rules.component'
@@ -37,7 +36,7 @@ import { ValidateFormService } from '@shared/services/forms/validate-form.servic
 @Component({
 	selector: 'app-reset-password',
 	standalone: true,
-	imports: [MessagePageComponent, PasswordRulesComponent, ReactiveFormsModule, RouterLink, ToastModule],
+	imports: [MessagePageComponent, PasswordRulesComponent, ReactiveFormsModule, RouterLink],
 	templateUrl: './reset-password.component.html'
 })
 export class ResetPasswordComponent {
