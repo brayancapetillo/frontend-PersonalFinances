@@ -9,7 +9,6 @@ import { finalize } from 'rxjs'
 import { faHourglassEnd, faShieldHalved } from '@fortawesome/free-solid-svg-icons'
 
 // - PrimeNG Imports
-import { ToastModule } from 'primeng/toast'
 
 // - Component's Imports
 import { MessagePageComponent } from '@shared/components/messages/message-page/message-page.component'
@@ -44,7 +43,7 @@ import { UserService } from '@core/services/auth/user/user.service'
 @Component({
 	selector: 'app-two-factor-sign-in',
 	standalone: true,
-	imports: [MessagePageComponent, ReactiveFormsModule, RouterLink, ToastModule],
+	imports: [MessagePageComponent, ReactiveFormsModule, RouterLink],
 	templateUrl: './two-factor-sign-in.component.html'
 })
 export class TwoFactorSignInComponent {
